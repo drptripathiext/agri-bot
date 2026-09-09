@@ -37,16 +37,36 @@ Set these as **Space secrets** (Settings → Variables and secrets):
 | `SHOW_SOURCES` | optional | `0` (default) = never name the source book, `1` = show 📚 line |
 | `WEBSITE` | optional | study portal link, default `https://www.agriextprep.co.in` |
 | `PROMO_EVERY` | optional | promo (group / website) every N questions, default `5` |
+| `MEDIA_MAX_Q` | optional | max questions solved from one photo/PDF, default `25` |
+| `MEDIA_MAX_MB` | optional | max file size read, default `14` (Telegram caps at 20) |
+| `MEDIA_DETAIL_UPTO` | optional | up to N descriptive questions get a full answer, default `3` |
+| `GEMINI_VISION_MODEL` | optional | force a model for reading images, e.g. `gemini-2.5-flash` |
 | `DETAIL_TOKENS` | optional | max tokens for descriptive answers, default `3000` |
 
 Tip: `GEMINI_API_KEY` accepts **comma-separated keys** — add a key from a second
 Google account to double your free daily quota.
+
+## Photo / PDF questions 📸
+
+Send the bot **a photo, a screenshot, or a PDF** of a question — printed or
+handwritten, English or Hindi. It reads the file with Gemini's multimodal model
+(no OCR install, no extra dependency), pulls each question out, searches the same
+BM25 knowledge base, and answers.
+
+* 1–3 descriptive questions → full, detailed answers from the notes
+* MCQs / many questions → correct option + a one-line reason, in batches of 8
+* Up to `MEDIA_MAX_Q` (25) questions per file; more than that, send the rest separately
+* No question in the image? It answers whatever the picture is about instead
+* Private chat: just send it. In a group: caption it `/solve`, @mention the bot,
+  or reply `/solve` to the photo
+* Same photo sent twice = served from cache, no API call
 
 ## Commands
 
 ```
 /ask <question>   answer from the notes
 /quiz <topic>     5 MCQ practice questions
+/solve            reply it to a photo / PDF of questions
 /website          syllabus, notes, mock tests, mini quiz, test series
 /lang auto|hi|en|hinglish
 /sources          list of books/notes loaded

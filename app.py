@@ -19,6 +19,7 @@ import syllabus
 import interview
 import special
 import mcq
+import vision
 from kb_search import KnowledgeBase
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -1495,6 +1496,9 @@ in the same language.
 • <b>Private chat</b> — just type your question
 • <b>In a group</b> — use <code>/ask your question</code>, or @mention me,
   or reply to any of my messages
+• <b>Photo / PDF</b> 📸 — send a picture of a question paper, a screenshot
+  or a PDF. I read it (printed or handwritten) and answer from the notes.
+  In a group, add the caption <code>/solve</code> or reply <code>/solve</code> to it.
 
 <b>Commands</b>
 /ask &lt;question&gt; — get an answer
@@ -1503,6 +1507,7 @@ in the same language.
 /topics — all PYQ topics you can practise
 /interview — ARS / ASRB interview strategy
 /mock [topic] — mock interview round (Extension by default)
+/solve — reply it to a photo / PDF of questions
 
 <b>Just ask normally for</b>
 • PYQs — <code>previous year questions on ATMA</code>
@@ -1690,10 +1695,230 @@ def wants_reply(msg, text):
     return False, text
 
 
+# --------------------------------------------------------------------- image / PDF
+
+def _drop(chat, status):
+    if status:
+        tg("deleteMessage", chat_id=chat, message_id=status["message_id"])
+
+
+def _kb_ctx(q, chars=1500):
+    """Ek question ke liye notes se context + top score."""
+    try:
+        hits = KB.search(q, top_k=4)
+    except Exception:
+        traceback.print_exc()
+        return "", 0
+    if not hits:
+        return "", 0
+    return KB.build_context(hits, chars), hits[0].get("score", 0)
+
+
+def handle_media(msg, forced=False):
+    """Photo / screenshot / question paper / PDF ka jawab.
+
+    True  = message handle ho gaya (chahe jawab diya ya chup rahe)
+    False = ye media hai hi nahi, normal text flow chalao
+    """
+    chat = msg["chat"]["id"]
+    uid = msg.get("from", {}).get("id", 0)
+    private = msg["chat"]["type"] == "private"
+    f = vision.pick_file(msg)
+    if not f:
+        return False
+
+    caption = (msg.get("caption") or "").strip()
+
+    # ---- group me sirf tabhi jab clearly poocha gaya ho
+    if not private and not forced:
+        low = caption.lower()
+        uname = (ME.get("username") or "").lower()
+        rt = msg.get("reply_to_message") or {}
+        asked = (low.startswith("/solve") or low.startswith("/ask")
+                 or (uname and "@" + uname in low)
+                 or rt.get("from", {}).get("id") == ME.get("id"))
+        if not asked:
+            return True                      # chup chaap chhod do, spam na ho
+    caption = re.sub(r"^/(solve|ask)(@\w+)?", "", caption, flags=re.I).strip()
+
+    if not f.get("ok"):
+        send(chat, "📄 I can read **photos, screenshots and PDF** files. "
+                   "Send the question as a photo or a PDF 🙏",
+             reply_to=msg["message_id"])
+        return True
+
+    if not llm.have_vision():
+        send(chat, "😕 Image reading is not switched on yet. "
+                   "Please type the question instead.", reply_to=msg["message_id"])
+        return True
+
+    if not rate_ok(uid):
+        send(chat, "⏳ Only {} questions per hour. Please try again a bit later 🙏"
+             .format(RATE_PER_HOUR), reply_to=msg["message_id"])
+        return True
+
+    w = who(msg)
+    lang = chat_lang(chat)
+    lang_rule = LANG_RULE.get(lang, LANG_RULE["auto"])
+    ckey = "img:%s|%s" % (f.get("uid") or f["file_id"][-24:], caption[:60])
+
+    hit = cache_get(ckey, lang)
+    if hit:
+        bump("answered"); bump("cached"); bump("media")
+        bg(log_q, w, "[image] " + caption[:80], "img")
+        send(chat, hit, reply_to=msg["message_id"])
+        return True
+
+    status = tg("sendMessage", chat_id=chat, reply_to_message_id=msg["message_id"],
+                text="🔍 Reading your %s…" % ("PDF" if f["kind"] == "pdf" else "image"))
+    typing(chat)
+    t0 = time.time()
+
+    # ---- 1. file download
+    try:
+        data, mime_hint = vision.download(TOKEN, f["file_id"])
+    except ValueError:
+        _drop(chat, status)
+        send(chat, "📦 That file is too big (limit **%d MB**). "
+                   "Send a smaller photo, or split the PDF."
+             % int(vision.MAX_FILE_MB), reply_to=msg["message_id"])
+        return True
+    except Exception as e:
+        print("[media] download failed:", e, flush=True)
+        _drop(chat, status)
+        send(chat, "😕 Could not download that file. Please send it again.",
+             reply_to=msg["message_id"])
+        return True
+
+    mime = f["mime"] if f["mime"] in vision.OK_MIMES else mime_hint
+
+    # ---- 2. usme se questions padho
+    try:
+        qs, note = vision.extract(data, mime)
+    except Exception as e:
+        print("[media] extract failed:", e, flush=True)
+        traceback.print_exc()
+        _drop(chat, status)
+        send(chat, "😕 Could not read that file clearly. Try a sharper photo, "
+                   "or type the question.", reply_to=msg["message_id"])
+        if ADMIN_ID:
+            tg("sendMessage", chat_id=ADMIN_ID, parse_mode="HTML",
+               text="⚠️ <b>Image read failed</b>\n<code>%s</code>"
+                    % html.escape(str(e)[:500]))
+        return True
+
+    bump("media")
+    bg(log_q, w, "[%s] %s" % (f["kind"], caption[:60] or note[:60]), "img")
+    bg(notify_admin, w, "[%s] %d question(s) %s"
+       % (f["kind"], len(qs), caption[:60]), "img")
+
+    # ---- 3a. koi question nahi mila -> jo dikh raha hai uspar normal jawab
+    if not qs:
+        _drop(chat, status)
+        query = caption or note
+        if not query:
+            send(chat, "🤔 I could not find any question in that file. "
+                       "Send a clearer photo, or type your question.",
+                 reply_to=msg["message_id"])
+            return True
+        typing(chat)
+        try:
+            ans = answer_question(query, lang, uid, w, msg["chat"]["type"], None, False)
+            if ans == SENTINEL:
+                ans = weird_reply(query, lang, uid)
+            else:
+                save_turn(uid, query, ans)
+                ans = maybe_promo(ans, uid, is_english(query, lang))
+            send(chat, ans, reply_to=msg["message_id"])
+            bump("answered")
+        except Exception:
+            traceback.print_exc()
+            send(chat, "😕 Could not answer right now. Please try again in a minute.",
+                 reply_to=msg["message_id"])
+        return True
+
+    # ---- 3b. har question ke liye apne notes se context
+    for it in qs:
+        probe = it["q"] + " " + " ".join(it.get("options") or [])
+        it["ctx"], it["score"] = _kb_ctx(probe)
+
+    _drop(chat, status)
+    head = ("📄 Found <b>%d question%s</b> — answering from the notes…"
+            % (len(qs), "" if len(qs) == 1 else "s"))
+    if note.lower().startswith("more"):
+        head += ("\n<i>Only the first %d are solved — send the rest separately.</i>"
+                 % vision.MAX_QUESTIONS)
+    tg("sendMessage", chat_id=chat, text=head, parse_mode="HTML",
+       reply_to_message_id=msg["message_id"])
+
+    collected = []
+    detail = len(qs) <= vision.DETAIL_UPTO
+
+    # ---- 4. jawab
+    for i in range(0, len(qs), 1 if detail else vision.BATCH):
+        group = qs[i:i + (1 if detail else vision.BATCH)]
+        typing(chat)
+        weak = ALLOW_OUTSIDE and any((it.get("score") or 0) < 15 for it in group)
+        try:
+            if detail and group[0]["type"] != "mcq":
+                # 1-3 descriptive sawaal -> poora pipeline (notes + web + detail)
+                it = group[0]
+                try:
+                    a = answer_question(it["q"], lang, uid, w, msg["chat"]["type"],
+                                        None, False)
+                except Exception as e:
+                    print("[media] detail failed, short jawab:", e, flush=True)
+                    a = ""
+                if a == SENTINEL or not a.strip():
+                    out = vision.answer_batch(group, BOT_NAME, lang_rule, weak)
+                else:
+                    out = "**Q%s. %s**\n\n%s" % (it["n"], it["q"][:250], a)
+            else:
+                out = vision.answer_batch(group, BOT_NAME, lang_rule, weak)
+        except Exception as e:
+            print("[media] answer failed:", e, flush=True)
+            out = "😕 Could not answer question %s right now." % ", ".join(
+                it["n"] for it in group)
+        out = strip_sources(out) or out
+        collected.append(out)
+        send(chat, out)
+
+    full = "\n\n".join(collected).strip()
+    if full:
+        cache_put(ckey, lang, full)
+        save_turn(uid, "(question paper: %s)" % qs[0]["q"][:120], full[:1500])
+    bump("answered")
+    print("[media] %d question(s) in %.1fs" % (len(qs), time.time() - t0), flush=True)
+    return True
+
 def handle(msg):
     chat = msg["chat"]["id"]
     uid = msg.get("from", {}).get("id", 0)
     text = (msg.get("text") or msg.get("caption") or "").strip()
+
+    # ---- photo / screenshot / question paper / PDF
+    if msg.get("photo") or msg.get("document"):
+        try:
+            if handle_media(msg):
+                return
+        except Exception:
+            traceback.print_exc()
+            send(chat, "\U0001F615 Could not read that file. Please try a clearer photo.", reply_to=msg["message_id"])
+            return
+
+    # ---- /solve as a reply to a photo
+    if text.lower().startswith("/solve"):
+        rt = msg.get("reply_to_message") or {}
+        if rt.get("photo") or rt.get("document"):
+            m2 = dict(rt)
+            m2["chat"] = msg["chat"]
+            m2["from"] = msg.get("from") or rt.get("from") or {}
+            m2["caption"] = re.sub(r"^/solve(@\w+)?", "", text, flags=re.I).strip()
+            handle_media(m2, forced=True)
+        else:
+            send(chat, "\U0001F4F8 Send me a **photo or PDF** of the question — or reply `/solve` to one.", reply_to=msg["message_id"])
+        return
+
     if not text:
         return
 

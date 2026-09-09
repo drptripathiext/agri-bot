@@ -7,7 +7,7 @@ Env vars (comma-separate multiple keys for more free quota):
     OPENROUTER_API_KEY  -> https://openrouter.ai/keys                (fallback)
     GEMINI_MODEL        -> optional override, e.g. gemini-2.5-flash
 """
-import os, json, time, threading
+import os, json, time, base64, threading
 import requests
 
 TIMEOUT = int(os.environ.get("LLM_TIMEOUT", "120"))      # retry ka read timeout
@@ -440,3 +440,107 @@ def complete(system, user, temperature=0.25, use_search=False, max_tokens=None):
             errors.append(f"{name}: {e}")
             print(f"[llm] {name} failed -> {e}", flush=True)
     raise RuntimeError(" | ".join(errors))
+
+
+# --------------------------------------------------------------- vision (image/PDF)
+# Sirf Gemini — Groq/OpenRouter ke free models image nahi padhte.
+
+VISION_MODEL = os.environ.get("GEMINI_VISION_MODEL", "").strip()
+VISION_MAX_OUT = int(os.environ.get("LLM_VISION_TOKENS", "6000"))
+VISION_TIMEOUT = int(os.environ.get("LLM_VISION_TIMEOUT", "180"))
+VISION_BAD = set()          # variants jo is model par chalte hi nahi
+
+
+def have_vision():
+    return bool(GEMINI.keys)
+
+
+def _vision_variants(system, user, files, temperature, max_tokens):
+    """File(s) + sawaal -> Gemini body. Feature-rich se simple tak."""
+    parts = []
+    for blob, mime in files:
+        parts.append({"inline_data": {
+            "mime_type": mime,
+            "data": base64.b64encode(blob).decode("ascii")}})
+    parts.append({"text": user})
+
+    gen = {"temperature": temperature, "maxOutputTokens": max_tokens or VISION_MAX_OUT}
+    out = [
+        ("v-nothink", {"systemInstruction": {"parts": [{"text": system}]},
+                       "contents": [{"role": "user", "parts": parts}],
+                       "generationConfig": dict(gen, thinkingConfig={"thinkingBudget": 0}),
+                       "safetySettings": SAFETY}),
+        ("v-plain", {"systemInstruction": {"parts": [{"text": system}]},
+                     "contents": [{"role": "user", "parts": parts}],
+                     "generationConfig": gen,
+                     "safetySettings": SAFETY}),
+        # sabse compatible: system prompt bhi text part ki tarah
+        ("v-bare", {"contents": [{"role": "user", "parts":
+                                  [{"text": system + "\n\n" + user}] + parts[:-1]}]}),
+    ]
+    live = [(k, v) for k, v in out if k not in VISION_BAD]
+    if not live:                       # sab disabled ho gaye -> dobara try karo
+        VISION_BAD.clear()
+        live = out
+    return live
+
+
+def vision(system, user, files, temperature=0.1, max_tokens=None):
+    """files = [(bytes, mime_type), ...]  ->  model ka text jawab.
+
+    Image (jpeg/png/webp) aur PDF dono chalte hain — Gemini inhe seedhe padhta hai,
+    isliye na OCR install karna padta hai na koi nayi dependency.
+    """
+    if not GEMINI.keys:
+        raise RuntimeError("no GEMINI_API_KEY — image/PDF reading needs Gemini")
+    total = sum(len(b) for b, _ in files)
+    if total > 15 * 1024 * 1024:
+        raise ValueError("file too big for one request")
+
+    model = VISION_MODEL or gemini_model()
+    url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
+           f"{model}:generateContent")
+    last = "unknown error"
+    t0 = time.time()
+
+    for label, body in _vision_variants(system, user, files, temperature, max_tokens):
+        for attempt in range(max(1, RETRIES)):
+            key = GEMINI.next()
+            if not key:
+                break
+            fatal = False
+            try:
+                r = SESSION.post(url, params={"key": key}, json=body,
+                                 timeout=(CONNECT_TIMEOUT, VISION_TIMEOUT))
+                if r.status_code == 200:
+                    d = r.json()
+                    cand = (d.get("candidates") or [{}])[0]
+                    ps = (cand.get("content") or {}).get("parts") or []
+                    txt = "".join(p.get("text", "") for p in ps).strip()
+                    if txt:
+                        print(f"[llm] vision '{label}' ok in {time.time()-t0:.1f}s "
+                              f"({total//1024} KB)", flush=True)
+                        return txt
+                    last = (f"[{label}] empty, finishReason="
+                            f"{cand.get('finishReason','?')}")
+                    fatal = True
+                else:
+                    last = f"[{label}] HTTP {r.status_code}: {r.text[:220]}"
+                    if r.status_code == 400:
+                        fatal = True
+                        VISION_BAD.add(label)
+                    elif r.status_code == 429:
+                        GEMINI.cool(key)
+                        if len(GEMINI.keys) > 1:
+                            continue
+            except Exception as e:
+                last = f"[{label}] {type(e).__name__}: {e}"
+            print(f"[llm] {last}", flush=True)
+            if fatal:
+                break
+            if attempt < RETRIES - 1:
+                time.sleep(BACKOFF)
+
+    LAST_ERROR["when"] = int(time.time())
+    LAST_ERROR["detail"] = last
+    raise RuntimeError(f"vision failed: {last}")
