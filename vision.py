@@ -22,9 +22,15 @@ import llm
 # ------------------------------------------------------------------ settings
 
 MAX_FILE_MB = float(os.environ.get("MEDIA_MAX_MB", "14"))      # Telegram cap 20 MB
-MAX_QUESTIONS = int(os.environ.get("MEDIA_MAX_Q", "25"))       # ek file me max
+ROUND_LIMIT = int(os.environ.get("MEDIA_MAX_Q", "25"))         # ek baar me kitne jawab
+EXTRACT_MAX = int(os.environ.get("MEDIA_EXTRACT_MAX", "60"))   # ek vision call me kitne padhe
+TOTAL_MAX = int(os.environ.get("MEDIA_TOTAL_MAX", "200"))      # ek file se kul mila kar
 DETAIL_UPTO = int(os.environ.get("MEDIA_DETAIL_UPTO", "3"))    # itne tak = detailed
 BATCH = int(os.environ.get("MEDIA_BATCH", "8"))                # ek LLM call me kitne
+EXTRACT_TOKENS = int(os.environ.get("MEDIA_EXTRACT_TOKENS", "16000"))
+SESSION_HOURS = int(os.environ.get("MEDIA_SESSION_HOURS", "12"))   # /next kab tak chale
+
+MAX_QUESTIONS = ROUND_LIMIT          # purana naam, compatibility ke liye
 
 IMAGE_MIMES = {"image/jpeg", "image/jpg", "image/png", "image/webp",
                "image/heic", "image/heif"}
@@ -103,8 +109,9 @@ RULES
   questions, "long" for essay, mains or "discuss/explain in detail" questions.
 - Skip page headers, exam instructions, marks, time, roll-number boxes,
   watermarks and answer keys. Only real questions.
-- Take at most MAXQ questions. If the file has more, take the first MAXQ and put
-  "more" in "note".
+- Take at most MAXQ questions in one go. If the file still has more questions left
+  after those, put exactly "more" in "note". If you reached the end of the file,
+  leave "note" empty.
 - If the file contains NO question at all (a plant photo, a notes page, a chart),
   return {"questions": [], "note": "<one short line describing what it shows>"}.
 """
@@ -144,12 +151,31 @@ def _clean(qs, max_q):
     return out
 
 
-def extract(data, mime, max_q=None):
-    """File me se questions nikalo -> (questions_list, note)."""
-    max_q = max_q or MAX_QUESTIONS
-    raw = llm.vision(EXTRACT_SYS.replace("MAXQ", str(max_q)),
-                     "Extract the questions from this file as JSON.",
-                     [(data, mime)], temperature=0.05)
+SKIP_TMPL = """
+CONTINUATION — READ THIS CAREFULLY:
+The first %d questions of this file have ALREADY been collected. Skip them completely.
+Start from question number %d in the file's own order and list up to MAXQ from there.
+Keep each question's own printed number in "n".
+If nothing is left after the first %d questions, return {"questions": [], "note": ""}.
+"""
+
+
+def extract(data, mime, max_q=None, start_from=0):
+    """File me se questions nikalo -> (questions_list, note).
+
+    start_from > 0  ->  utne questions chhod kar aage se padho (agle round ke liye).
+    note == "more"  ->  file me abhi aur questions bache hain.
+    """
+    max_q = max_q or EXTRACT_MAX
+    sys_prompt = EXTRACT_SYS
+    if start_from > 0:
+        sys_prompt += SKIP_TMPL % (start_from, start_from + 1, start_from)
+    sys_prompt = sys_prompt.replace("MAXQ", str(max_q))
+    ask = ("Extract the questions from this file as JSON."
+           if not start_from else
+           "Continue: extract the questions AFTER the first %d, as JSON." % start_from)
+    raw = llm.vision(sys_prompt, ask, [(data, mime)],
+                     temperature=0.05, max_tokens=EXTRACT_TOKENS)
     try:
         d = _json_block(raw)
     except Exception as e:

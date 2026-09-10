@@ -53,6 +53,9 @@ CREATE TABLE IF NOT EXISTS weird(uid TEXT, ts INTEGER);
 CREATE TABLE IF NOT EXISTS ucount(uid TEXT PRIMARY KEY, n INTEGER);
 CREATE TABLE IF NOT EXISTS people(uid TEXT PRIMARY KEY, name TEXT, state TEXT, ts INTEGER);
 CREATE TABLE IF NOT EXISTS convo(uid TEXT, ts INTEGER, q TEXT, a TEXT);
+CREATE TABLE IF NOT EXISTS papers(uid TEXT PRIMARY KEY, ts INTEGER, chat TEXT,
+                                  file_id TEXT, mime TEXT, done INTEGER,
+                                  more INTEGER, qs TEXT);
 CREATE INDEX IF NOT EXISTS ix_convo ON convo(uid, ts);
 CREATE TABLE IF NOT EXISTS qlog(ts INTEGER, uid TEXT, name TEXT, uname TEXT,
                                 chat TEXT, ctitle TEXT, ctype TEXT, q TEXT, kind TEXT);
@@ -213,6 +216,34 @@ def history(uid):
                          "ORDER BY ts DESC LIMIT ?",
                          (str(uid), cut, CONVO_TURNS)).fetchall()
     return list(reversed(rows))
+
+
+def paper_save(uid, chat, file_id, mime, qs, done=0, more=0):
+    """Photo/PDF me mile sab questions + kitne ho chuke — /next ke liye."""
+    with db() as c:
+        c.execute("INSERT OR REPLACE INTO papers VALUES(?,?,?,?,?,?,?,?)",
+                  (str(uid), int(time.time()), str(chat), file_id, mime or "",
+                   int(done), int(more),
+                   json.dumps([{k: v for k, v in q.items() if k != "ctx"} for q in qs],
+                              ensure_ascii=False)))
+
+
+def paper_get(uid):
+    with db() as c:
+        r = c.execute("SELECT ts,chat,file_id,mime,done,more,qs FROM papers WHERE uid=?",
+                      (str(uid),)).fetchone()
+    if not r:
+        return None
+    if time.time() - (r[0] or 0) > vision.SESSION_HOURS * 3600:
+        return None                                  # purani file — bhool jao
+    try:
+        qs = json.loads(r[6]) or []
+    except Exception:
+        return None
+    if not qs:
+        return None
+    return {"uid": str(uid), "ts": r[0], "chat": r[1], "file_id": r[2], "mime": r[3],
+            "done": int(r[4] or 0), "more": int(r[5] or 0), "qs": qs}
 
 
 def clear_convo(uid):
@@ -1499,6 +1530,8 @@ in the same language.
 • <b>Photo / PDF</b> 📸 — send a picture of a question paper, a screenshot
   or a PDF. I read it (printed or handwritten) and answer from the notes.
   In a group, add the caption <code>/solve</code> or reply <code>/solve</code> to it.
+  Long paper? I answer 25 at a time — then send <code>/next</code> for the
+  next 25, <code>/next 10</code> for ten, or a range like <code>26-50</code>.
 
 <b>Commands</b>
 /ask &lt;question&gt; — get an answer
@@ -1508,6 +1541,7 @@ in the same language.
 /interview — ARS / ASRB interview strategy
 /mock [topic] — mock interview round (Extension by default)
 /solve — reply it to a photo / PDF of questions
+/next [n] — next questions from that paper (or type <code>26-50</code>)
 
 <b>Just ask normally for</b>
 • PYQs — <code>previous year questions on ATMA</code>
@@ -1762,7 +1796,8 @@ def handle_media(msg, forced=False):
     lang_rule = LANG_RULE.get(lang, LANG_RULE["auto"])
     ckey = "img:%s|%s" % (f.get("uid") or f["file_id"][-24:], caption[:60])
 
-    hit = cache_get(ckey, lang)
+    p0 = paper_get(uid)
+    hit = cache_get(ckey, lang) if (p0 and p0.get("file_id") == f["file_id"]) else None
     if hit:
         bump("answered"); bump("cached"); bump("media")
         bg(log_q, w, "[image] " + caption[:80], "img")
@@ -1837,35 +1872,122 @@ def handle_media(msg, forced=False):
                  reply_to=msg["message_id"])
         return True
 
-    # ---- 3b. har question ke liye apne notes se context
-    for it in qs:
-        probe = it["q"] + " " + " ".join(it.get("options") or [])
-        it["ctx"], it["score"] = _kb_ctx(probe)
-
+    # ---- 3b. session yaad rakho — baaki sawaal /next se aayenge
+    more = 1 if note.lower().startswith("more") else 0
+    paper_save(uid, chat, f["file_id"], mime, qs, done=0, more=more)
     _drop(chat, status)
-    head = ("📄 Found <b>%d question%s</b> — answering from the notes…"
-            % (len(qs), "" if len(qs) == 1 else "s"))
-    if note.lower().startswith("more"):
-        head += ("\n<i>Only the first %d are solved — send the rest separately.</i>"
-                 % vision.MAX_QUESTIONS)
+    answer_round(chat, msg["message_id"], uid, w, msg["chat"]["type"], lang,
+                 ckey=ckey, t0=t0)
+    return True
+
+
+# ------------------------------------------------------- question paper session
+
+def _num(q):
+    """Question ka chhapa hua number ('12.' -> 12), na mile to None."""
+    m = re.search(r"\d{1,3}", str(q.get("n") or ""))
+    return int(m.group()) if m else None
+
+
+def _fetch_more(p, need):
+    """Session me itne questions chahiye — file dobara padh kar aage wale le aao."""
+    qs = p["qs"]
+    tries = 0
+    while len(qs) < need and p.get("more") and len(qs) < vision.TOTAL_MAX and tries < 3:
+        tries += 1
+        try:
+            data, hint = vision.download(TOKEN, p["file_id"])
+        except Exception as e:
+            print("[media] re-download failed:", e, flush=True)
+            break
+        mime = p.get("mime") or hint
+        try:
+            more_qs, note = vision.extract(data, mime, start_from=len(qs))
+        except Exception as e:
+            print("[media] re-extract failed:", e, flush=True)
+            break
+        if not more_qs:
+            p["more"] = 0
+            break
+        seen = {q["q"][:60].lower() for q in qs}
+        fresh = [q for q in more_qs if q["q"][:60].lower() not in seen]
+        if not fresh:
+            p["more"] = 0
+            break
+        qs.extend(fresh)
+        p["more"] = 1 if note.lower().startswith("more") else 0
+    p["qs"] = qs[:vision.TOTAL_MAX]
+    paper_save(p["uid"], p["chat"], p["file_id"], p.get("mime"), p["qs"],
+               done=p["done"], more=p.get("more", 0))
+    return p["qs"]
+
+
+def answer_round(chat, reply_to, uid, w, chat_type, lang, want=None,
+                 ckey=None, t0=None):
+    """Ek round ke jawab bhejo. want=None -> jahan chhoda tha wahan se agle 25."""
+    p = paper_get(uid)
+    if not p:
+        return False
+    t0 = t0 or time.time()
+    lang_rule = LANG_RULE.get(lang, LANG_RULE["auto"])
+    limit = vision.ROUND_LIMIT
+    if want and want.get("n"):
+        limit = max(1, min(int(want["n"]), vision.ROUND_LIMIT * 2))
+
+    # ---- kaun se sawaal is baar
+    if want and want.get("kind") == "range":
+        a, b = want["a"], want["b"]
+        qs = _fetch_more(p, b)
+        pick = [q for q in qs if _num(q) is not None and a <= _num(q) <= b]
+        if not pick:                                   # number na chhape ho to ginti se
+            pick = qs[max(0, a - 1):b]
+        pick = pick[:limit]
+        last = (qs.index(pick[-1]) + 1) if pick else p["done"]
+        new_done = max(p["done"], last)
+    else:
+        qs = _fetch_more(p, p["done"] + limit)
+        pick = qs[p["done"]:p["done"] + limit]
+        new_done = p["done"] + len(pick)
+
+    if not pick:
+        tg("sendMessage", chat_id=chat, parse_mode="HTML",
+           reply_to_message_id=reply_to,
+           text=("✅ Is file ke saare sawaal ho gaye "
+                 "(<b>%d</b>). Nayi photo ya PDF bhej do \U0001F44D" % len(qs)))
+        return True
+
+    # ---- har sawaal ke liye notes se context
+    for it in pick:
+        if not it.get("ctx"):
+            probe = it["q"] + " " + " ".join(it.get("options") or [])
+            it["ctx"], it["score"] = _kb_ctx(probe)
+
+    first = p["done"] == 0 and not want
+    nums = "%s–%s" % (pick[0].get("n") or 1, pick[-1].get("n") or len(pick))
+    if first and len(pick) >= len(p["qs"]) and not p.get("more"):
+        head = ("\U0001F4C4 Found <b>%d question%s</b> — answering from the notes…"
+                % (len(pick), "" if len(pick) == 1 else "s"))
+    elif first:
+        head = ("\U0001F4C4 Found <b>%d%s questions</b> — answering the first "
+                "<b>%d</b> now…" % (len(p["qs"]), "+" if p.get("more") else "",
+                                    len(pick)))
+    else:
+        head = "\U0001F4DD Questions <b>%s</b> — answering…" % nums
     tg("sendMessage", chat_id=chat, text=head, parse_mode="HTML",
-       reply_to_message_id=msg["message_id"])
+       reply_to_message_id=reply_to)
 
     collected = []
-    detail = len(qs) <= vision.DETAIL_UPTO
-
-    # ---- 4. jawab
-    for i in range(0, len(qs), 1 if detail else vision.BATCH):
-        group = qs[i:i + (1 if detail else vision.BATCH)]
+    detail = len(pick) <= vision.DETAIL_UPTO
+    step = 1 if detail else vision.BATCH
+    for i in range(0, len(pick), step):
+        group = pick[i:i + step]
         typing(chat)
         weak = ALLOW_OUTSIDE and any((it.get("score") or 0) < 15 for it in group)
         try:
             if detail and group[0]["type"] != "mcq":
-                # 1-3 descriptive sawaal -> poora pipeline (notes + web + detail)
                 it = group[0]
                 try:
-                    a = answer_question(it["q"], lang, uid, w, msg["chat"]["type"],
-                                        None, False)
+                    a = answer_question(it["q"], lang, uid, w, chat_type, None, False)
                 except Exception as e:
                     print("[media] detail failed, short jawab:", e, flush=True)
                     a = ""
@@ -1877,19 +1999,73 @@ def handle_media(msg, forced=False):
                 out = vision.answer_batch(group, BOT_NAME, lang_rule, weak)
         except Exception as e:
             print("[media] answer failed:", e, flush=True)
-            out = "😕 Could not answer question %s right now." % ", ".join(
-                it["n"] for it in group)
+            out = "\U0001F615 Could not answer question %s right now." % ", ".join(
+                str(it["n"]) for it in group)
         out = strip_sources(out) or out
         collected.append(out)
         send(chat, out)
 
+    # ---- progress save + aage ka rasta batao
+    p["done"] = new_done
+    paper_save(uid, chat, p["file_id"], p.get("mime"),
+               [{k: v for k, v in q.items() if k != "ctx"} for q in p["qs"]],
+               done=new_done, more=p.get("more", 0))
+
+    left = max(0, len(p["qs"]) - new_done)
+    if left or p.get("more"):
+        tail = ("➡️ <b>%s</b> aur sawaal bache hain.\n"
+                "Agle %d ke liye <code>/next</code> bhejo · "
+                "ya range likho jaise <code>%d-%d</code>"
+                % (("%d+" % left) if p.get("more") else str(left),
+                   vision.ROUND_LIMIT, new_done + 1,
+                   new_done + vision.ROUND_LIMIT))
+        tg("sendMessage", chat_id=chat, text=tail, parse_mode="HTML",
+           disable_web_page_preview=True)
+
     full = "\n\n".join(collected).strip()
     if full:
-        cache_put(ckey, lang, full)
-        save_turn(uid, "(question paper: %s)" % qs[0]["q"][:120], full[:1500])
+        if ckey:
+            cache_put(ckey, lang, full)
+        save_turn(uid, "(question paper: %s)" % pick[0]["q"][:120], full[:1500])
     bump("answered")
-    print("[media] %d question(s) in %.1fs" % (len(qs), time.time() - t0), flush=True)
+    print("[media] %d question(s) in %.1fs (done %d/%d)"
+          % (len(pick), time.time() - t0, new_done, len(p["qs"])), flush=True)
     return True
+
+
+_RANGE_RE = re.compile(
+    r"^\s*(?:/next(?:@\w+)?\s+)?(?:q(?:ues?(?:tion)?s?)?\.?\s*)?"
+    r"(\d{1,3})\s*(?:-|–|—|to|se|\.\.)\s*(\d{1,3})\s*[.?]?\s*$", re.I)
+_NEXTN_RE = re.compile(
+    r"^\s*(?:/next(?:@\w+)?|next|aage|age|baaki|baki|more)\s+(\d{1,3})\s*$", re.I)
+_ALL_RE = re.compile(
+    r"^\s*(?:/next(?:@\w+)?\s+)?(?:all|sab|sabhi|saare|sare|poora|pura|rest|"
+    r"baaki\s*sab|baki\s*sab)\s*$", re.I)
+_NEXT_RE = re.compile(
+    r"^\s*(?:/next(?:@\w+)?|next|nxt|aage|age|aagey|next\s*q\w*|baaki|baki|"
+    r"remaining|continue|carry\s*on|go\s*on|onward|onwards|more)\s*[.!?]?\s*$", re.I)
+
+
+def paper_intent(text):
+    """'/next', 'next 10', '26-50', 'aage', 'baaki sab' -> kya chahiye. Warna None."""
+    t = (text or "").strip()
+    if len(t) > 40:
+        return None
+    m = _RANGE_RE.match(t)
+    if m:
+        a, b = int(m.group(1)), int(m.group(2))
+        if a < 1 or b < a or b - a > 200:
+            return None
+        return {"kind": "range", "a": a, "b": b, "n": b - a + 1}
+    m = _NEXTN_RE.match(t)
+    if m:
+        return {"kind": "next", "n": int(m.group(1))}
+    if _ALL_RE.match(t):
+        return {"kind": "next", "n": vision.ROUND_LIMIT * 2}
+    if _NEXT_RE.match(t):
+        return {"kind": "next", "n": None}
+    return None
+
 
 def handle(msg):
     chat = msg["chat"]["id"]
@@ -1918,6 +2094,33 @@ def handle(msg):
         else:
             send(chat, "\U0001F4F8 Send me a **photo or PDF** of the question — or reply `/solve` to one.", reply_to=msg["message_id"])
         return
+
+    # ---- question paper ka agla hissa: /next, "next 10", "26-50", "aage", "baaki"
+    if text:
+        slash = text.lower().startswith("/next")
+        want = paper_intent(text) if (slash or msg["chat"]["type"] == "private") else None
+        if want is not None:
+            if paper_get(uid):
+                if not rate_ok(uid):
+                    send(chat, "\u23f3 Only {} questions per hour. Please try again a bit "
+                               "later \U0001F64F".format(RATE_PER_HOUR),
+                         reply_to=msg["message_id"])
+                    return
+                typing(chat)
+                try:
+                    answer_round(chat, msg["message_id"], uid, who(msg),
+                                 msg["chat"]["type"], chat_lang(chat), want)
+                except Exception:
+                    traceback.print_exc()
+                    send(chat, "\U0001F615 Could not continue right now. "
+                               "Please try again.", reply_to=msg["message_id"])
+                return
+            if slash:
+                send(chat, "\U0001F4F8 Pehle question paper ki **photo ya PDF** bhejo — "
+                           "phir `/next` se aage ke sawaal aayenge.",
+                     reply_to=msg["message_id"])
+                return
+            # koi paper hi nahi -> "next"/"aage" ko normal sawaal maano
 
     if not text:
         return
