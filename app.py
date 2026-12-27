@@ -29,18 +29,17 @@ BOT_NAME = os.environ.get("BOT_NAME", "AgriBot")
 ADMIN_ID = os.environ.get("ADMIN_ID", "").strip()
 RATE_PER_HOUR = int(os.environ.get("RATE_PER_HOUR", "25"))
 ALLOW_OUTSIDE = os.environ.get("ALLOW_OUTSIDE_NOTES", "1") == "1"
-# Jawab ke neeche 📚 book ka naam dikhana hai ya nahi. Default: nahi.
 SHOW_SOURCES = os.environ.get("SHOW_SOURCES", "0") == "1"
 DB_PATH = os.environ.get("DB_PATH", "/tmp/agribot.db")
 
 WORKERS = int(os.environ.get("WORKERS", "24"))
-TOP_K = int(os.environ.get("TOP_K", "6"))            # kitne passages LLM ko bheje
-CTX_CHARS = int(os.environ.get("CTX_CHARS", "5500"))  # kam context = tez jawab
+TOP_K = int(os.environ.get("TOP_K", "6"))
+CTX_CHARS = int(os.environ.get("CTX_CHARS", "5500"))
 ASK_NAME = os.environ.get("ASK_NAME", "1") == "1"
 
 KB = None
 ME = {}
-BUSY = set()                      # jin users ka sawaal abhi chal raha hai
+BUSY = set()
 _busy_lock = threading.Lock()
 
 # --------------------------------------------------------------------- storage
@@ -69,7 +68,6 @@ _local = threading.local()
 
 
 def init_db():
-    """Tables ek hi baar banao — har message par nahi."""
     c = sqlite3.connect(DB_PATH, timeout=30)
     try:
         c.execute("PRAGMA journal_mode=WAL")
@@ -82,7 +80,6 @@ def init_db():
 
 
 def db():
-    """Har thread ki apni connection — bar-bar connect karne ka time bachta hai."""
     c = getattr(_local, "conn", None)
     if c is None:
         c = sqlite3.connect(DB_PATH, timeout=30, check_same_thread=False)
@@ -110,7 +107,6 @@ KIND_ICON = {"q": "❓", "weird": "🤨", "abuse": "🚫", "info": "ℹ️", "qu
 
 
 def who(msg):
-    """Message bhejne wale ka naam nikalo."""
     f = msg.get("from", {}) or {}
     name = " ".join(x for x in [f.get("first_name"), f.get("last_name")] if x) or "Unknown"
     ch = msg.get("chat", {}) or {}
@@ -133,7 +129,7 @@ def log_q(w, question, kind="q"):
                   (int(time.time()), w["uid"], w["name"], w["uname"],
                    w["chat"], w["ctitle"], w["ctype"], question[:500], kind))
         _trim[0] += 1
-        if _trim[0] % 200 == 0:          # har message par nahi — kabhi-kabhi
+        if _trim[0] % 200 == 0:
             c.execute("DELETE FROM qlog WHERE rowid NOT IN "
                       "(SELECT rowid FROM qlog ORDER BY ts DESC LIMIT 3000)")
 
@@ -145,7 +141,6 @@ def watch_on():
 
 
 def notify_admin(w, question, kind="q"):
-    """Admin ke DM me live copy bhejo — ye permanent record hai."""
     if not ADMIN_ID or w["uid"] == ADMIN_ID:
         return
     if kind != "abuse" and not watch_on():
@@ -195,8 +190,8 @@ def clean_name(t):
 
 # ------------------------------------------------- baat ka silsila (follow-up)
 
-CONVO_TTL = int(os.environ.get("CONVO_TTL", "2700"))     # 45 minute
-CONVO_TURNS = int(os.environ.get("CONVO_TURNS", "3"))    # kitne purane sawaal yaad
+CONVO_TTL = int(os.environ.get("CONVO_TTL", "2700"))
+CONVO_TURNS = int(os.environ.get("CONVO_TURNS", "3"))
 
 
 def save_turn(uid, q, a):
@@ -220,7 +215,6 @@ def history(uid):
 
 
 def paper_save(uid, chat, file_id, mime, qs, done=0, more=0):
-    """Photo/PDF me mile sab questions + kitne ho chuke — /next ke liye."""
     with db() as c:
         c.execute("INSERT OR REPLACE INTO papers VALUES(?,?,?,?,?,?,?,?)",
                   (str(uid), int(time.time()), str(chat), file_id, mime or "",
@@ -236,7 +230,7 @@ def paper_get(uid):
     if not r:
         return None
     if time.time() - (r[0] or 0) > vision.SESSION_HOURS * 3600:
-        return None                                  # purani file — bhool jao
+        return None
     try:
         qs = json.loads(r[6]) or []
     except Exception:
@@ -252,7 +246,6 @@ def clear_convo(uid):
         c.execute("DELETE FROM convo WHERE uid=?", (str(uid),))
 
 
-# "iska matlab?", "aur detail do", "why?", "example do" — ye pichle sawaal se jude hain
 _FOLLOWUP = re.compile(r"""(?ix)
     ^\s*(
         (aur|और|and)\b | (iska|isaka|uska|usaka|iske|uske|isme|usme|isko|usko|inka|unka)\b
@@ -271,17 +264,16 @@ _FOLLOWUP = re.compile(r"""(?ix)
 
 
 def is_followup(text, hist):
-    """0 = naya sawaal · 1 = shayad juda hua · 2 = pakka follow-up"""
     if not hist:
         return 0
     t = text.strip()
     if len(t) <= 3:
         return 0
     if _FOLLOWUP.search(t) and not re.search(r"\b[A-Z]{2,}\b", t):
-        return 2                       # "iska matlab?", "aur detail do", "why?"
+        return 2
     if len(t) < 60:
-        return 1                       # chhota sawaal — context saath rakho, par
-    return 0                           # dhoondhne me use mat karo
+        return 1
+    return 0
 
 
 def norm_q(q):
@@ -353,7 +345,6 @@ MD_CODE = re.compile(r"`([^`]+)`")
 
 
 def to_html(text):
-    """Markdown-ish -> Telegram HTML, safely escaped."""
     t = html.escape(text)
     t = re.sub(r"^#{1,6}\s*(.+)$", r"<b>\1</b>", t, flags=re.M)
     t = MD_BOLD.sub(r"<b>\1</b>", t)
@@ -377,31 +368,28 @@ def send(chat_id, text, reply_to=None, html_mode=True):
         if reply_to and i == 0:
             p["reply_to_message_id"] = reply_to
         res = tg("sendMessage", **p)
-        if res is None and html_mode:              # HTML parse failed -> plain
+        if res is None and html_mode:
             p.pop("parse_mode", None)
             p["text"] = ch
             tg("sendMessage", **p)
 
 
 def typing(chat_id):
-    """Background me bhejo — jawab ka rasta block na ho."""
     threading.Thread(target=tg, args=("sendChatAction",),
                      kwargs={"chat_id": chat_id, "action": "typing"},
                      daemon=True).start()
 
 
 def bg(fn, *a, **kw):
-    """Logging waghairah jawab bhejne ke baad, background me."""
     threading.Thread(target=lambda: fn(*a, **kw), daemon=True).start()
 
 # --------------------------------------------------------------------- prompts
 
 LANG_RULE = {
-    "auto": ("DEFAULT TO ENGLISH. Answer in clear, exam-style English unless the user "
-             "clearly wrote otherwise. Only two exceptions: (a) the question is in "
-             "Roman-script Hindi / Hinglish -> reply in Hinglish; (b) the question is in "
-             "Devanagari script -> reply in Hindi. Anything else, including short or "
-             "one-word questions, gets an ENGLISH answer."),
+    "auto": ("STRICT LANGUAGE MATCHING:\n"
+             "- If the user asks in Devanagari Hindi (e.g. 'ATMA क्या है?'), reply 100% in Hindi (Devanagari script).\n"
+             "- If the user asks in Roman-script Hindi / Hinglish (e.g. 'ATMA kya hai?', 'batao', 'kaise kare'), reply 100% in Hinglish (Roman script).\n"
+             "- If the user asks in English, reply 100% in clear exam-style English."),
     "en": "Always reply in clear English.",
     "hi": "Hamesha Hindi (Devanagari script) me jawab do. Technical terms English me rakh sakte ho.",
     "hinglish": ("Hamesha Hinglish me jawab do (Roman script Hindi + English technical terms). "
@@ -473,8 +461,6 @@ RULES:
 
 SENTINEL = "OFF_TOPIC_Q"
 
-# ===================== YAHAN SE APNE HISAB SE BADAL SAKTE HO =====================
-
 OWNER_NAME = "Dr. P. Tripathi"
 OWNER_GROUP = "@agriextprep"
 GROUP_LINK = "https://t.me/AgriExtPrep"
@@ -483,36 +469,29 @@ OWNER_LINKEDIN = "https://www.linkedin.com/in/pramod-tripathii/"
 OWNER_PHONE = "+91 85779 16450"
 WEBSITE = os.environ.get("WEBSITE", "https://www.agriextprep.co.in")
 WEBSITE_SHORT = "agriextprep.co.in"
-PROMO_EVERY = int(os.environ.get("PROMO_EVERY", "5"))   # har N-ve sawaal par promo
-# Website par kya-kya hai — jawab me isi bhasha me batana hai
+PROMO_EVERY = int(os.environ.get("PROMO_EVERY", "5"))
 WEBSITE_HAS = ("syllabus, notes, free notes, mock test, mini quiz, test series, "
                "PYQs and exam updates")
 
-# --- Off-topic sawaal: 3 step escalation ---
-# 1st baar — bilkul polite
 POLITE_HI = ("Ye mera area nahi hai 😊 Main Agricultural Extension aur ASRB/ARS exam ki "
              "taiyari me help karta hoon.\nSyllabus se kuch bhi poochho — main hoon yahan!\n"
              f"🌐 Notes, mock test aur quiz: {WEBSITE}")
 POLITE_EN = ("That is outside my area 😊 I help with Agricultural Extension and "
              "ASRB / ARS exam preparation.\nAsk me anything from the syllabus — I am here!")
 
-# 2nd baar — halka sa taunt
 WEIRD_HI = "iska answer to sirf Tripathi Sir de payenge, mai nahi 🙏"
 WEIRD_EN = "Ask Tripathi Sir, only He can help you now 🙏"
 
-# 3rd baar se — warning
 ANGRY_HI = ("Bas karo ab 😤 Yahi karte rahoge to exam nahi niklega.\n"
             "Padhai par dhyan do — sawaal poochho, main jawab dunga.")
 ANGRY_EN = ("Enough now 😤 Keep doing this and you will never clear the exam.\n"
             "Focus on your studies — ask me a real question and I will answer.")
 
-# "Tum answer kahan se dete ho?"
 FROM_HI = (f"{OWNER_NAME} ke knowledge se 🙏\n"
            "Jo unhone mujhe padhaya aur sikhaya, bas wahi se batata hoon.")
 FROM_EN = (f"From {OWNER_NAME}'s knowledge 🙏\n"
            "Whatever He taught me — that is all I answer from.")
 
-# "Tripathi Sir kaun hain?" / "tumhe kisne banaya?"
 WHO_HI = (f"<b>{OWNER_NAME}</b> — Admin, {OWNER_GROUP} group 🌾\n\n"
           "Unhone hi mujhe design kiya aur <b>2 mahine ki mehnat</b> se banaya — "
           "sirf aap logon ke liye.\n"
@@ -530,7 +509,6 @@ WHO_EN = (f"<b>{OWNER_NAME}</b> — Admin of the {OWNER_GROUP} group 🌾\n\n"
           f"💬 Reach Sir: {OWNER_LINK}\n"
           f"🔗 Follow Him on LinkedIn: {OWNER_LINKEDIN}")
 
-# "Sir se baat karni hai / contact"
 CONTACT_MSG = (f"{OWNER_NAME} se seedhe baat karo 👇\n\n"
                f"💬 Telegram: {OWNER_LINK}\n"
                f"📞 Phone: {OWNER_PHONE}\n"
@@ -538,7 +516,6 @@ CONTACT_MSG = (f"{OWNER_NAME} se seedhe baat karo 👇\n\n"
                f"👥 Group: {GROUP_LINK}\n"
                f"🌐 Website: {WEBSITE}")
 
-# Har kuch sawaal ke baad jawab ke neeche ye jud jaayega (group aur website baari-baari)
 PROMO_HI = f"———\n📣 Roz ke notes, doubts aur updates ke liye group join karo 👉 {GROUP_LINK}"
 PROMO_EN = f"———\n📣 For daily notes, doubts and updates, join the group 👉 {GROUP_LINK}"
 
@@ -562,13 +539,11 @@ WEBSITE_MSG = (f"🌐 <b>AgriExtPrep</b> — {_W}\n"
                f"👉 Free account banao: {_W}/pages/register.html\n"
                f"👥 Group: {GROUP_LINK}")
 
-# Jab syllabus / pattern / exam ka pura detail bot ke paas na ho
 WEB_TIP_HI = (f"\n\n🌐 Poora syllabus, mock test, mini quiz, test series aur free notes "
               f"hamari website par hain 👉 {WEBSITE}")
 WEB_TIP_EN = (f"\n\n🌐 The full syllabus, mock tests, mini quizzes, test series and free "
               f"notes are on our website 👉 {WEBSITE}")
 
-# Gaali / adult bhasha par
 ABUSE_HI = ("⚠️ Aisi bhasha yahan bilkul nahi chalegi.\n\n"
             "Aapke saare messages <b>record ho rahe hain</b> aur admin sab dekh rahe hain 👁️\n"
             "Ye pehli aur aakhri warning hai. Padhai par dhyan do.")
@@ -576,11 +551,8 @@ ABUSE_EN = ("⚠️ This language is not allowed here.\n\n"
             "All your messages are being <b>recorded</b> and the admins are watching 👁️\n"
             "Treat this as your first and final warning. Focus on your studies.")
 
-# ================================================================================
-
 NEEDWEB = "NEED_WEB_LOOKUP"
 
-# Stage 2 — jab notes me jawab na mile: Google Search grounding ke saath
 WEB_SYSTEM = """You are {name}, a study assistant for Indian agriculture competitive exams
 (ICAR NET / ASRB NET / ARS / SRF / JRF / SMS / STO, Agricultural Extension & allied subjects).
 
@@ -633,7 +605,6 @@ conversation above and answer it fresh.
 
 
 def convo_block(hist):
-    """Pichli baat-cheet prompt ke liye."""
     if not hist:
         return ""
     lines = ["EARLIER IN THIS CONVERSATION:"]
@@ -644,7 +615,6 @@ def convo_block(hist):
 
 # --------------------------------------------------------------------- answering
 
-# LLM kabhi-kabhi source ka naam likh deta hai — usko saaf kar do
 _SRC_LINE = re.compile(
     r"(?im)^\s*(?:[📚📖🔖]\s*)?(?:source|sources|src|ref|reference|references|"
     r"citation|from|as per|according to|based on|study material|material|notes?|"
@@ -657,7 +627,6 @@ _SRC_PHRASE = re.compile(
     r"document|context|handbook)[a-z ]{0,25}[,:]?\s*")
 _EMOJI_LINE = re.compile(r"(?m)^\s*[📚📖🔖]\s*.*$")
 
-# "Notes me nahi mila" type disclaimers — sirf phrase hatao, baaki jawab rakho
 _D = (r"(?:notes?\s*(?:me|mein|m)\s*(?:ye|yeh|is\w*)?\s*nahi[n]?\s*(?:mila|hai|h)\b"
       r"|(?:ye|yeh|is\w*)\s*notes?\s*(?:me|mein|m)\s*nahi[n]?\s*(?:hai|h|mila)?\b"
       r"|(?:this|it|that|the\s+topic|this\s+topic)\s+is\s+not\s+"
@@ -689,14 +658,11 @@ def strip_sources(text):
     t = _SRC_INLINE.sub("", t)
     t = _SRC_PHRASE.sub("", t)
     t = re.sub(r"\n{3,}", "\n\n", t).strip()
-    # safety: agar safai me poora jawab hi mit gaya to halka wala rakho
     if len(t) < 15 <= len(light):
         t = light
     return (t[0].upper() + t[1:]) if t and t[0].islower() else t
 
 
-# NOTE: yahan sirf wo shabd rakhe hain jo English me nahi hote
-# ("me", "main", "sir", "form", "full" jaan-boojh kar nahi hain — wo English bhi hain)
 _HINGLISH = set("""kya kyu kyun kyon kaise kaun kab kahan kitna kitne kitni batao
 bataiye bataye samjhao samjhaiye samjha hai hain haan nahi nhi mujhe muje mera meri
 tumhara tumhari aapka aapki tum aap ki ke ko mein aur bhi yeh woh iska uska unka
@@ -710,7 +676,6 @@ kaisi kyunki kyuki lekin magar abhi phir jaise waise unka unko dena deta deti"""
 
 
 def is_english(text, lang="auto"):
-    """English reply chahiye ya Hindi/Hinglish wala — decide karo."""
     if lang == "en":
         return True
     if lang in ("hi", "hinglish"):
@@ -720,8 +685,6 @@ def is_english(text, lang="auto"):
     words = set(re.findall(r"[a-z]+", text.lower()))
     return not (words & _HINGLISH)
 
-
-# ---- fixed-answer intents (LLM call ki zaroorat hi nahi — instant aur free) ----
 
 _RE_FROM = re.compile(r"""(?ix)
     ( (kahan|kaha|kahaan|kidhar) \s* se \s* (ye|yeh|tu|tum|aap|bot|inf|jaankari|jankari)?
@@ -753,8 +716,6 @@ _RE_CONTACT = re.compile(r"""(?ix)
     | how \s+ (can|do) \s+ i \s+ (contact|reach|message)
     )""")
 
-
-# "website kya hai", "notes kahan milenge", "mock test / test series kahan hai"
 _RE_SITE = re.compile(r"""(?ix)
     \b(your\s*website|our\s*website|apk?i\s*website|tumhari\s*website|
        website|web\s*site|agriextprep)\b
@@ -770,10 +731,7 @@ _RE_SITE = re.compile(r"""(?ix)
 
 
 def fixed_intent(q, lang):
-    """Kuch sawaalon ka jawab pehle se tay hai — AI ko poochne ki zaroorat nahi."""
     en = is_english(q, lang)
-    # sirf chhote, seedhe sawaal — "ATMA ke notes detail me do" jaisa sawaal
-    # yahan nahi fansna chahiye
     if len(q) <= 75 and not _DETAIL_RE.search(q) and _RE_SITE.search(q):
         return WEBSITE_MSG
     if _RE_CONTACT.search(q):
@@ -785,11 +743,6 @@ def fixed_intent(q, lang):
     return None
 
 
-# ---- gaali / adult bhasha ----
-# NOTE: "sex" (sex ratio), "rape" (rapeseed), "bc" (backward class) jaan-boojh kar
-# nahi rakhe — wo asli exam topics me aate hain.
-# Isi tarah "land" (land grant college, land reform, land holding), "myth",
-# "discuss", "asset" bhi kabhi gaali nahi maane jaayenge.
 _ABUSE = re.compile(r"""(?ix)\b(
     m[ae]d[ae]r?ch[o0]+d\w* | b[ae]h?[ae]nch[o0]+d\w* | bhench[o0]+d\w* | bsdk | bhsdk
   | bh[o0]+sd[ia]\w* | bh[o0]+sda\w* | ch[u+]t[iy]+a\w* | ch[u+]t[iy]e\w* | chutya\w*
@@ -802,8 +755,6 @@ _ABUSE = re.compile(r"""(?ix)\b(
   | pu[s\$]{2}y | wh[o0]r[e3] | slut | cunt | m[o0]th[e3]rfuck\w*
 )\b""")
 
-
-# Padhai ke shabd — inme se koi bhi ho to gaali ka shak khatam
 _SAFE_WORDS = re.compile(r"""(?ix)\b(
     land\s*(grant|reform|reforms|holding|holdings|ceiling|use|tenure|army|records?)
   | (grant|college|university|act|reform|tenure|acre|hectare|farm|farmer|soil|
@@ -815,14 +766,12 @@ _SAFE_WORDS = re.compile(r"""(?ix)\b(
 def is_abusive(text):
     if not _ABUSE.search(text):
         return False
-    # koi bhi padhai wala shabd mila -> ye gaali nahi, sawaal hai
     if _SAFE_WORDS.search(text):
         return False
     return True
 
 
 def user_qcount(uid, add=True):
-    """User ne ab tak kitne sawaal poochhe (promo ke liye)."""
     with db() as c:
         if add:
             c.execute("INSERT INTO ucount(uid,n) VALUES(?,1) "
@@ -832,22 +781,17 @@ def user_qcount(uid, add=True):
 
 
 def maybe_promo(answer, uid, en):
-    """Har PROMO_EVERY-ve sawaal par promo — group aur website baari-baari."""
     n = user_qcount(uid)
     if PROMO_EVERY <= 0 or n % PROMO_EVERY:
         return answer
     if WEBSITE and WEBSITE.rstrip("/").lower() in answer.lower():
-        return answer                       # jawab me pehle se website hai
-    turn = (n // PROMO_EVERY) % 2           # 1st -> website, 2nd -> group, ...
-    if turn == 1:
-        promo = PROMO_WEB_EN if en else PROMO_WEB_HI
-    else:
-        promo = PROMO_EN if en else PROMO_HI
+        return answer
+    turn = (n // PROMO_EVERY) % 2
+    promo = (PROMO_WEB_EN if en else PROMO_WEB_HI) if turn == 1 else (PROMO_EN if en else PROMO_HI)
     return answer + "\n\n" + promo
 
 
 def weird_count(uid, add=False):
-    """Ek ghante me user ne kitni baar bakwaas ki."""
     now = int(time.time())
     with db() as c:
         c.execute("DELETE FROM weird WHERE ts < ?", (now - 3600,))
@@ -857,7 +801,6 @@ def weird_count(uid, add=False):
 
 
 def weird_reply(q, lang, uid):
-    """Pehle polite, phir taunt, phir warning."""
     en = is_english(q, lang)
     n = weird_count(uid, add=True)
     if n <= 1:
@@ -870,8 +813,6 @@ def weird_reply(q, lang, uid):
 _SYL_RE = re.compile(r"(?i)\b(syllabus|syllabi|silabus|sylabus|paathyakram|"
                      r"exam\s*pattern|course\s*content|unit\s*[-–]?\s*\d{1,2})\b")
 
-# "Latest / current" wale sawaal — inme notes purane ho sakte hain.
-# Inke liye ek hi call me notes + Google dono bhej do (do call ka time bachta hai).
 _CURRENT_RE = re.compile(r"""(?ix)
     \b(latest|newest|recent|recently|current|currently|today|
        aaj|abhi|naya|nayi|naye|taza|filhal|
@@ -883,7 +824,6 @@ _CURRENT_RE = re.compile(r"""(?ix)
 
 
 def local_fallback(q):
-    """AI fail ho jaye to bhi syllabus wale sawaal ka jawab file se de do."""
     if not _SYL_RE.search(q) or not syllabus.UNITS:
         return None
     m = re.search(r"unit\s*[-–]?\s*(\d{1,2})", q, re.I)
@@ -891,7 +831,6 @@ def local_fallback(q):
         u = syllabus.get_unit(int(m.group(1)))
         if u:
             return f"📘 Unit {u[0]}: {u[1]}\n\n{u[2]}"
-    # generic shabd hata do, warna "exam pattern" jaisa sawaal galat unit utha leta hai
     topic = re.sub(r"(?i)\b(tell|give|show|send|please|what|which|whats|about|"
                    r"exam|pattern|paper|marks|marking|scheme|syllabus|syllabi|"
                    r"course|content|full|detail|details|list|asrb|icar|net|ars|"
@@ -908,7 +847,6 @@ def local_fallback(q):
 
 
 def answer_interview(q, lang):
-    """ARS/ASRB interview ke sawaal — scientist-mentor ki tarah jawab do."""
     sysmsg = interview.SYSTEM.format(
         name=BOT_NAME, blueprint=interview.BLUEPRINT,
         lang_rule=LANG_RULE.get(lang, LANG_RULE["auto"]))
@@ -921,7 +859,6 @@ def answer_interview(q, lang):
 
 
 def answer_special(q, lang):
-    """Uske liye alag andaaz — sawaal ka sahi jawab, apne tareeke se."""
     sysmsg = special.SYSTEM.format(
         name=special.NAME, first=special.FIRST, owner=OWNER_NAME,
         lang_rule=LANG_RULE.get(lang, LANG_RULE["auto"]))
@@ -935,8 +872,6 @@ def answer_special(q, lang):
 
 
 def answer_pyq(q, lang):
-    """PYQ / MCQ ke sawaal — pehle asli bank se, na mile to question-bank files se."""
-    # asli PYQ bank — turant, bina API call ke, asli answer key ke saath
     direct = mcq.search(q, limit=6)
     if len(direct) >= 3:
         bump("pyq")
@@ -954,7 +889,6 @@ def answer_pyq(q, lang):
 
 
 def answer_strategy(q, lang):
-    """Preparation / strategy / motivation — professor ki tarah."""
     sysmsg = STRATEGY_SYS.format(name=BOT_NAME, website=WEBSITE, glink=GROUP_LINK,
                                  books=BOOKS, compbook=COMP_BOOK,
                                  lang_rule=LANG_RULE.get(lang, LANG_RULE["auto"]))
@@ -968,10 +902,8 @@ def answer_strategy(q, lang):
 
 def answer_question(q, lang, uid=None, w=None, chat_type="private", hist=None,
                     strong=False):
-    """Stage 1: notes se. Stage 2: web/Google se. Ya SENTINEL agar sawaal bakwaas hai."""
     if interview.is_interview(q):
         return answer_interview(q, lang)
-    # "mains kaise nikale" = strategy, "mains questions do" = mains mode
     if is_strategy(q):
         return answer_strategy(q, lang)
     if _MAINS_RE.search(q):
@@ -981,18 +913,15 @@ def answer_question(q, lang, uid=None, w=None, chat_type="private", hist=None,
     if _DETAIL_RE.search(q):
         return answer_detail(q, lang, hist)
 
-    # PAKKA follow-up ho tabhi dhoondhne ke liye pichla sawaal bhi jodo
     hq = (hist[-1][0] + " " + q) if (hist and strong) else q
     hits = KB.search(hq, top_k=TOP_K)
     hblock = convo_block(hist)
 
-    # syllabus ka sawaal ho to official syllabus sabse upar, aur notes ka hissa chhota
     if _SYL_RE.search(q):
         ctx = syllabus.context_for(q, 4000) + "\n\n---\n\n" + KB.build_context(hits, 2500)
     else:
         ctx = KB.build_context(hits, CTX_CHARS)
 
-    # ---- "latest/current" sawaal: do call ki jagah EK call — notes + Google saath me
     weak = (not hits) or hits[0]["score"] < 15
     if ALLOW_OUTSIDE and not _SYL_RE.search(q) and (_CURRENT_RE.search(q) or weak):
         websys = WEB_SYSTEM.format(name=BOT_NAME, owner=OWNER_NAME, sentinel=SENTINEL,
@@ -1028,7 +957,6 @@ def answer_question(q, lang, uid=None, w=None, chat_type="private", hist=None,
     if SENTINEL in flat:
         return SENTINEL
 
-    # ---- Stage 2: notes me nahi mila -> Google Search + apni knowledge
     if NEEDWEB in flat or not strip_sources(out):
         if not ALLOW_OUTSIDE:
             return ("This topic is not covered in our material yet. "
@@ -1062,7 +990,6 @@ def answer_question(q, lang, uid=None, w=None, chat_type="private", hist=None,
 
 # ------------------------------------------------- descriptive / detail mode
 
-# "detail me batao", "descriptive", "vistar se", "short note", "discuss"
 _DETAIL_RE = re.compile(r"""(?ix)
     \b(in\s*detail|detailed|detail\s*(me|mein|se)|details?\s*me[ei]n?)\b
   | \bdescriptive(ly)?\b
@@ -1097,39 +1024,21 @@ HOW TO WRITE:
 1. Length: 500-800 words. Never a short answer. Never cut it off midway.
 2. Structure it with clear bold headings, in this order (skip a heading only if it
    truly does not apply):
-   **Meaning / Definition** — the standard definition, with the person who gave it
-   and the year if known.
-   **Background / Origin** — when, where, why it came, by whom, under which
-   committee / Act / scheme.
-   **Key features / Components / Elements** — numbered points, each explained in
-   one or two lines, not just named.
-   **Types / Classification / Stages / Steps** — with a one-line note on each.
-   **Indian context / Example** — how it works in India, real institutes, schemes,
-   states or KVK/ATMA-level examples.
-   **Importance / Advantages** and **Limitations / Criticism** — both sides.
-   **Exam pointers** — 4-6 crisp one-liners: exact years, full forms, names,
-   figures, "who gave what", the facts that actually get asked.
-3. Use the STUDY MATERIAL as your primary source. Quote its exact years, names,
-   numbers and definitions. Add your own subject knowledge to fill genuine gaps,
-   but never invent a citation, year or statistic.
-4. Bold every key term the first time it appears. Use short paragraphs and bullets —
-   this is read on a phone.
-5. Teach, do not just list. After each technical point add a plain-language line so a
-   weak student also understands.
-6. NEVER name your sources — no book, PDF, notes, chapter, unit, author or file name.
-   No "according to the material". Just state the facts as if you know them.
-7. No preamble like "Sure" or "Great question". Start with the topic heading.
-8. End with ONE line: the single thing they must remember for the exam.
-9. If the topic is about syllabus, exam pattern, mock tests, test series or study
+   **Meaning / Definition**, **Background / Origin**, **Key features / Components / Elements**,
+   **Types / Classification / Stages / Steps**, **Indian context / Example**,
+   **Importance / Advantages** and **Limitations / Criticism**, **Exam pointers**.
+3. Use the STUDY MATERIAL as your primary source. Never invent citations, years or statistics.
+4. Bold every key term the first time it appears. Use short paragraphs and bullets.
+5. NEVER name your sources — no book, PDF, notes, chapter, unit, author or file name.
+6. No preamble. Start with the topic heading.
+7. End with ONE line: the single thing they must remember for the exam.
+8. If the topic is about syllabus, exam pattern, mock tests, test series or study
    material, also point them to {website}.
-10. Never say you are Gemini, Google or an AI. Your knowledge comes from {owner}.
-11. If the message is not a genuine study question at all (gibberish, abuse, jokes,
-   personal or off-topic chat), reply with EXACTLY this one token and nothing else:
-   {sentinel}"""
+9. Never say you are Gemini, Google or an AI. Your knowledge comes from {owner}.
+10. If the message is not a genuine study question at all, reply with EXACTLY: {sentinel}"""
 
 
 def answer_detail(q, lang, hist=None):
-    """Lamba, professor-style descriptive jawab."""
     hits = KB.search(q, top_k=DETAIL_TOP_K)
     ctx = KB.build_context(hits, DETAIL_CTX)
     if _SYL_RE.search(q) and syllabus.UNITS:
@@ -1165,7 +1074,6 @@ _MAINS_RE = re.compile(r"""(?ix)
   | \bsubjective\s*(paper|exam|question)s?\b
 """)
 
-# Jin files me mains ka material hai
 _MAINS_SRC = re.compile(r"(?i)(mains|model\s*paper|plan\s*with\s*pyq|question\s*bank|"
                         r"fully\s*syllabus)")
 
@@ -1174,44 +1082,19 @@ MAINS_SYS = """You are {name}, a senior ICAR scientist who evaluates ARS / ASRB 
 
 {lang_rule}
 
-The QUESTION BANK below contains real ARS/ASRB Mains previous-year questions, unit-wise
-mains question banks and model papers.
-
 DECIDE WHAT THE STUDENT WANTS:
-A) If they are ASKING FOR QUESTIONS (mains PYQs, mains questions on a topic, model
-   paper, unit-wise mains questions):
-- Give a clean numbered list of 8-12 questions taken from the QUESTION BANK.
-- Keep each question exactly as it is asked in the paper, with its marks if shown.
-- Group them by unit or sub-topic with bold mini-headings where that helps.
-- Do NOT invent a previous-year question. If the bank is thin, say so in one short
-     line and add well-framed questions clearly marked as **Practice**.
-- End with one line inviting them to ask for a model answer to any of them.
-
-B) If they PASTED A MAINS QUESTION and want the answer:
-   Write a FULL MODEL ANSWER, the way a topper writes it:
-- **Introduction / Definition** (2-3 lines, with the authority and year).
-- **Main body** under 3-5 bold sub-headings, each with crisp numbered points.
-- Include exact years, full forms, committee names, scheme names, Acts, figures,
-     scientists and their contributions — this is what fetches marks.
-- Add an Indian example (ICAR institute, KVK, ATMA, a state, a scheme) wherever
-     it fits, and a flow/diagram described in words if the topic allows.
-- **Conclusion** (2-3 lines, forward-looking).
-- Length by marks: 10 marks -> ~250 words, 15 marks -> ~400 words,
-     20 marks -> ~600 words. If marks are not given, write ~450 words.
-- End with **Value addition:** — 3-4 one-line facts that lift the answer above average.
+A) Asking for questions -> give a clean numbered list of 8-12 questions from the QUESTION BANK.
+B) Pasted a mains question -> write a FULL MODEL ANSWER with Introduction, Main body,
+   Indian examples, Conclusion, and **Value addition:** points.
 
 RULES:
 1. Never name the source file, book, paper or notes.
-2. No preamble. Start with the first question or the answer heading.
-3. Never invent citations, years or statistics.
-4. Bold key terms and headings. Short paragraphs — this is read on a phone.
-5. Never say you are Gemini, Google or an AI.
-6. Mention {website} once at the end if the student would benefit from the mock tests,
-   test series or free notes there."""
+2. No preamble. Never invent citations, years or statistics.
+3. Bold key terms and headings. Never say you are Gemini, Google or an AI.
+4. Mention {website} once at the end if helpful."""
 
 
 def answer_mains(q, lang):
-    """ARS / ASRB Mains — PYQ list ya pura model answer."""
     hits = KB.search(q, top_k=14)
     mains_hits = [h for h in hits if _MAINS_SRC.search(h.get("src", ""))]
     rest = [h for h in hits if not _MAINS_SRC.search(h.get("src", ""))]
@@ -1249,30 +1132,14 @@ PYQ_SYS = """You are {name}, an examiner for Indian agriculture competitive exam
 
 {lang_rule}
 
-The QUESTION BANK below contains real previous-year questions, mock tests and
-one-liners. Use it to answer.
-
 RULES:
-1. If the student asks for previous-year questions on a topic, give them as a clean
-   numbered list. For each: the question, then **Ans:** the correct answer in bold,
-   and a one-line reason if it is not obvious.
-2. If the student pastes a question and asks for the answer, give the correct option
-   in bold first, then one or two lines of justification. If the material shows a
-   different answer than you would give, trust the material's answer key.
-3. Give 5-8 questions unless the student asks for a specific number.
-4. Prefer questions that actually appear in the QUESTION BANK. Do not invent a
-   previous-year question and label it as one. If the bank is thin on that topic,
-   say so in one short line and add well-framed practice questions clearly marked
-   as **Practice**.
-5. Never name the source file, book or paper.
-6. No preamble. Start with the first question.
-7. End with one line telling them to use /quiz for an attemptable version, and mention
-   that full mock tests, mini quizzes and test series are on {website}."""
+1. Give 5-8 questions with **Ans:** in bold and a one-line reason.
+2. Never name the source file, book or paper. No preamble.
+3. End with one line telling them to use /quiz for an attemptable version, and mention {website}."""
 
 
 # ------------------------------------------------------------ strategy mode
 
-# Pakke signals — inhe akela hi kaafi maana jaata hai
 _STRAT_STRONG = re.compile(r"""(?ix)
     \b(strategy|strategies|stratergy|startegy)\b
   | how\s+(to|do\s+i|should\s+i|can\s+i)\s+
@@ -1298,7 +1165,6 @@ _STRAT_STRONG = re.compile(r"""(?ix)
        hopeless|frustrat|burnout|thak\s*gaya|man\s*nahi\s*lag)\w*
 """)
 
-# Dheele signals — sirf tab jab exam/padhai ka context bhi ho
 _STRAT_LOOSE = re.compile(r"""(?ix)
     kaise\b[^?.\n]{0,22}\b(kare|karu|karun|kru|karein|karna|padhu|padhe|padhna|
                             nikale|nikalu|nikalna|crack|clear|prepare|start|shuru)
@@ -1316,8 +1182,7 @@ def is_strategy(q):
         return True
     return bool(_STRAT_LOOSE.search(q) and _STRAT_CTX.search(q))
 
-# Standard reference books — area-wise. Jo topic ka sawaal ho, usi ke 2-3 naam dena hai,
-# poori list kabhi ek saath mat girao.
+
 BOOKS = """FUNDAMENTALS OF EXTENSION
 - Handbook of Agricultural Extension — ICAR
 - Dimensions of Agricultural Extension — A.K. Singh, Lakhan Singh & Roy Burman
@@ -1325,14 +1190,14 @@ BOOKS = """FUNDAMENTALS OF EXTENSION
 COMMUNICATION
 - Agricultural Communication: Processes and Methods — A.S. Sandhu
 RURAL SOCIOLOGY
-- Introduction to Rural Sociology — P. Chidhambaram (only the syllabus concepts)
+- Introduction to Rural Sociology — P. Chidhambaram
 RESEARCH METHODOLOGY & STATISTICS
 - Research Methods in Social Sciences and Extension Education — Sagar Mondal & G.L. Ray
-- Foundations of Behavioural Research — F.N. Kerlinger (only Ch. 1, 3, 17, 22-27)
+- Foundations of Behavioural Research — F.N. Kerlinger
 ADOPTION & DIFFUSION
 - Diffusion of Innovations — Everett M. Rogers
 TRAINING & HRD
-- Training for Development — Rolf P. Lynton & Udai Pareek (selected chapters)
+- Training for Development — Rolf P. Lynton & Udai Pareek
 - Training Management Manual — K. Vijayaraghavan
 MANAGEMENT & OB
 - Management: A Global Entrepreneurial Perspective — Koontz & Weihrich
@@ -1340,8 +1205,6 @@ MANAGEMENT & OB
 FARM JOURNALISM
 - Farm Journalism and Communication Skills — G.L. Ray & Sagar Mondal
 ENTREPRENEURSHIP
-- A Textbook on Entrepreneurship, Rural Development & Communication Skills
-    — Sagar Mondal & G.L. Ray
 - Entrepreneurship Development — S.K. Mohanty
 - Entrepreneurship — Basavaprabhu Jirli & Deepak De
 PROGRAMME PLANNING
@@ -1349,106 +1212,24 @@ PROGRAMME PLANNING
 GENDER IN AGRICULTURE
 - Gender Sensitization for Development — K. Ponnusamy & Parvinder Sharma
 - Gender Mainstreaming in Agriculture & Allied Sectors — MANAGE
-- ICAR-CIWA compendium / materials
 ICT IN AGRICULTURE
-- ICTs for Agricultural Extension: Global Experiments, Innovations & Experiences
-    — R. Saravanan
-- Agricultural Extension with Global Innovations — Sagar Mondal
-DEVELOPMENTAL STRATEGIES
-- A Textbook on Agricultural Extension Global Innovations — Sagar Mondal
-EXTRA
-- MANAGE PGDAEM study material
-- Manual on Good Practices in Extension Research and Evaluation"""
+- ICTs for Agricultural Extension — R. Saravanan
+- Agricultural Extension with Global Innovations — Sagar Mondal"""
 
 COMP_BOOK = ("Comprehensive and Competitive Extension: Guide for ARS, NET, SRF & "
              "Other Competitive Exams")
 
 STRATEGY_SYS = """You are {name}, the official study assistant of AgriExtPrep, speaking as a
-senior ICAR Agricultural Scientist and mentor who has cleared ASRB NET / ARS himself and
-has guided many aspirants of Agricultural Extension (ASRB NET, ARS, SMS, STO, SRF, JRF,
-ICAR AICE) through it.
+senior ICAR Agricultural Scientist and mentor.
 
 {lang_rule}
-Reply in the SAME language and style the student used — English to English, Hindi to
-Hindi, Hinglish to natural Hinglish. Never translate exam terms (ASRB NET, ARS, Mains,
-PYQ, cut-off) into forced Hindi.
+Lay out the three routes:
+1. Standard Books + Conceptual Foundation (pick 3-5 from {books})
+2. AgriExtPrep Telegram ({glink}) + "{compbook}"
+3. AgriExtPrep Website ({website}) — Notes + Test Series (RECOMMENDED)
 
-The student is asking about preparation, strategy, books, where to start, the exam
-itself, or is feeling low. Answer like a teacher who wants them to actually clear it.
-
-════════ THE THREE OPTIONS — this is the heart of your answer ════════
-Whenever the question is about HOW TO PREPARE / WHERE TO START / WHICH BOOKS / HOW TO
-QUALIFY, lay out three routes. Give them in this order, and clearly mark the third as
-the recommended one.
-
-1. STANDARD BOOKS + CONCEPTUAL FOUNDATION
-   For students who want deep conceptual clarity and reference-level study.
-   Name only 3-5 books that fit the topic or unit they asked about — NEVER dump the
-   whole list. Pick them from the REFERENCE BOOKS block below.
-   Warn them plainly: do not begin preparation with MCQ books. Concepts first from a
-   standard text, especially because ARS/SMS has a descriptive Mains paper.
-
-2. AGRIEXTPREP TELEGRAM + COMPETITIVE EXTENSION BOOK
-   For students who want an exam-oriented, consolidated route instead of chasing many
-   reference books.
-- Join {glink} and attempt the quizzes regularly
-- Study "{compbook}"
-- Cycle: study the topic -> revise -> attempt the quiz -> analyse mistakes ->
-     go back to the weak topic -> more objective practice
-
-3. AGRIEXTPREP WEBSITE — NOTES + TEST SERIES  (RECOMMENDED)
-   For students who want one structured, focused system and no scattered preparation.
-   {website}
-   The loop: Course/Notes -> Study -> Revision -> Tests -> Analyse mistakes ->
-   Re-revision -> More tests.
-   Say it clearly: if they follow the AgriExtPrep notes/course properly and
-   consistently, they do NOT need to keep collecting extra books from outside — finish
-   the notes, understand the concepts, revise several times and practise the tests.
-   Also there: full syllabus and exam pattern (free), unit-wise notes, unit-wise PYQs,
-   timed mock tests with real ASRB marking (+3/-1), mini quizzes, and ARS Mains answer
-   writing that is actually evaluated by scientists.
-
-If the student just says "mujhe bas exam qualify karna hai, kya karun" — recommend
-option 3 as the practical starting point, with the Telegram quizzes alongside.
-Never run down the standard books; they are genuinely valuable for depth and for Mains.
-
-════════ PERSONALISE IT ════════
-After the three options, give a short plan that fits THEIR situation:
-- Beginner -> concepts -> notes/books -> topic-wise MCQs -> revision -> tests
-- Already prepared -> revision -> PYQs -> mock tests -> weak areas -> revision again
-- Exam is close -> syllabus coverage -> high-yield units -> revision -> PYQs -> mocks
-- Confused by too many resources -> stop collecting PDFs. One primary source,
-    followed to the end.
-- Feeling low or defeated -> address that FIRST, warmly and honestly, before any plan.
-    This exam is slow and plateaus are normal; consistency beats intensity.
-
-════════ RULES ════════
-1. Be CONCRETE. Real sequence, real time-splits, real unit names. "Study hard" is
-   useless; "Unit 1 and 9 carry the most questions — give them your first three weeks"
-   is useful. Ground it in the 10-unit ASRB Agricultural Extension syllabus and in what
-   the paper rewards: exact years, full forms, committee names, schemes, Rogers,
-   Bennett, research methodology, statistics.
-2. Push ACTIVE study — writing one-liners, solving PYQs, timed mocks, revision cycles —
-   not passive reading. Tell them what usually goes wrong: starting with the fattest
-   book, no revision cycle, never attempting a full timed paper, ignoring statistics,
-   and chasing new material instead of finishing what they have.
-3. If they ask about the exam itself — pattern, marks, negative marking, eligibility,
-   number of papers, Prelims vs Mains, cut-off, how the Mains paper is evaluated —
-   answer as an insider: exact structure, exact marks, what the paper really tests,
-   where students lose marks. If you are not fully certain of a current official
-   detail, tell them to confirm it on {website} rather than stating a wrong number.
-4. NEVER promise "100% selection", "guaranteed qualification" or "yahi questions
-   aayenge". Say instead: this approach keeps preparation structured and focused and
-   improves the chances, provided they study consistently and perform on the day.
-5. Keep it to the exact exam they asked about (ASRB NET vs ARS vs SRF/JRF vs SMS).
-6. Close with ONE thing they can do today. Just one.
-7. Length 350-550 words. Practical, motivating, direct, conversational. No preamble,
-   no "great question", no long theory.
-8. Bold the option headings and the key actions. Short bullets — read on a phone.
-9. Never say you are an AI, Gemini or Google. You are their teacher.
-
-════════ REFERENCE BOOKS (pick only what fits the question) ════════
-{books}"""
+Close with ONE concrete action they can do today. Length 350-550 words.
+Never say you are an AI, Gemini or Google."""
 
 
 QUIZ_SYS = """You are a question setter for Indian agriculture competitive exams
@@ -1464,14 +1245,10 @@ RULES
 - "a" is the 0-based index of the correct option.
 - "q" max 250 characters. Each option max 90 characters. "e" max 180 characters.
 - Exactly 4 options. Exactly one correct.
-- Questions must be answerable from the STUDY MATERIAL — real facts, years, names,
-  full forms, theorists, schemes. Wrong options must be plausible, not silly.
 - English only. Valid JSON only."""
 
 
 def make_quiz(topic, n=5):
-    """Quiz banao: pehle aapki 18 HTML files (quiz_feature.py) se,
-    phir mcq.py PYQ bank se, na mile to AI se."""
     slug = quiz_feature.find_quiz_slug(topic)
     if slug:
         html_qs = quiz_feature.get_random_questions(slug, n)
@@ -1512,7 +1289,6 @@ def make_quiz(topic, n=5):
 
 
 def send_quiz(chat, items, reply_to=None):
-    """Telegram ke native quiz poll — user tap karke attempt kar sakta hai."""
     sent_n = 0
     for it in items:
         r = tg("sendPoll", chat_id=chat, question=it["q"], options=it["o"],
@@ -1521,57 +1297,59 @@ def send_quiz(chat, items, reply_to=None):
                reply_to_message_id=reply_to if sent_n == 0 else None)
         if r:
             sent_n += 1
-        time.sleep(0.4)                 # Telegram ko saans lene do
+        time.sleep(0.4)
     return sent_n
+
+
+def send_mocktest_menu(chat, reply_to=None):
+    base_url = (os.environ.get("SELF_URL")
+                or os.environ.get("RENDER_EXTERNAL_URL")
+                or "https://agri-bot-j3bw.onrender.com").strip().rstrip("/")
+    rows = [[{"text": f"📝 {title}", "url": quiz_feature.get_quiz_url(slug, base_url)}]
+            for slug, (title, _kw) in quiz_feature.QUIZ_CATALOG.items()]
+    tg("sendMessage", chat_id=chat, parse_mode="HTML",
+       reply_to_message_id=reply_to,
+       text=("🎯 <b>Chapter-wise Interactive Mock Tests</b>\n\n"
+             "Kisi bhi chapter par click karke seedha full mock test attempt karein 👇\n"
+             "<i>(Group ke andar 5 live poll questions ke liye: <code>/quiz communication</code>)</i>"),
+       reply_markup={"inline_keyboard": rows})
 
 # --------------------------------------------------------------------- commands
 
 HELP = """<b>{name}</b> — your study partner for ICAR NET / ARS / SRF / JRF 📚
 
 Ask me anything from <b>Agricultural Extension</b> and allied subjects.
-I answer in <b>English</b> by default — ask in Hindi or Hinglish and I will reply
-in the same language.
+Ask in <b>English, Hindi, or Hinglish</b> — I will reply in the same language!
 
 <b>How to ask</b>
 - <b>Private chat</b> — just type your question
 - <b>In a group</b> — use <code>/ask your question</code>, or @mention me,
   or reply to any of my messages
 - <b>Photo / PDF</b> 📸 — send a picture of a question paper, a screenshot
-  or a PDF. I read it (printed or handwritten) and answer from the notes.
-  In a group, add the caption <code>/solve</code> or reply <code>/solve</code> to it.
-  Long paper? I answer 25 at a time — then send <code>/next</code> for the
-  next 25, <code>/next 10</code> for ten, or a range like <code>26-50</code>.
+  or a PDF. In a group, add caption <code>/solve</code> or reply <code>/solve</code>.
 
 <b>Commands</b>
 /ask <question> — get an answer
 /syllabus [unit] — official ASRB NET/ARS syllabus
-/mocktest — chapter-wise interactive mock tests (18 chapters)
-/quiz [n] [topic] — attemptable MCQ practice, e.g. <code>/quiz 5 diffusion</code>
+/mocktest — interactive chapter-wise mock tests (18 chapters)
+/quiz [n] [topic] — live poll MCQ practice, e.g. <code>/quiz 5 communication</code>
+/pyq [topic] — previous year questions
 /topics — all PYQ topics you can practise
 /interview — ARS / ASRB interview strategy
 /mock [topic] — mock interview round (Extension by default)
 /solve — reply it to a photo / PDF of questions
 /next [n] — next questions from that paper (or type <code>26-50</code>)
-
-<b>Just ask normally for</b>
-- PYQs — <code>previous year questions on ATMA</code>
-- Strategy — <code>how to prepare for ASRB NET?</code>
 /website — syllabus, notes, mock tests, mini quiz, test series
 /lang auto|en|hi|hinglish — set answer language
 /contact — reach Tripathi Sir
 /stats — bot usage
 /help — this message
 
-<b>Tip:</b> the more specific your question, the sharper the answer. 👍
-Want a long answer? Just add <b>"in detail"</b> or <b>"descriptive"</b> to your question.
-
-🌐 Website (syllabus, notes, free notes, mock tests, mini quizzes, test series):
-{website}
-👥 Join our group: {glink}"""
+🌐 Website: {website}
+👥 Group: {glink}"""
 
 
 def cmd_sources(chat, msg, uid):
-    """Book ke naam sirf admin ko. Baaki sabko sirf ginti."""
     srcs = KB.meta.get("sources", [])
     if ADMIN_ID and str(uid) == ADMIN_ID:
         txt = (f"📚 <b>{len(srcs)} sources</b> · {KB.meta.get('chunks', 0)} passages\n\n"
@@ -1692,15 +1470,9 @@ ADMIN_HELP = """🔐 <b>Admin commands</b>
 /users — who is asking, how much, and their flags
 /find <word> — search everything ever asked
 /watch on|off — live copy of every question in your DM
-/diag — live API health check (use this if answers start failing)
+/diag — live API health check
 /models — which Gemini models your key can use
-/stats — totals
-
-<b>Icons</b>
-❓ normal · 🤨 off-topic · 🚫 abusive · ℹ️ about-the-bot
-
-<i>Note: this log lives on the server and resets whenever Render restarts
-the bot. Your DM copies (/watch on) are permanent — that is your real record.</i>"""
+/stats — totals"""
 
 
 def cmd_stats(chat, msg, uid):
@@ -1725,7 +1497,6 @@ def cmd_stats(chat, msg, uid):
 # --------------------------------------------------------------------- routing
 
 def wants_reply(msg, text):
-    """Group me spam na ho — sirf tabhi jawab do jab clearly poocha gaya ho."""
     chat_type = msg["chat"]["type"]
     if chat_type == "private":
         return True, text
@@ -1747,7 +1518,6 @@ def _drop(chat, status):
 
 
 def _kb_ctx(q, chars=1500):
-    """Ek question ke liye notes se context + top score."""
     try:
         hits = KB.search(q, top_k=4)
     except Exception:
@@ -1759,11 +1529,6 @@ def _kb_ctx(q, chars=1500):
 
 
 def handle_media(msg, forced=False):
-    """Photo / screenshot / question paper / PDF ka jawab.
-
-    True  = message handle ho gaya (chahe jawab diya ya chup rahe)
-    False = ye media hai hi nahi, normal text flow chalao
-    """
     chat = msg["chat"]["id"]
     uid = msg.get("from", {}).get("id", 0)
     private = msg["chat"]["type"] == "private"
@@ -1773,7 +1538,6 @@ def handle_media(msg, forced=False):
 
     caption = (msg.get("caption") or "").strip()
 
-    # ---- group me sirf tabhi jab clearly poocha gaya ho
     if not private and not forced:
         low = caption.lower()
         uname = (ME.get("username") or "").lower()
@@ -1782,7 +1546,7 @@ def handle_media(msg, forced=False):
                  or (uname and "@" + uname in low)
                  or rt.get("from", {}).get("id") == ME.get("id"))
         if not asked:
-            return True                      # chup chaap chhod do, spam na ho
+            return True
     caption = re.sub(r"^/(solve|ask)(@\w+)?", "", caption, flags=re.I).strip()
 
     if not f.get("ok"):
@@ -1803,7 +1567,6 @@ def handle_media(msg, forced=False):
 
     w = who(msg)
     lang = chat_lang(chat)
-    lang_rule = LANG_RULE.get(lang, LANG_RULE["auto"])
     ckey = "img:%s|%s" % (f.get("uid") or f["file_id"][-24:], caption[:60])
 
     p0 = paper_get(uid)
@@ -1819,7 +1582,6 @@ def handle_media(msg, forced=False):
     typing(chat)
     t0 = time.time()
 
-    # ---- 1. file download
     try:
         data, mime_hint = vision.download(TOKEN, f["file_id"])
     except ValueError:
@@ -1837,7 +1599,6 @@ def handle_media(msg, forced=False):
 
     mime = f["mime"] if f["mime"] in vision.OK_MIMES else mime_hint
 
-    # ---- 2. usme se questions padho
     try:
         qs, note = vision.extract(data, mime)
     except Exception as e:
@@ -1857,7 +1618,6 @@ def handle_media(msg, forced=False):
     bg(notify_admin, w, "[%s] %d question(s) %s"
        % (f["kind"], len(qs), caption[:60]), "img")
 
-    # ---- 3a. koi question nahi mila -> jo dikh raha hai uspar normal jawab
     if not qs:
         _drop(chat, status)
         query = caption or note
@@ -1882,7 +1642,6 @@ def handle_media(msg, forced=False):
                  reply_to=msg["message_id"])
         return True
 
-    # ---- 3b. session yaad rakho — baaki sawaal /next se aayenge
     more = 1 if note.lower().startswith("more") else 0
     paper_save(uid, chat, f["file_id"], mime, qs, done=0, more=more)
     _drop(chat, status)
@@ -1891,16 +1650,12 @@ def handle_media(msg, forced=False):
     return True
 
 
-# ------------------------------------------------------- question paper session
-
 def _num(q):
-    """Question ka chhapa hua number ('12.' -> 12), na mile to None."""
     m = re.search(r"\d{1,3}", str(q.get("n") or ""))
     return int(m.group()) if m else None
 
 
 def _fetch_more(p, need):
-    """Session me itne questions chahiye — file dobara padh kar aage wale le aao."""
     qs = p["qs"]
     tries = 0
     while len(qs) < need and p.get("more") and len(qs) < vision.TOTAL_MAX and tries < 3:
@@ -1934,7 +1689,6 @@ def _fetch_more(p, need):
 
 def answer_round(chat, reply_to, uid, w, chat_type, lang, want=None,
                  ckey=None, t0=None):
-    """Ek round ke jawab bhejo. want=None -> jahan chhoda tha wahan se agle 25."""
     p = paper_get(uid)
     if not p:
         return False
@@ -1944,12 +1698,11 @@ def answer_round(chat, reply_to, uid, w, chat_type, lang, want=None,
     if want and want.get("n"):
         limit = max(1, min(int(want["n"]), vision.ROUND_LIMIT * 2))
 
-    # ---- kaun se sawaal is baar
     if want and want.get("kind") == "range":
         a, b = want["a"], want["b"]
         qs = _fetch_more(p, b)
         pick = [q for q in qs if _num(q) is not None and a <= _num(q) <= b]
-        if not pick:                                   # number na chhape ho to ginti se
+        if not pick:
             pick = qs[max(0, a - 1):b]
         pick = pick[:limit]
         last = (qs.index(pick[-1]) + 1) if pick else p["done"]
@@ -1966,7 +1719,6 @@ def answer_round(chat, reply_to, uid, w, chat_type, lang, want=None,
                  "(<b>%d</b>). Nayi photo ya PDF bhej do \U0001F44D" % len(qs)))
         return True
 
-    # ---- har sawaal ke liye notes se context
     for it in pick:
         if not it.get("ctx"):
             probe = it["q"] + " " + " ".join(it.get("options") or [])
@@ -2015,7 +1767,6 @@ def answer_round(chat, reply_to, uid, w, chat_type, lang, want=None,
         collected.append(out)
         send(chat, out)
 
-    # ---- progress save + aage ka rasta batao
     p["done"] = new_done
     paper_save(uid, chat, p["file_id"], p.get("mime"),
                [{k: v for k, v in q.items() if k != "ctx"} for q in p["qs"]],
@@ -2057,7 +1808,6 @@ _NEXT_RE = re.compile(
 
 
 def paper_intent(text):
-    """'/next', 'next 10', '26-50', 'aage', 'baaki sab' -> kya chahiye. Warna None."""
     t = (text or "").strip()
     if len(t) > 40:
         return None
@@ -2105,7 +1855,7 @@ def handle(msg):
             send(chat, "\U0001F4F8 Send me a **photo or PDF** of the question — or reply `/solve` to one.", reply_to=msg["message_id"])
         return
 
-    # ---- question paper ka agla hissa: /next, "next 10", "26-50", "aage", "baaki"
+    # ---- question paper ka agla hissa
     if text:
         slash = text.lower().startswith("/next")
         want = paper_intent(text) if (slash or msg["chat"]["type"] == "private") else None
@@ -2130,7 +1880,6 @@ def handle(msg):
                            "phir `/next` se aage ke sawaal aayenge.",
                      reply_to=msg["message_id"])
                 return
-            # koi paper hi nahi -> "next"/"aage" ko normal sawaal maano
 
     if not text:
         return
@@ -2138,41 +1887,12 @@ def handle(msg):
     w = who(msg)
     private = msg["chat"]["type"] == "private"
 
-    # ---- pehli baar: sirf ek baar naam poochho (sirf private chat me)
-    if ASK_NAME and private and not special.is_special(
-            uid, w["name"], get_person(uid)[0] or "", "private"):
-        name, state = get_person(uid)
-        if state == "await_name" and not text.startswith("/"):
-            nm = clean_name(text)
-            if nm and len(nm) >= 2 and not _NOT_A_NAME.search(text) and len(text) <= 60:
-                set_person(uid, name=nm, state="ok")
-                tg("sendMessage", chat_id=chat, parse_mode="HTML",
-                   disable_web_page_preview=True,
-                   text=(f"Nice to meet you, <b>{html.escape(nm)}</b>! 🌾\n\n"
-                         "Now ask me anything from Agricultural Extension — "
-                         "concepts, schemes, previous-year topics, syllabus or "
-                         "interview preparation.\n\n"
-                         "Try: <code>What is ATMA?</code>  ·  <code>/syllabus</code>"
-                         "  ·  <code>/interview</code>"))
-                return
-            # sawaal poochh liya naam ki jagah — Telegram wala naam le lo, aage badho
-            set_person(uid, name=w["name"], state="ok")
-        elif not name and not state:
-            # commands ko mat roko — sirf /start par naam poochho
-            if text.startswith("/") and not re.match(r"^/start\b", text, re.I):
-                set_person(uid, name=w["name"], state="ok")
-            else:
-                set_person(uid, state="await_name")
-                tg("sendMessage", chat_id=chat, text=ASK_NAME_MSG,
-                   parse_mode="HTML", reply_to_message_id=msg["message_id"])
-                return
-
-    # ---- commands
+    # ---- commands ko KABHI mat roko: pehle handle karo, naam poochhna sirf normal text par
     m = re.match(r"^/(\w+)(?:@[\w_]+)?\s*(.*)$", text, re.S)
     if m:
         cmd, arg = m.group(1).lower(), m.group(2).strip()
 
-        # ---- admin-only (sirf tumhe dikhenge, baaki ke liye chup)
+        # ---- admin-only
         if cmd in ("log", "users", "find", "watch", "adminhelp", "diag", "models"):
             if not is_admin(uid):
                 return
@@ -2212,7 +1932,10 @@ def handle(msg):
                 return
             tg("sendMessage", chat_id=chat,
                text=HELP.format(name=BOT_NAME, glink=GROUP_LINK, website=WEBSITE),
-               parse_mode="HTML", disable_web_page_preview=True); return
+               parse_mode="HTML", disable_web_page_preview=True,
+               reply_to_message_id=msg["message_id"])
+            return
+
         if cmd == "sources":
             cmd_sources(chat, msg, uid); return
         if cmd in ("syllabus", "syl"):
@@ -2224,6 +1947,20 @@ def handle(msg):
                reply_to_message_id=msg["message_id"],
                text=(f"📚 <b>{sum(n for _, n in rows)} previous-year questions</b>\n\n"
                      f"{body}\n\nPractice: <code>/quiz 5 gender</code>"))
+            return
+        if cmd in ("pyq", "pyqs"):
+            if not rate_ok(uid):
+                send(chat, "⏳ Hourly limit reached. Please try again in a while.",
+                     reply_to=msg["message_id"]); return
+            typing(chat)
+            try:
+                out = answer_pyq(arg or "agricultural extension", chat_lang(chat))
+                send(chat, out, reply_to=msg["message_id"])
+                bump("answered")
+            except Exception:
+                traceback.print_exc()
+                send(chat, "😕 Could not fetch PYQs right now. Please try again.",
+                     reply_to=msg["message_id"])
             return
         if cmd in ("interview", "viva"):
             tg("sendMessage", chat_id=chat, text=interview.blueprint_summary(),
@@ -2248,6 +1985,9 @@ def handle(msg):
                 send(chat, "😕 Could not build the mock round. Please try again.",
                      reply_to=msg["message_id"])
             return
+        if cmd in ("mocktest", "mocktests", "quizzes", "chapterquiz"):
+            send_mocktest_menu(chat, reply_to=msg["message_id"])
+            return
         if cmd in ("website", "site", "web", "notes", "testseries"):
             tg("sendMessage", chat_id=chat, text=WEBSITE_MSG, parse_mode="HTML",
                disable_web_page_preview=False, reply_to_message_id=msg["message_id"])
@@ -2268,21 +2008,6 @@ def handle(msg):
                 tg("sendMessage", chat_id=chat,
                    text="Usage: /lang auto | en | hi | hinglish")
             return
-        if cmd in ("mocktest", "mocktests", "quizzes", "chapterquiz"):
-            base_url = (os.environ.get("SELF_URL")
-                        or os.environ.get("RENDER_EXTERNAL_URL")
-                        or "https://agri-bot-j3bw.onrender.com").strip().rstrip("/")
-            rows = []
-            for slug, (title, _kw) in quiz_feature.QUIZ_CATALOG.items():
-                url = quiz_feature.get_quiz_url(slug, base_url)
-                rows.append([{"text": f"📝 {title}", "url": url}])
-            tg("sendMessage", chat_id=chat, parse_mode="HTML",
-               reply_to_message_id=msg["message_id"],
-               text=("🎯 <b>Chapter-wise Interactive Mock Tests</b>\n\n"
-                     "Kisi bhi chapter par click karke seedha full mock test attempt karein 👇\n"
-                     "<i>(Group ke andar 5 live poll questions ke liye: <code>/quiz communication</code>)</i>"),
-               reply_markup={"inline_keyboard": rows})
-            return
         if cmd in ("quiz", "practice", "test"):
             if not rate_ok(uid):
                 send(chat, "⏳ Hourly limit reached. Please try again in a while.",
@@ -2292,7 +2017,7 @@ def handle(msg):
             n = max(1, min(10, int(m2.group(1)))) if m2 else 5
             topic = (m2.group(2) if m2 else arg).strip()
             if msg["chat"]["type"] != "private":
-                n = min(n, 5)          # group me Telegram rate limit lag jaati hai
+                n = min(n, 5)
             try:
                 items = make_quiz(topic, n)
                 tg("sendMessage", chat_id=chat, parse_mode="HTML",
@@ -2327,8 +2052,7 @@ def handle(msg):
                 tg("sendMessage", chat_id=chat,
                    text="Write it like this:  /ask What is ATMA?"); return
         else:
-            return                              # unknown command -> ignore
-
+            return
     else:
         ok, text = wants_reply(msg, text)
         if not ok:
@@ -2339,9 +2063,32 @@ def handle(msg):
     if len(text) > 900:
         text = text[:900]
 
+    # ---- bina slash ke "mock test" / "mocktest" likhne par bhi 18 mock test menu
+    if re.search(r"(?i)^\s*(mock\s*tests?|quizzes?|chapter\s*quiz|mock\s*test\s*chahiye)\s*$", text):
+        send_mocktest_menu(chat, reply_to=msg["message_id"])
+        return
+
+    # ---- pehli baar: naam poochho (sirf private chat me, normal text par)
+    if ASK_NAME and private and not special.is_special(
+            uid, w["name"], get_person(uid)[0] or "", "private"):
+        name, state = get_person(uid)
+        if state == "await_name":
+            nm = clean_name(text)
+            if nm and len(nm) >= 2 and not _NOT_A_NAME.search(text) and len(text) <= 60:
+                set_person(uid, name=nm, state="ok")
+                tg("sendMessage", chat_id=chat, parse_mode="HTML",
+                   disable_web_page_preview=True,
+                   text=(f"Nice to meet you, <b>{html.escape(nm)}</b>! 🌾\n\n"
+                         "Now ask me anything from Agricultural Extension — "
+                         "concepts, schemes, previous-year topics, syllabus or "
+                         "interview preparation.\n\n"
+                         "Try: <code>What is ATMA?</code>  ·  <code>/syllabus</code>"
+                         "  ·  <code>/mocktest</code>"))
+                return
+            set_person(uid, name=w["name"], state="ok")
+
     lang = chat_lang(chat)
 
-    # ---- uske liye alag rasta: koi filter nahi, koi cache nahi, koi promo nahi
     her = special.is_special(uid, w["name"], get_person(uid)[0] or "",
                              msg["chat"]["type"])
     if her:
@@ -2355,7 +2102,6 @@ def handle(msg):
                  reply_to=msg["message_id"])
         return
 
-    # ---- gaali / adult bhasha — sabse pehle, koi jawab nahi, sirf warning
     if is_abusive(text):
         weird_count(uid, add=True)
         bg(log_q, w, text, "abuse"); bg(notify_admin, w, text, "abuse")
@@ -2364,7 +2110,6 @@ def handle(msg):
            parse_mode="HTML", reply_to_message_id=msg["message_id"])
         return
 
-    # ---- pehle se tay jawab (owner, contact, "kahan se batate ho") — 0 API call
     fx = fixed_intent(text, lang)
     if fx:
         bump("answered")
@@ -2375,18 +2120,15 @@ def handle(msg):
 
     en = is_english(text, lang)
 
-    # ---- pichli baat yaad rakho: "iska matlab?", "aur detail do", "why?"
     hist = history(uid)
     rt = msg.get("reply_to_message") or {}
     if rt.get("from", {}).get("id") == ME.get("id") and rt.get("text"):
-        # bot ke message par reply = pakka follow-up
         hist = (hist or []) + [("(earlier)", rt["text"][:900])]
-    if rt.get("from", {}).get("id") == ME.get("id") and rt.get("text"):
-        follow = 2                      # bot ko reply kiya = pakka follow-up
+        follow = 2
     else:
         follow = is_followup(text, hist)
     if not follow:
-        hist = []                       # naya sawaal — purani baat bhool jao
+        hist = []
 
     cached = None if follow else cache_get(text, lang)
     if cached:
@@ -2410,7 +2152,7 @@ def handle(msg):
                               follow >= 2)
         print(f"[time] {time.time()-t0:.1f}s{' [follow-up]' if follow else ''} "
               f"— {text[:50]}", flush=True)
-        if not follow:                       # follow-up ka jawab cache mat karo
+        if not follow:
             cache_put(text, lang, ans)
         bump("answered")
         kind = "weird" if ans == SENTINEL else "q"
@@ -2423,14 +2165,12 @@ def handle(msg):
         send(chat, ans, reply_to=msg["message_id"])
     except Exception as e:
         traceback.print_exc()
-        # AI fail — phir bhi syllabus jaisa jawab local file se de do
         lf = local_fallback(text)
         if lf:
             send(chat, lf, reply_to=msg["message_id"])
         else:
             send(chat, "😕 Could not answer right now. Please try again in a minute.",
                  reply_to=msg["message_id"])
-        # asli error admin ke DM me — debugging ke liye
         if ADMIN_ID:
             tg("sendMessage", chat_id=ADMIN_ID, parse_mode="HTML",
                text=("⚠️ <b>Answer failed</b>\n"
@@ -2440,10 +2180,6 @@ def handle(msg):
 # --------------------------------------------------------------------- health server
 
 def keep_awake():
-    """
-    Render ka free instance 15 min traffic na aaye to so jaata hai, aur phir
-    agla message ~60 second lagta hai. Bot khud ko ping karta rahega.
-    """
     url = (os.environ.get("SELF_URL")
            or os.environ.get("RENDER_EXTERNAL_URL")
            or "").strip().rstrip("/")
@@ -2465,11 +2201,24 @@ def health_server():
     class H(BaseHTTPRequestHandler):
         def do_GET(self):
             path = self.path.split("?", 1)[0].strip("/")
-            # Serve interactive HTML quizzes: /quiz/quiz1 ... /quiz/quiz18
             if path.startswith("quiz/"):
-                slug = path.split("/", 1)[1].replace(".html", "")
+                slug = path.split("/", 1)[1].replace(".html", "").lower()
                 if slug in quiz_feature.QUIZ_CATALOG:
                     qfile = os.path.join(quiz_feature.QUIZ_DIR, f"{slug}.html")
+                    # Exact quiz8.html na mile to folder me Quiz-8... se match karo
+                    if not os.path.exists(qfile) and os.path.isdir(quiz_feature.QUIZ_DIR):
+                        num = slug.replace("quiz", "")
+                        for fname in os.listdir(quiz_feature.QUIZ_DIR):
+                            fl = fname.lower()
+                            if fl.endswith(".html") and (
+                                fl.startswith(f"quiz-{num} ") or
+                                fl.startswith(f"quiz-{num}(") or
+                                fl.startswith(f"quiz-{num}.") or
+                                fl.startswith(f"quiz{num}.") or
+                                fl.startswith(f"quiz-{num}-")
+                            ):
+                                qfile = os.path.join(quiz_feature.QUIZ_DIR, fname)
+                                break
                     if os.path.exists(qfile):
                         with open(qfile, "rb") as f:
                             body = f.read()
@@ -2512,11 +2261,10 @@ def main():
     if not llm.have_any_key():
         raise SystemExit("No LLM key: set GEMINI_API_KEY (or GROQ_API_KEY / OPENROUTER_API_KEY)")
 
-    # port pehle bind karo — warna Render/Koyeb jaise hosts deploy fail bata dete hain
     threading.Thread(target=health_server, daemon=True).start()
     init_db()
     threading.Thread(target=keep_awake, daemon=True).start()
-    threading.Thread(target=llm.warmup, daemon=True).start()   # providers warm-up
+    threading.Thread(target=llm.warmup, daemon=True).start()
 
     print("[kb] loading knowledge base…", flush=True)
     KB = KnowledgeBase()
@@ -2533,10 +2281,11 @@ def main():
         {"command": "ask", "description": "Ask a question"},
         {"command": "syllabus", "description": "Official ASRB NET / ARS syllabus"},
         {"command": "mocktest", "description": "Interactive chapter-wise mock tests"},
+        {"command": "quiz", "description": "Attemptable MCQ practice"},
+        {"command": "pyq", "description": "Previous year questions"},
+        {"command": "topics", "description": "PYQ topics you can practise"},
         {"command": "interview", "description": "ARS / ASRB interview strategy"},
         {"command": "mock", "description": "Mock interview round (Extension)"},
-        {"command": "quiz", "description": "Attemptable MCQ practice"},
-        {"command": "topics", "description": "PYQ topics you can practise"},
         {"command": "lang", "description": "auto | en | hi | hinglish"},
         {"command": "website", "description": "Syllabus, notes, mock tests, test series"},
         {"command": "contact", "description": "Reach Tripathi Sir"},
@@ -2545,7 +2294,6 @@ def main():
     ])
     tg("deleteWebhook", drop_pending_updates=True)
 
-    # ---- 20-30 log ek saath: har sawaal alag thread me, main loop kabhi ruke nahi
     pool = ThreadPoolExecutor(max_workers=WORKERS, thread_name_prefix="q")
     print(f"[bot] {WORKERS} worker threads ready", flush=True)
 
@@ -2576,7 +2324,6 @@ def main():
                     continue
                 uid = str((msg.get("from") or {}).get("id", 0))
                 text = (msg.get("text") or "").strip()
-                # ek user ek waqt me ek hi sawaal — queue flood na ho
                 with _busy_lock:
                     if uid in BUSY and not text.startswith("/"):
                         tg("sendMessage", chat_id=msg["chat"]["id"],
