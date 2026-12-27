@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 17 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/60</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Previous</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 17: ICAR Programmes and Projects</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 486
+  {
+    tag: "Krishi Megh Genesis",
+    q: "When was ICAR-IASRI's cloud infrastructure and data recovery centre 'Krishi Megh' launched?",
+    opts: ["11 August 2020", "15 August 2018", "26 January 2021", "2 October 2019"],
+    ans: 0,
+    exp: "Krishi Megh was launched on 11 August 2020 under ICAR-NAHEP to ensure the safety and recovery of ICAR's digital data[cite: 489]."
+  },
+  {
+    tag: "Registered Indigenous Breeds",
+    q: "What is the total number of indigenous animal breeds registered by ICAR so far?",
+    opts: ["222", "197", "150", "250"],
+    ans: 0,
+    exp: "The total number of indigenous animal breeds registered by ICAR stands at 222[cite: 489]."
+  },
+  {
+    tag: "ICAR Main Data Centre",
+    q: "Where is the main data centre of the Indian Council of Agricultural Research (ICAR) located?",
+    opts: [
+      "Indian Agricultural Statistics Research Institute (IASRI), New Delhi",
+      "IARI, New Delhi",
+      "NAARM, Hyderabad",
+      "NDRI, Karnal"
+    ],
+    ans: 0,
+    exp: "ICAR's main data centre is located at IASRI, New Delhi, while its disaster recovery centre was established at NAARM, Hyderabad[cite: 489]."
+  },
+  {
+    tag: "KVC ALUNET Launch",
+    q: "Under which project was the Krishi Vishwavidyalaya Chhatr Alumni Network (KVC ALUNET) launched in August 2020?",
+    opts: ["ICAR-NAHEP", "NATP", "NAIP", "RKVY-RAFTAAR"],
+    ans: 0,
+    exp: "KVC ALUNET was launched under ICAR-NAHEP for social networking among alumni of agricultural universities[cite: 489]."
+  },
+  {
+    tag: "Online Accreditation System",
+    q: "When was the Online Accreditation System for Higher Agricultural Educational Institutions (HEIs) launched?",
+    opts: ["August 2020", "January 2019", "March 2021", "July 2017"],
+    ans: 0,
+    exp: "The Online Accreditation System for Higher Agricultural Educational Institutions was launched in August 2020 under ICAR-NAHEP[cite: 489]."
+  },
+  {
+    tag: "ARS 2017: e-Krishi Siksha",
+    q: "Who designed and developed ICAR's agricultural education e-learning portal 'e-Krishi Siksha'?",
+    opts: ["ICAR-IASRI, New Delhi", "ICAR-DKMA", "IIT Kanpur", "MANAGE, Hyderabad"],
+    ans: 0,
+    exp: "The e-Krishi Siksha portal was developed by IASRI, New Delhi, hosting course content for SAUs and Deemed Universities[cite: 489, 490]."
+  },
+  {
+    tag: "Kisan Sarathi Launch",
+    q: "When was ICAR's System of Agri Information Resource Auto-Transmission and Technology Hub Interface (Kisan Sarathi) launched?",
+    opts: ["2021", "2018", "2015", "2012"],
+    ans: 0,
+    exp: "Kisan Sarathi was launched in 2021 jointly by ICAR and Digital India Corporation under MeitY[cite: 489, 490]."
+  },
+  {
+    tag: "ICAR KRISHI Portal",
+    q: "When did ICAR establish the 'ICAR KRISHI' portal as a research data repository?",
+    opts: ["2012", "2016", "2008", "2020"],
+    ans: 0,
+    exp: "ICAR KRISHI was established in 2012 as a centralized data repository for knowledge management[cite: 489, 491]."
+  },
+  {
+    tag: "Pusa Krishi Incubator",
+    q: "When was ICAR-IARI's Agri Start-Up and Agri Incubator programme 'Pusa Krishi Incubator' launched?",
+    opts: ["24 December 2018", "15 August 2016", "2 October 2020", "1 January 2017"],
+    ans: 0,
+    exp: "Pusa Krishi Incubator was inaugurated on 24 December 2018 at IARI, New Delhi to promote agri-startups[cite: 489, 495]."
+  },
+  {
+    tag: "ARS 2021 PYQ: AKMU Mandate",
+    q: "By whom is ICAR's Agricultural Knowledge Information System (AKIS) managed?",
+    opts: [
+      "Agricultural Knowledge Management Unit (AKMU)",
+      "Directorate of Extension",
+      "Kisan Call Centre",
+      "ATMA Governing Board"
+    ],
+    ans: 0,
+    exp: "In ICAR institutes, the Agricultural Knowledge Information System is managed by AKMU (formerly known as the ARIS cell)[cite: 489, 491]."
+  },
+  {
+    tag: "Agri Diksha Launch",
+    q: "Which platform serves as the 'Virtual Classroom and Web Education Channel' of ICAR-NAHEP, launched on 16 April 2021?",
+    opts: ["Agri Diksha", "Swayam Prabha", "Gyan Darshan", "e-Krishi Siksha"],
+    ans: 0,
+    exp: "Agri Diksha was launched on 16 April 2021 under ICAR-NAHEP as a virtual classroom and web education channel[cite: 489, 491]."
+  },
+  {
+    tag: "e-Krishi Manch / Samvad",
+    q: "Which platform developed by DKMA serves as ICAR's query management system and direct public connect platform?",
+    opts: ["e-Krishi Manch / e-Krishi Samvad", "mKisan", "Kisan Suvidha", "Farmer Portal"],
+    ans: 0,
+    exp: "e-Krishi Manch (e-Krishi Samvad) allows stakeholders to directly interact with ICAR to resolve queries[cite: 489, 490, 491]."
+  },
+
+  // Page 487
+  {
+    tag: "DKMA Institutional Role",
+    q: "Which wing serves as ICAR's official publication wing, responsible for publishing works like the 'Handbook of Agricultural Extension'?",
+    opts: [
+      "Directorate of Knowledge Management in Agriculture (DKMA)",
+      "Division of Agricultural Extension",
+      "Agricultural Technology Application Research Institute (ATARI)",
+      "National Academy of Agricultural Research Management (NAARM)"
+    ],
+    ans: 0,
+    exp: "DKMA (Directorate of Knowledge Management in Agriculture) is the official publication wing functioning under the Project Directorate of ICAR[cite: 490, 491]."
+  },
+  {
+    tag: "ICAR-CIWA Bhubaneswar",
+    q: "Which is the world's first institute dedicated exclusively to gender-related research in agriculture?",
+    opts: [
+      "ICAR-Central Institute for Women in Agriculture (CIWA), Bhubaneswar",
+      "National Research Centre on Plant Biotechnology",
+      "ICAR-IASRI, New Delhi",
+      "MANAGE, Hyderabad"
+    ],
+    ans: 0,
+    exp: "ICAR-CIWA Bhubaneswar is the first institute globally to focus exclusively on research related to women in agriculture[cite: 490]."
+  },
+  {
+    tag: "SRF 2017: Agrinnovate India",
+    q: "Which 'for-profit' commercial interface company was established under DARE (Ministry of Agriculture)?",
+    opts: [
+      "Agrinnovate India Ltd. (AgIn)",
+      "Agri-Tech India Corp.",
+      "Kisan Bio-Products Ltd.",
+      "National Seeds Corporation"
+    ],
+    ans: 0,
+    exp: "Agrinnovate India Ltd. (AgIn) was established on 19 October 2011 by DARE to commercialize ICAR technologies[cite: 490, 494]."
+  },
+  {
+    tag: "ARS 2021 PYQ: a-IDEA",
+    q: "Which Technology Business Incubator (TBI) is hosted by ICAR-NAARM, Hyderabad?",
+    opts: ["a-IDEA", "Pusa Krishi", "NAAVIC", "VIKAS R-ABI"],
+    ans: 0,
+    exp: "a-IDEA (Association for Innovation Development of Entrepreneurship in Agriculture) is the TBI hosted by ICAR-NAARM, Hyderabad[cite: 490, 495]."
+  },
+  {
+    tag: "RAWEP Formulation",
+    q: "Which committee recommended the formulation of the Rural Agricultural Work Experience Programme (RAWEP)?",
+    opts: ["Dr. M. S. Randhawa Committee", "Balwant Rai Mehta Committee", "Kothari Commission", "Mohan Singh Mehta Committee"],
+    ans: 0,
+    exp: "RAWEP was formulated for final-year B.Sc. Agriculture students based on the recommendations of the Dr. M. S. Randhawa Committee[cite: 490]."
+  },
+  {
+    tag: "NATP ITD Component",
+    q: "Under which component of NATP did ICAR launch ATMA and ATIC in 1998 with World Bank funding?",
+    opts: [
+      "Innovation in Technology Dissemination (ITD)",
+      "Production to Consumption Systems (PCS)",
+      "Basic and Strategic Research (BSR)",
+      "Frontier Agricultural Applications"
+    ],
+    ans: 0,
+    exp: "Both ATMA and ATIC were launched under the Innovation in Technology Dissemination (ITD) component of NATP in 1998[cite: 490, 493]."
+  },
+  {
+    tag: "ATIC Delivery Philosophy",
+    q: "Which facility serves as a 'Single Window System' for delivery of technology, seeds, and advisory services from SAUs/ICAR institutes to farmers?",
+    opts: ["ATIC", "KVK", "ATMA", "Panchayat Samiti"],
+    ans: 0,
+    exp: "Agricultural Technology Information Centre (ATIC) functions as a single window delivery system for farmers[cite: 490]."
+  },
+  {
+    tag: "IIDS Platform in Kisan Sarathi",
+    q: "Which technical platform is utilized in Kisan Sarathi to deliver personalized advisories through KVKs?",
+    opts: [
+      "Interactive Information Dissemination System (IIDS)",
+      "Direct Video Broadcast",
+      "Manual Register Log",
+      "Postal Messaging Unit"
+    ],
+    ans: 0,
+    exp: "IIDS (Interactive Information Dissemination System) is a push-and-pull system combining a mobile app, web interface, and IVRS[cite: 490, 491]."
+  },
+
+  // Page 488
+  {
+    tag: "AKMU Formation History",
+    q: "Which three units of IARI were merged to form the Agricultural Knowledge Management Unit (AKMU)?",
+    opts: [
+      "Bioinformatics Centre (BIC), Unit for Application of System Simulation (UASS), and Internet Facility (IF)",
+      "Library, Examination Cell, and Sports Unit",
+      "Agronomy Division, Extension Division, and Soil Chemistry",
+      "Security Office, Finance Cell, and Printing Press"
+    ],
+    ans: 0,
+    exp: "AKMU was established by merging IARI's Bioinformatics Centre (BIC), Unit for Application of System Simulation (UASS), and Internet Facility (IF)[cite: 491]."
+  },
+  {
+    tag: "NABIG Components: e-Granth",
+    q: "Which platform under ICAR's National Agricultural Bioinformatics Grid (NABIG) provides digital access to library resources?",
+    opts: ["e-Granth", "e-Publishing", "Krishi Prabha", "Krishi Kosh"],
+    ans: 0,
+    exp: "e-Granth provides digital access to library resources across the national agricultural research system[cite: 491]."
+  },
+  {
+    tag: "NABIG: Krishi Prabha",
+    q: "Which platform under NABIG serves as the central digital repository for Indian agricultural dissertations/theses?",
+    opts: ["Krishi Prabha", "CeRA", "Agricat", "e-Publishing"],
+    ans: 0,
+    exp: "Krishi Prabha serves as the Indian agricultural dissertations repository[cite: 491]."
+  },
+  {
+    tag: "NABIG: CeRA",
+    q: "What is the name of the consortium that provides online access to scientific research journals across ICAR institutions and SAUs?",
+    opts: ["CeRA (Consortium of Electronic Resources in Agriculture)", "Krishi Kosh", "Agricat", "e-Granth"],
+    ans: 0,
+    exp: "CeRA (Consortium for Electronic Resources in Agriculture) provides online access to global scholarly journals[cite: 491]."
+  },
+  {
+    tag: "NABIG: Krishi Kosh",
+    q: "Which digital repository serves as the open-access platform to preserve intellectual assets of the Indian National Agricultural Research System (INARS)?",
+    opts: ["Krishi Kosh", "Agricat", "e-Granth", "Krishi Prabha"],
+    ans: 0,
+    exp: "Krishi Kosh is the digital repository that preserves and provides open access to institutional intellectual assets of INARS[cite: 492]."
+  },
+  {
+    tag: "NABIG: Agricat",
+    q: "What is the name of the union catalogue of library resources across the Indian National Agricultural Research & Education System (INARES)?",
+    opts: ["Agricat", "CeRA", "Krishi Kosh", "e-Granth"],
+    ans: 0,
+    exp: "Agricat is the union catalogue of library resources of the INARES network[cite: 492]."
+  },
+  {
+    tag: "mKisan Portal Launch",
+    q: "When was the mKisan Portal launched by the Ministry of Agriculture to provide web-based mobile agro-advisories to farmers?",
+    opts: ["July 2013", "August 2015", "January 2011", "October 2018"],
+    ans: 0,
+    exp: "The mKisan Portal was launched in July 2013 to deliver mobile-based advisories with technical backstopping from KVKs and SAUs[cite: 492]."
+  },
+  {
+    tag: "IDEA Framework",
+    q: "What was the purpose of the 'IDEA' framework conceptualized by the Ministry of Agriculture in August 2021?",
+    opts: [
+      "India Digital Ecosystem for Agriculture (AgriStack and Unique Farmer ID)",
+      "Indian Dairy Export Association",
+      "Irrigation Development and Evaluation Act",
+      "Integrated Drought Emergency Action"
+    ],
+    ans: 0,
+    exp: "IDEA (India Digital Ecosystem for Agriculture) lays down the framework for AgriStack, creating a National Farmers Database with a unique Farmer ID[cite: 492]."
+  },
+
+  // Page 489
+  {
+    tag: "NICRA Launch & Components",
+    q: "Which three components comprise the National Innovations on Climate Resilient Agriculture (NICRA) launched by ICAR in February 2011?",
+    opts: [
+      "Strategic Research, Technology Demonstration, and Capacity Building",
+      "Planning, Organizing, and Staffing",
+      "Inputs, Outputs, and Outcomes",
+      "Plowing, Sowing, and Harvesting"
+    ],
+    ans: 0,
+    exp: "NICRA operates across three primary components: Strategic Research, Technology Demonstration, and Capacity Building[cite: 492]."
+  },
+  {
+    tag: "AGRI UDAAN Accelerator",
+    q: "Who jointly launched AGRI UDAAN (Food and Agribusiness Accelerator Startup Programme 2.0) in August 2017?",
+    opts: [
+      "ICAR-NAARM and IIM-Ahmedabad",
+      "IARI and IIT Kanpur",
+      "MANAGE and ICRISAT",
+      "NDDB and AMUL"
+    ],
+    ans: 0,
+    exp: "AGRI UDAAN 2.0 was launched in August 2017 by ICAR-NAARM in collaboration with IIM-Ahmedabad[cite: 492, 495]."
+  },
+  {
+    tag: "ARYA Scheme Mandate",
+    q: "What is the primary objective of the 'ARYA' scheme launched by ICAR in July 2015?",
+    opts: [
+      "Attracting and Retaining Youth in Agriculture (curbing rural youth migration and fostering enterprise generation)",
+      "Animal Reproduction and Yield Assessment",
+      "Agro-forestry Resources for Young Adults",
+      "Automated Rural Yield Algorithm"
+    ],
+    ans: 0,
+    exp: "ARYA aims to empower rural youth through agricultural enterprises, curbing distress rural-to-urban migration[cite: 492]."
+  },
+  {
+    tag: "Student READY Scheme",
+    q: "What is the full form of the 'READY' scheme launched by ICAR in July 2015?",
+    opts: [
+      "Rural and Entrepreneurship Awareness Development Yojana",
+      "Rural Employment and Agricultural Development Yojana",
+      "Research Education and Action Development for Youth",
+      "Resource Enhancement and Agrarian Development Yojana"
+    ],
+    ans: 0,
+    exp: "Student READY stands for: Rural and Entrepreneurship Awareness Development Yojana, instilling entrepreneurial skills in undergraduate students[cite: 492]."
+  },
+  {
+    tag: "Mera Gaon Mera Gaurav",
+    q: "What is the core approach under the 'Mera Gaon Mera Gaurav' (MGMG) scheme launched in July 2015?",
+    opts: [
+      "Groups of scientists adopt villages to provide technical advisories and strengthen the lab-to-land interface",
+      "Distributing free tractors to all village farmers",
+      "Opening private mandis across every village",
+      "Sponsoring foreign trips for local leaders"
+    ],
+    ans: 0,
+    exp: "Under MGMG, teams of scientists adopt village clusters to provide regular agro-advisories and scientific guidance[cite: 492]."
+  },
+  {
+    tag: "Farmer FIRST Mandate",
+    q: "What does the acronym 'FIRST' stand for in ICAR's 'Farmer FIRST' initiative launched in July 2015?",
+    opts: [
+      "Farmer's Farm, Innovations, Resources, Science and Technology",
+      "Farmer's Field, Irrigation, Research, Seed and Training",
+      "Fast Action on Rural Marketing, Efficiency, Resilience and Transformation",
+      "Food Integration, Resource Recovery, Sustainability and Trade"
+    ],
+    ans: 0,
+    exp: "Farmer FIRST stands for: Farmer's Farm, Innovations, Resources, Science and Technology, emphasizing complex, diverse, and risk-prone farm realities[cite: 492]."
+  },
+  {
+    tag: "Mridaparikshak Device",
+    q: "What is 'Mridaparikshak', developed by ICAR in July 2015?",
+    opts: [
+      "A mobile mini soil testing lab that assists in generating on-the-spot Soil Health Cards",
+      "A digital rain gauge sensor",
+      "An automated tractor engine monitor",
+      "An electronic sprinkler timer"
+    ],
+    ans: 0,
+    exp: "Mridaparikshak is a portable mini soil testing laboratory capable of measuring parameters and assisting with Soil Health Cards[cite: 492]."
+  },
+  {
+    tag: "KIRAN Repository",
+    q: "Which project was launched in 2012 to empower agricultural knowledge and innovations in the North-Eastern region?",
+    opts: ["KIRAN", "ARYA", "READY", "MGMG"],
+    ans: 0,
+    exp: "KIRAN (Knowledge Innovation Repository of Agriculture in North East) was established in 2012[cite: 492]."
+  },
+  {
+    tag: "CSISA Initiative",
+    q: "Under whose leadership is the Cereal Systems Initiative for South Asia (CSISA, 2009) implemented?",
+    opts: [
+      "CIMMYT (jointly with IFPRI and IRRI)",
+      "FAO exclusively",
+      "World Bank",
+      "ICRISAT"
+    ],
+    ans: 0,
+    exp: "CSISA is led by CIMMYT and implemented jointly with IFPRI and IRRI, operating through KVK networks in South Asia[cite: 493]."
+  },
+
+  // Page 490
+  {
+    tag: "DFIA Initiative (2018)",
+    q: "With whom did ICAR partner in January 2018 to establish the Digital Farming Initiative in Agriculture (DFIA) via KVKs using mKRISHI?",
+    opts: [
+      "Tata Consultancy Services (TCS)",
+      "Microsoft Research",
+      "Google India",
+      "Wipro Technologies"
+    ],
+    ans: 0,
+    exp: "ICAR partnered with TCS to provide digital agro-advisories through the KVK network using the mKRISHI platform[cite: 493]."
+  },
+  {
+    tag: "NASF Fund",
+    q: "What was the previous name of the National Agricultural Science Fund (NASF) during earlier Plan periods?",
+    opts: [
+      "The National Fund for Basic, Strategic and Frontier Application Research in Agriculture (NFBSFARA)",
+      "National Technology Grid",
+      "ICAR Innovation Corpus",
+      "AgriStack Fund"
+    ],
+    ans: 0,
+    exp: "NFBSFARA was renamed as the National Agricultural Science Fund (NASF) during the XII Five Year Plan[cite: 493]."
+  },
+  {
+    tag: "NAIP Four Components (2006)",
+    q: "Which of the following represents the four core research components of the National Agricultural Innovation Project (NAIP, 2006)?",
+    opts: [
+      "ICAR as Catalyzing Agent, PCS, SRLS, and BSR",
+      "Tractor Subsidies, Canal Lining, Export Zones, Taxes",
+      "Seeds, Fertilizers, Pesticides, Water",
+      "Primary Schools, Roads, Electricity, Hospitals"
+    ],
+    ans: 0,
+    exp: "NAIP comprised: ICAR as Catalyzing Agent, Production to Consumption Systems (PCS), Sustainable Rural Livelihood Security (SRLS), and Basic/Strategic Research (BSR)[cite: 493]."
+  },
+  {
+    tag: "NAHEP Funding & Cost Sharing",
+    q: "What is the cost-sharing ratio between the Government of India/ICAR and the World Bank for NAHEP (Rs 1100 Crore)?",
+    opts: [
+      "50:50",
+      "90:10",
+      "100:0 (Full World Bank Grant)",
+      "75:25"
+    ],
+    ans: 0,
+    exp: "NAHEP is financed on a 50:50 cost-sharing basis between the Government of India and the World Bank[cite: 493]."
+  },
+  {
+    tag: "NAHEP Apex Governance",
+    q: "Who chairs the National Steering Committee (NSC), the apex policy-making body of NAHEP?",
+    opts: [
+      "Director General, ICAR",
+      "Union Minister of Agriculture",
+      "Secretary, DARE",
+      "Country Director, World Bank"
+    ],
+    ans: 0,
+    exp: "The Director General, ICAR chairs both the National Steering Committee (NSC) and the Project Management Committee (PMC) of NAHEP[cite: 493]."
+  },
+
+  // Page 491
+  {
+    tag: "NAHEP Component 1 Sub-projects",
+    q: "Which grant categories are included under Component 1 (Support to Agricultural Universities) of NAHEP?",
+    opts: [
+      "Institutional Development Plans (IDP), CAAST, and Innovation Grants",
+      "Tractor Grants, Fuel Subsidies, Seed Freebies",
+      "Building Construction, Sports Trophy, Hostel Rent",
+      "Foreign Travel Loans"
+    ],
+    ans: 0,
+    exp: "Component 1 includes Institutional Development Plans (IDP), Centres for Advanced Agricultural Science and Technology (CAAST), and Innovation Grants[cite: 494]."
+  },
+  {
+    tag: "Institutes under Education Division",
+    q: "Which group of institutes functions under the Agricultural Education Division of ICAR?",
+    opts: [
+      "ICAR-CIWA, ICAR-IASRI, ICAR-NAARM, and ICAR-NIAP",
+      "ICAR-IARI exclusively",
+      "All 11 ATARI zones",
+      "All KVKs directly"
+    ],
+    ans: 0,
+    exp: "CIWA, IASRI, NAARM, and NIAP operate under the administrative control of the Agricultural Education Division[cite: 494]."
+  },
+  {
+    tag: "Number of ATARI Zones",
+    q: "How many Agricultural Technology Application Research Institute (ATARI) Zones exist under ICAR's Agricultural Extension Division?",
+    opts: ["11 ATARI Zones", "8 Zones", "15 Zones", "28 Zones"],
+    ans: 0,
+    exp: "There are 11 ATARI Zones responsible for coordinating and monitoring KVKs across the country[cite: 494]."
+  },
+  {
+    tag: "Zone with Maximum KVKs",
+    q: "Which ATARI Zone houses the highest number of KVKs (86 KVKs)?",
+    opts: [
+      "Zone-III, Kanpur (Uttar Pradesh)",
+      "Zone-I, Ludhiana",
+      "Zone-VIII, Pune",
+      "Zone-X, Hyderabad"
+    ],
+    ans: 0,
+    exp: "Zone-III Kanpur (covering Uttar Pradesh) oversees the maximum number of KVKs (86 KVKs)[cite: 494]."
+  },
+  {
+    tag: "KVK Funding Pattern",
+    q: "What is the funding pattern for Krishi Vigyan Kendras (KVKs)?",
+    opts: [
+      "100% fully funded by ICAR",
+      "60:40 Centre and State",
+      "50:50 SAU and ICAR",
+      "100% funded by District Collector"
+    ],
+    ans: 0,
+    exp: "Krishi Vigyan Kendras (KVKs) are 100% centrally funded by ICAR[cite: 494]."
+  },
+  {
+    tag: "Nutri-Gardens & Poshan Thali Pilot",
+    q: "In which states' KVKs were the 'Nutri-Gardens' and 'Poshan Thali' models initially pilot-tested?",
+    opts: [
+      "Madhya Pradesh and Chhattisgarh",
+      "Punjab and Haryana",
+      "Kerala and Tamil Nadu",
+      "Rajasthan and Gujarat"
+    ],
+    ans: 0,
+    exp: "Nutri-Gardens and Poshan Thali models were initially pilot-tested in KVKs across Madhya Pradesh and Chhattisgarh[cite: 494]."
+  },
+
+  // Page 492
+  {
+    tag: "District Agro-Met Units (DAMUs)",
+    q: "When did ICAR and IMD jointly launch District Agro-Met Units (DAMUs) at KVKs?",
+    opts: ["February 2019", "January 2014", "October 2021", "August 2016"],
+    ans: 0,
+    exp: "DAMUs were initiated in February 2019 to provide block-level agrometeorological advisory services[cite: 495]."
+  },
+  {
+    tag: "DAMU Bulletin Schedule",
+    q: "On which two days of the week are weather-based agro bulletins issued to farmers under the DAMU initiative?",
+    opts: [
+      "Tuesday and Friday (covering next 5 days forecast)",
+      "Sunday and Wednesday",
+      "Monday and Thursday",
+      "Saturday and Sunday"
+    ],
+    ans: 0,
+    exp: "Agromet advisories are prepared and disseminated twice weekly on Tuesdays and Fridays[cite: 495]."
+  },
+  {
+    tag: "KVK Mobile App Developer",
+    q: "Who developed the 'KVK Mobile App' to provide information about KVK facilities and package of practices?",
+    opts: ["ICAR-IASRI, New Delhi", "ICAR-IARI", "MANAGE", "TNAU"],
+    ans: 0,
+    exp: "The KVK Mobile App was designed and developed by ICAR-IASRI, New Delhi[cite: 495]."
+  },
+  {
+    tag: "Pusa Krishi App Developer",
+    q: "Which institute developed the 'Pusa Krishi' mobile app in 2016 to deliver farm solutions and lab-to-land technologies?",
+    opts: ["ICAR-IARI, New Delhi", "ICAR-IASRI", "DKMA", "IIT Delhi"],
+    ans: 0,
+    exp: "The Pusa Krishi app was developed by ICAR-IARI, New Delhi in 2016[cite: 495]."
+  },
+  {
+    tag: "KISAAN App Integrator",
+    q: "Who developed the 'KISAAN' app that integrates more than 100 agriculture-related mobile apps of ICAR institutes?",
+    opts: [
+      "ICAR-Directorate of Knowledge Management in Agriculture (DKMA)",
+      "ICAR-IASRI",
+      "Ministry of Electronics & IT",
+      "ISRO"
+    ],
+    ans: 0,
+    exp: "The KISAAN (Krishi Integrated Solution for Agri Apps Navigation) application was developed by ICAR-DKMA[cite: 495]."
+  },
+  {
+    tag: "Meghdoot App Collaboration",
+    q: "The 'Meghdoot' mobile app for vernacular agromet advisories is a joint initiative of:",
+    opts: [
+      "IMD and ICAR (August 2019)",
+      "ISRO and NASA",
+      "Ministry of Health and ICMR",
+      "NABARD and RBI"
+    ],
+    ans: 0,
+    exp: "Meghdoot was developed jointly by the India Meteorological Department (IMD) and ICAR in August 2019[cite: 495]."
+  },
+  {
+    tag: "OFT vs FLD Location",
+    q: "Where are On-Farm Trials (OFT) and Front Line Demonstrations (FLD) physically conducted?",
+    opts: [
+      "On Farmers' Fields",
+      "Inside University Laboratories",
+      "Within ICAR Administrative Offices",
+      "At Panchayat Bhawans"
+    ],
+    ans: 0,
+    exp: "Both On-Farm Trials (OFTs) and Front Line Demonstrations (FLDs) are conducted on farmers' fields[cite: 495]."
+  },
+  {
+    tag: "ATARI Full Form",
+    q: "What is the full form of 'ATARI', which were formerly known as Zonal Project Directorates (ZPDs)?",
+    opts: [
+      "Agricultural Technology Application Research Institute",
+      "Agricultural Training and Rural Improvement",
+      "All India Technology Adoption Research Institute",
+      "Association of Technical Agricultural Resource Institutes"
+    ],
+    ans: 0,
+    exp: "ATARI stands for Agricultural Technology Application Research Institute[cite: 494]."
+  },
+  {
+    tag: "TADA-CD Full Form",
+    q: "What does the revised mandate of KVK 'TADA-CD' stand for?",
+    opts: [
+      "Technology Assessment and Demonstration for its Application & Capacity Development",
+      "Technical Assistance and Demonstration Approach for Community Development",
+      "Total Agriculture Development Action and Crop Diversification",
+      "Targeted Area Demonstration and Agribusiness Capacity Delivery"
+    ],
+    ans: 0,
+    exp: "The updated mandate is: Technology Assessment and Demonstration for its Application & Capacity Development[cite: 495]."
+  },
+  {
+    tag: "Pusa Krishi Incubator Date",
+    q: "On which date was IARI's flagship 'Pusa Krishi Incubator' formally established?",
+    opts: ["24 December 2018", "15 August 2015", "26 January 2020", "2 October 2017"],
+    ans: 0,
+    exp: "Pusa Krishi Incubator was established on 24 December 2018[cite: 489, 495]."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer!" : "&#10005; Incorrect Answer!"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Excellent performance! You have a solid grasp of ICAR Programmes and Digital Initiatives.";
+  else if (pct >= 70) assessment = "Good effort! Review the KVK mandates, ATARI zones, and NAHEP governance structure once more.";
+  else assessment = "Please read Chapter 17 carefully and retake the test.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

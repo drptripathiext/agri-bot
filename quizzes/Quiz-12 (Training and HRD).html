@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 11 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 11: Training and Human Resource Development</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 318
+  {
+    tag: "HRM Concept",
+    q: "Human Resource Management (HRM) refers to the application of management principles to manage people in an organization. Its operational orientation is characterized as:",
+    opts: [
+      "Reactive and concerned with people only",
+      "Proactive and concerned with whole society",
+      "Purely mechanical and machinery focused",
+      "Confined solely to corporate public relations"
+    ],
+    ans: 0,
+    exp: "HRM is fundamentally a reactive function concerned primarily with managing personnel within an organization[cite: 320]."
+  },
+  {
+    tag: "Father of HRD in India",
+    q: "Who is recognized as the 'Father of Human Resource Development (HRD) in India'?",
+    opts: ["Dr. Udai Pareek", "Dr. T. V. Rao", "Dr. M. S. Swaminathan", "Dr. K. N. Singh"],
+    ans: 0,
+    exp: "Dr. Udai Pareek is widely revered as the Father of HRD in India[cite: 320]."
+  },
+  {
+    tag: "NET 2017 PYQ: HRD Inception",
+    q: "The term 'Human Resource Development' (HRD) was first coined in 1968 by Prof. Leonard Nadler at:",
+    opts: ["George Washington University", "Harvard University", "Stanford University", "Cornell University"],
+    ans: 0,
+    exp: "Prof. Leonard Nadler introduced the term HRD in 1968 at George Washington University[cite: 320]."
+  },
+  {
+    tag: "Nadler's HRD Components",
+    q: "According to Leonard Nadler, HRD consists of which three core components?",
+    opts: [
+      "Training, Education, and Development",
+      "Recruitment, Selection, and Placement",
+      "Planning, Organizing, and Controlling",
+      "Motivation, Leadership, and Communication"
+    ],
+    ans: 0,
+    exp: "Nadler defined HRD through three distinct components: Training, Education, and Development[cite: 320]."
+  },
+  {
+    tag: "HRD vs HRM Relation",
+    q: "In organizational management theory, Human Resource Development (HRD) is structurally viewed as a:",
+    opts: [
+      "Proactive subset of Human Resource Management (HRM) concerned with the development of the entire organization",
+      "Completely isolated accounting process",
+      "Legal dispute wing of labor unions",
+      "Temporary task force for employee dismissal"
+    ],
+    ans: 0,
+    exp: "HRD is a proactive subset of HRM focused on enhancing individual, dyadic, and organizational capabilities[cite: 320]."
+  },
+  {
+    tag: "NET 2014 PYQ: MOTTS Functions",
+    q: "Niels Röling elaborated the HRD approach to extension work through five core functions abbreviated as 'MOTTS':",
+    opts: [
+      "Mobilization, Organization, Training, Technological Support, System Management",
+      "Motivation, Order, Teaching, Task Allocation, Supervision",
+      "Measurement, Operation, Tracking, Timing, Strategy",
+      "Management, Organization, Teamwork, Technology, Standards"
+    ],
+    ans: 0,
+    exp: "Röling formulated MOTTS: Mobilization, Organization, Training, Technological Support, and System Management[cite: 320]."
+  },
+  {
+    tag: "First Dedicated HRD Department",
+    q: "The world's first dedicated corporate HRD department carved out of personnel administration was designed during the 1980s by:",
+    opts: [
+      "Dr. Udai Pareek and Dr. T. V. Rao",
+      "Elton Mayo and Fritz Roethlisberger",
+      "Henri Fayol and Luther Gulick",
+      "Frederick Taylor and Frank Gilbreth"
+    ],
+    ans: 0,
+    exp: "Drs. Udai Pareek and T.V. Rao pioneered the world's first standalone HRD department[cite: 320]."
+  },
+  {
+    tag: "Capacity Development Concept",
+    q: "According to UNDP, 'the process through which individuals, organizations, and societies obtain, strengthen, and maintain capabilities to achieve their own development objectives over time' is:",
+    opts: ["Capacity Development", "Job Enlargement", "Sensitivity Training", "Transactional Analysis"],
+    ans: 0,
+    exp: "UNDP defines Capacity Development as an ongoing process of creating, using, managing, and retaining capabilities[cite: 320]."
+  },
+
+  // Page 319
+  {
+    tag: "Capacity Building vs Development",
+    q: "While Capacity Building assumes that no prior capacity exists and supports initial creation, Capacity Development:",
+    opts: [
+      "Is broader and encompasses building, using, managing, and retaining existing capabilities",
+      "Focuses only on firing surplus labor",
+      "Deals exclusively with financial audit checks",
+      "Is restricted to one-day lectures"
+    ],
+    ans: 0,
+    exp: "Capacity Development is comprehensive and holistic, addressing retention and utilization beyond initial creation[cite: 320, 321]."
+  },
+  {
+    tag: "Lynton & Pareek Definition",
+    q: "Who defined training as 'the process by which the desire, knowledge, attitude, skill, and ideas are inculcated, fostered, and reinforced in an organism'?",
+    opts: ["Rolf Lynton and Udai Pareek", "J. Paul Leagans", "Leonard Nadler", "Robert Katz"],
+    ans: 0,
+    exp: "Lynton and Pareek authored this foundational definition in 'Training for Development'[cite: 321]."
+  },
+  {
+    tag: "Nature of Training",
+    q: "In educational methodology, Training is fundamentally characterized as being:",
+    opts: [
+      "Learner-oriented, Job-oriented, and Need-oriented",
+      "Authoritarian and rule-bound",
+      "Subject-matter centered and teacher-dominated",
+      "Purely theoretical and academic"
+    ],
+    ans: 0,
+    exp: "Effective training is learner-centered, tailored to job requirements, and grounded in diagnosed needs[cite: 321]."
+  },
+  {
+    tag: "SRF 2019 PYQ: Ideal Group Size",
+    q: "What is considered the optimum, ideal batch size of trainees for an effective interactive training session?",
+    opts: ["25 persons", "100 persons", "5 persons", "50 persons"],
+    ans: 0,
+    exp: "An ideal training group comprises approximately 25 participants to ensure meaningful interaction[cite: 321]."
+  },
+  {
+    tag: "ARS 2016 PYQ: Training vs Development",
+    q: "Which parameter accurately differentiates Training from Development?",
+    opts: [
+      "Training is meant for operatives to improve current job performance; Development is meant for executives to foster future potential",
+      "Training is proactive; Development is reactive",
+      "Training focuses on lifelong retirement; Development focuses on current weekly tasks",
+      "Training is voluntary; Development is compulsory"
+    ],
+    ans: 0,
+    exp: "Training targets operational staff for present performance, while Development nurtures executives for future leadership[cite: 321]."
+  },
+  {
+    tag: "Initiative in Development",
+    q: "While training initiatives are typically scheduled and mandated by organizational management, development initiatives are taken primarily by:",
+    opts: ["The individual employee themselves", "Labor union representatives", "Government auditors", "Statutory inspectors"],
+    ans: 0,
+    exp: "Development is self-directed and driven by personal career aspirations and self-motivation[cite: 321]."
+  },
+  {
+    tag: "SRF 2018 PYQ: Training Need",
+    q: "A 'Training Need' is scientifically defined as the quantifiable gap between:",
+    opts: [
+      "Actual performance and Desired/Expected performance",
+      "Salary paid and Profit earned",
+      "Age of worker and Tenure of service",
+      "Working hours and Overtime pay"
+    ],
+    ans: 0,
+    exp: "A training need represents the discrepancy between existing competencies and required job standards[cite: 321]."
+  },
+  {
+    tag: "Stufflebeam's Discrepancy View",
+    q: "In Stufflebeam's typology of training needs, viewing a need as the shortfall between observed performance and desired standard is the:",
+    opts: ["Discrepancy View", "Democratic View", "Diagnostic View", "Analytical View"],
+    ans: 0,
+    exp: "The Discrepancy View defines needs as measurable performance deficits against benchmarks[cite: 321]."
+  },
+
+  // Page 320
+  {
+    tag: "Democratic & Diagnostic Views",
+    q: "A training need defined as a change desired by the majority of a reference group is the Democratic view, whereas identifying something whose absence causes harm is the:",
+    opts: ["Diagnostic View", "Discrepancy View", "Macro View", "Micro View"],
+    ans: 0,
+    exp: "The Diagnostic View diagnoses conditions whose deficiency or absence inflicts performance damage[cite: 322]."
+  },
+  {
+    tag: "Micro vs Macro Training Needs",
+    q: "Training needs addressing specific, minute operational elements of a job curriculum are Micro needs, while broad curriculum-wide organizational needs are:",
+    opts: ["Macro training needs", "Pre-service needs", "Diagnostic needs", "Career growth needs"],
+    ans: 0,
+    exp: "Macro training needs encompass broad, strategic curriculum objectives across an organization[cite: 322]."
+  },
+  {
+    tag: "ARS NET 2015 PYQ: Critical Training Need",
+    q: "When an employee possesses a 'Low level of ability' for a job that demands a 'High level of need', the training need is categorized as:",
+    opts: [
+      "High / Critical training need",
+      "Low / Career growth training need",
+      "Medium training need",
+      "Zero training need"
+    ],
+    ans: 0,
+    exp: "Low ability paired with high job importance creates an urgent, critical training need[cite: 322]."
+  },
+  {
+    tag: "Career Growth Need",
+    q: "When an employee has a 'High level of ability' and performs a job with 'High level of need', the remaining training requirement is designated as:",
+    opts: [
+      "Low / Career growth training need",
+      "Critical training need",
+      "Diagnostic training need",
+      "Emergency training need"
+    ],
+    ans: 0,
+    exp: "High competence on critical tasks leaves scope only for long-term career growth training[cite: 322]."
+  },
+  {
+    tag: "SRF 2019 & 2016: Spiral Model Phases",
+    q: "Lynton and Pareek conceptualized the training process in their Spiral Model across which three sequential phases?",
+    opts: [
+      "Pre-training phase, Training phase, Post-training phase",
+      "Planning phase, Execution phase, Termination phase",
+      "Need assessment, Teaching, Testing",
+      "Input phase, Output phase, Outcome phase"
+    ],
+    ans: 0,
+    exp: "The Lynton-Pareek Spiral Model organizes training into Pre-training, Training, and Post-training phases[cite: 322]."
+  },
+  {
+    tag: "Pre-Training Focus",
+    q: "Establishing training needs, selecting participants, and communicating organizational expectations occur during the:",
+    opts: ["Pre-training phase", "Training phase", "Post-training phase", "Closure phase"],
+    ans: 0,
+    exp: "Pre-training handles needs assessment, participant selection, motivation, and organizational alignment[cite: 322]."
+  },
+  {
+    tag: "Post-Training Focus",
+    q: "Facilitating transfer of learning to the back-home work situation, follow-up, and impact evaluation occur during the:",
+    opts: ["Post-training phase", "Training phase", "Pre-training phase", "Orientation phase"],
+    ans: 0,
+    exp: "Post-training supports learning transfer, workplace adjustment, and long-term impact measurement[cite: 322, 323]."
+  },
+
+  // Page 321
+  {
+    tag: "ARS NET 2021 PYQ: Elaborated Model",
+    q: "The Elaborated Model of training differs fundamentally from the Simple Model (Participants + Organization) by incorporating:",
+    opts: ["Feedback", "Budget allowances", "Formal certificates", "Classroom buildings"],
+    ans: 0,
+    exp: "The Elaborated Model introduces a vital continuous feedback loop connecting participants and organization[cite: 323]."
+  },
+  {
+    tag: "Decision Model Utility",
+    q: "Which training model is most widely favored by administrative policy-makers and executive managers to guide investment allocations?",
+    opts: ["Decision Model", "Simple Model", "Laboratory Model", "Encounter Model"],
+    ans: 0,
+    exp: "Decision models align training investments directly with administrative priorities and resource allocations[cite: 323]."
+  },
+  {
+    tag: "ARS 2015 & 2016: Rational vs Empirical TNA",
+    q: "While Empirical methods of TNA rely on objective data collection (surveys, tests), Rational methods are characterized as:",
+    opts: [
+      "Logical, judgmental appraisals (informal talks, buzz groups, reports analysis) without formal field data collection",
+      "Laboratory blood chemistry evaluations",
+      "Strict mathematical probability matrices",
+      "Automated robotic sensor sweeps"
+    ],
+    ans: 0,
+    exp: "Rational methods deduce training needs logically through observation, discussions, and document review[cite: 323]."
+  },
+  {
+    tag: "Empirical TNA Techniques",
+    q: "Which of the following is classified as an Empirical method of Training Need Assessment?",
+    opts: [
+      "Job analysis, Performance appraisal, Tests, and Card-sort method",
+      "Informal canteen chats",
+      "Subjective intuition of trainer",
+      "Casual observation without records"
+    ],
+    ans: 0,
+    exp: "Job analysis, task metrics, performance appraisals, and structured tests provide objective empirical TNA data[cite: 323]."
+  },
+  {
+    tag: "NET 2014 & ARS NET 2021: Process Approach",
+    q: "The Process Approach to training, wherein all training phases are conceptualized as interrelated and interdependent sub-processes, was formulated by:",
+    opts: ["R. D. Miller", "Alfred York", "Lynton and Pareek", "Leonard Nadler"],
+    ans: 0,
+    exp: "R.D. Miller formulated the Process Approach to training[cite: 323]."
+  },
+
+  // Page 322
+  {
+    tag: "ARS 2015 & SRF 2018: System Approach to Training",
+    q: "The 'System Approach to Training' (SAT), borrowed from engineering principles to establish a diagnostic problem-solving framework, was developed by:",
+    opts: ["Alfred York", "R. D. Miller", "B. F. Skinner", "Kurt Lewin"],
+    ans: 0,
+    exp: "Alfred York formulated the System Approach to Training (SAT)[cite: 324]."
+  },
+  {
+    tag: "Training Modality Defined",
+    q: "In the training taxonomy established by Lynton and Pareek, how does Training Modality differ from a specific Training Method?",
+    opts: [
+      "Modality is a broader structural framework defining instructional settings, whereas methods are specific classroom tools",
+      "Modality refers only to physical computer hardware",
+      "Methods are broader than modalities",
+      "Modality applies exclusively to military drilling"
+    ],
+    ans: 0,
+    exp: "Modality represents the overarching operational strategy (formal, dispersed, direct), while methods are specific instructional techniques[cite: 324]."
+  },
+  {
+    tag: "Centralized vs Dispersed Training",
+    q: "While MANAGE represents Centralized training (central body directs all units), Extension Education Institutes (EEIs) represent:",
+    opts: [
+      "Dispersed Training (autonomous regional units designing regional plans)",
+      "Strict authoritarian command",
+      "Individual correspondence courses only",
+      "Purely informal vocational apprenticeship"
+    ],
+    ans: 0,
+    exp: "EEIs operate as autonomous dispersed regional training centers tailored to territorial clienteles[cite: 324]."
+  },
+  {
+    tag: "Content vs Process Training",
+    q: "While 'Content Training' provides substantive knowledge about a subject (e.g., livestock census composition), 'Process Training' imparts:",
+    opts: [
+      "Procedural skills on how to execute tasks (e.g., how census data is collected in fields)",
+      "Budget authorization codes",
+      "Legal penalty notices",
+      "Historical biographies of directors"
+    ],
+    ans: 0,
+    exp: "Process training focuses on procedural skills and operational execution[cite: 324]."
+  },
+
+  // Page 323
+  {
+    tag: "Levels of TNA Aggregates",
+    q: "In agricultural extension administration, Training Needs Assessment is conducted across how many hierarchical aggregate levels?",
+    opts: [
+      "Six levels (Individual, Group, Organization, State, Regional, National)",
+      "Two levels (Officer and Clerk)",
+      "Ten global continents",
+      "One single universal level"
+    ],
+    ans: 0,
+    exp: "TNA is analyzed across 6 aggregate levels ranging from individual operatives to national planning bodies[cite: 325]."
+  },
+  {
+    tag: "Critical Parameters of TNA",
+    q: "The two foundational macro-parameters governing agricultural TNA in developing nations are:",
+    opts: [
+      "National Production Priorities and Farmers' Felt Needs",
+      "Import tariffs and foreign exchange rates",
+      "University exam dates and holidays",
+      "Stationery prices and transport allowances"
+    ],
+    ans: 0,
+    exp: "TNA balances national agricultural production targets with grassroots farmer demands[cite: 325]."
+  },
+  {
+    tag: "Quick & Dirty TNA",
+    q: "According to Smith, Etling, and Diamond, the 'Quick and Dirty' (short-cut) approach to rural needs assessment includes:",
+    opts: [
+      "Rapid Rural Appraisal (RRA) and Participatory Rural Appraisal (PRA)",
+      "Long-term census enumerations",
+      "Five-year longitudinal panel surveys",
+      "Randomized double-blind laboratory trials"
+    ],
+    ans: 0,
+    exp: "RRA and PRA serve as short-cut field methodologies for rapid appraisal of training needs[cite: 325]."
+  },
+  {
+    tag: "Determining Objectives: ABCD",
+    q: "In formulating precise training objectives, the classic instructional acronym 'ABCD' stands for:",
+    opts: [
+      "Audience, Behaviour, Condition, Degree",
+      "Action, Budget, Content, Diligence",
+      "Appraisal, Benchmark, Control, Direction",
+      "Accuracy, Brevity, Clarity, Dependability"
+    ],
+    ans: 0,
+    exp: "Mager's objective format specifies Audience, observable Behaviour, operating Conditions, and acceptable Degree of mastery[cite: 325]."
+  },
+  {
+    tag: "NET 2018 PYQ: ABCDEF of Training",
+    q: "According to D. C. Mishra (1989), the 'ABCDEF' formula for extension training stands for:",
+    opts: [
+      "Action, Budget, Content, Diligence, Extension, Farmer",
+      "Audience, Behavior, Condition, Degree, Evaluation, Feedback",
+      "Administration, Bureaucracy, Command, Delegation, Efficiency, Finance",
+      "Awareness, Belief, Commitment, Drive, Execution, Fidelity"
+    ],
+    ans: 0,
+    exp: "Mishra formulated ABCDEF: Action, Budget, Content, Diligence, Extension, and Farmer[cite: 325]."
+  },
+
+  // Page 324
+  {
+    tag: "Curriculum as Heart (SRF 2016)",
+    q: "In an extension training programme system, the 'Curriculum' represents the Heart, while 'Training Methods' represent the:",
+    opts: [
+      "Arteries and Veins",
+      "Brain and Nervous system",
+      "Skeletal framework",
+      "Digestive organs"
+    ],
+    ans: 0,
+    exp: "The curriculum forms the pulsating heart, while training methods serve as arteries and veins conveying learning[cite: 325, 326]."
+  },
+  {
+    tag: "Concentric Circle Curriculum (ARS NET 2017)",
+    q: "In the Concentric Circle Approach to training curriculum development, the Innermost Circle (Priority 1) contains:",
+    opts: [
+      "'What MUST be known'",
+      "'What SHOULD be known'",
+      "'What COULD be known'",
+      "'What MAY be forgotten'"
+    ],
+    ans: 0,
+    exp: "Inner Circle = Must know (core essentials); Middle = Should know; Outer = Could know (supplementary)[cite: 326]."
+  },
+  {
+    tag: "SATNA First Step",
+    q: "In the Simple Approach to Training Need Assessment (SATNA: PIPKADP), the first mandatory step is:",
+    opts: [
+      "Problem Identification",
+      "Job Description",
+      "People Identification",
+      "Disparity Prioritization"
+    ],
+    ans: 0,
+    exp: "SATNA begins with Problem Identification[cite: 326]."
+  },
+  {
+    tag: "Monitoring vs Evaluation Focus (SRF 2015)",
+    q: "While Training Evaluation is fundamentally Objective-Oriented, Training Monitoring is:",
+    opts: [
+      "Result-Oriented (Operational progress tracking)",
+      "Unplanned reflection",
+      "Terminal examination only",
+      "Pure subjective speculation"
+    ],
+    ans: 0,
+    exp: "Monitoring tracks ongoing physical and operational results, while evaluation assesses objective attainment[cite: 326]."
+  },
+  {
+    tag: "Ex-Ante Evaluation",
+    q: "Evaluation carried out during the initial program formulation stage to assess baseline feasibility before implementation is:",
+    opts: [
+      "Ex-ante / Exploratory evaluation",
+      "Summative evaluation",
+      "Terminal evaluation",
+      "Post-facto audit"
+    ],
+    ans: 0,
+    exp: "Ex-ante evaluation assesses project assumptions and feasibility prior to resource deployment[cite: 326, 327]."
+  },
+
+  // Page 325
+  {
+    tag: "Formative vs Summative Evaluation",
+    q: "While Formative evaluation guides ongoing improvements during program execution, Summative evaluation is conducted:",
+    opts: [
+      "At the conclusion of a training program to measure overall outcomes and final impact",
+      "Prior to drafting the syllabus",
+      "Exclusively during lunch breaks",
+      "Only when funds are exhausted"
+    ],
+    ans: 0,
+    exp: "Summative evaluation assesses final performance and outcome achievements at program completion[cite: 326, 327]."
+  },
+  {
+    tag: "Concurrent Evaluation",
+    q: "An evaluation conducted continuously at periodic intervals while the project is operating concurrently is termed:",
+    opts: [
+      "Concurrent / On-going / Interim evaluation",
+      "Ex-post evaluation",
+      "Terminal evaluation",
+      "Retrospective audit"
+    ],
+    ans: 0,
+    exp: "Concurrent evaluation runs parallel to implementation to support course corrections[cite: 327]."
+  },
+  {
+    tag: "NET 2016 PYQ: Meta-Evaluation",
+    q: "The methodological concept of 'Meta-Evaluation' (evaluating the evaluation process itself) was formulated by:",
+    opts: ["Michael Scriven", "Ralph W. Tyler", "Daniel Stufflebeam", "Claude Bennett"],
+    ans: 0,
+    exp: "Michael Scriven introduced Meta-Evaluation to assess the rigor and quality of evaluations[cite: 327]."
+  },
+  {
+    tag: "ARS NET 2017: Evaluation Elements",
+    q: "What are the three essential components that constitute any scientific evaluation exercise?",
+    opts: [
+      "Observation, Criteria applied to observations, and Decision-making",
+      "Lecturing, Note-taking, and Grading",
+      "Budgeting, Spending, and Auditing",
+      "Planning, Printing, and Filing"
+    ],
+    ans: 0,
+    exp: "Scientific evaluation involves systematic observation, benchmarking against criteria, and informed decision-making[cite: 327]."
+  },
+  {
+    tag: "Monitoring Nature",
+    q: "In management diagnostics, Monitoring functions as a Symptomatic early warning system, whereas Evaluation functions as a:",
+    opts: [
+      "Diagnostic in-depth learning process",
+      "Superficial overview",
+      "Bureaucratic punishment tool",
+      "Passive historical archive"
+    ],
+    ans: 0,
+    exp: "Monitoring provides symptomatic alerts, while evaluation conducts diagnostic assessments[cite: 327]."
+  },
+
+  // Page 326
+  {
+    tag: "Trainee Domain in Monitoring",
+    q: "In the functional domains of training oversight, the Trainee is concerned almost exclusively with:",
+    opts: [
+      "Training Evaluation (judging program utility and personal learning gains)",
+      "Institutional financial auditing",
+      "Paying salaries to guest lecturers",
+      "Maintaining campus hostels"
+    ],
+    ans: 0,
+    exp: "Trainees evaluate personal learning gains and institutional utility rather than administrative logistics[cite: 328]."
+  },
+  {
+    tag: "SRF 2019 PYQ: Tyler's Model",
+    q: "The classic Objective-Oriented model of training evaluation, using educational goals as benchmarks, was formulated by:",
+    opts: ["Ralph W. Tyler", "Michael Scriven", "Daniel Stufflebeam", "Robert Stake"],
+    ans: 0,
+    exp: "Ralph W. Tyler established the objective-oriented evaluation framework[cite: 328]."
+  },
+  {
+    tag: "ARS NET 2015 & 2017: CIPP Model",
+    q: "The Decision-Oriented evaluation model formulated by Daniel Stufflebeam is known by the acronym 'CIPP', which stands for:",
+    opts: [
+      "Context, Input, Process, Product",
+      "Content, Instruction, Practice, Performance",
+      "Control, Inspection, Planning, Progress",
+      "Communication, Information, Participation, Profit"
+    ],
+    ans: 0,
+    exp: "CIPP represents Context, Input, Process, and Product evaluation[cite: 328]."
+  },
+  {
+    tag: "CIPP Evaluation Foci",
+    q: "In Stufflebeam's CIPP model, what does 'Context Evaluation' primarily evaluate?",
+    opts: [
+      "Needs, problems, assets, and organizational goals",
+      "Staff payroll accounts",
+      "Classroom seating furniture",
+      "Final terminal alumni salaries"
+    ],
+    ans: 0,
+    exp: "Context evaluation diagnoses institutional needs, operational problems, and goal clarity[cite: 328]."
+  },
+
+  // Page 327
+  {
+    tag: "Scriven's Goal-Free Evaluation",
+    q: "Michael Scriven proposed 'Goal-Free Evaluation' to prevent evaluator bias caused by stated objectives, focusing instead on:",
+    opts: [
+      "Measuring all actual outcomes and consequences (both intended and unintended)",
+      "Ignoring field results entirely",
+      "Accepting manager claims uncritically",
+      "Evaluating financial receipts alone"
+    ],
+    ans: 0,
+    exp: "Goal-free evaluation observes all actual program outcomes without bias from official goals[cite: 329]."
+  },
+  {
+    tag: "SRF 2019 PYQ: Adversary Evaluation",
+    q: "An evaluation approach that employs planned opposition (prosecutor vs defense style) to present balanced evidence to decision-makers is:",
+    opts: ["Adversary-Oriented Evaluation", "Goal-Free Evaluation", "Illuminative Evaluation", "Tyler's Model"],
+    ans: 0,
+    exp: "Adversary evaluation uses formal opposing presentations to highlight contrasting program perspectives[cite: 329]."
+  },
+  {
+    tag: "SRF 2022 PYQ: Kirkpatrick Level 1",
+    q: "In Donald Kirkpatrick's 4-Level Training Evaluation Model (RLBR), Level 1 measures:",
+    opts: [
+      "Reaction (how participants felt about the training experience)",
+      "Learning (knowledge gained)",
+      "Behavior (workplace job performance)",
+      "Results (organizational bottom-line impact)"
+    ],
+    ans: 0,
+    exp: "Level 1 captures trainee satisfaction and immediate reactions to training[cite: 329]."
+  },
+  {
+    tag: "Kirkpatrick's 4 Levels Sequence",
+    q: "What is the correct sequential order of Donald Kirkpatrick's evaluation levels?",
+    opts: [
+      "Reaction -> Learning -> Behavior -> Results",
+      "Learning -> Reaction -> Results -> Behavior",
+      "Results -> Behavior -> Learning -> Reaction",
+      "Behavior -> Reaction -> Learning -> Results"
+    ],
+    ans: 0,
+    exp: "Kirkpatrick's framework progresses: Reaction, Learning, Behavior, and Results[cite: 329]."
+  },
+  {
+    tag: "ARS NET 2017 & SRF 2021: Bennett's Hierarchy",
+    q: "Claude Bennett's Hierarchy for extension program evaluation organizes evidence into how many sequential levels?",
+    opts: ["Seven levels", "Four levels", "Five levels", "Ten levels"],
+    ans: 0,
+    exp: "Bennett's hierarchy contains 7 operational levels from Inputs up to End Results[cite: 329]."
+  },
+  {
+    tag: "NET 2016 PYQ: KASA in Bennett",
+    q: "What represents Level 5 in Claude Bennett's 7-tier extension evaluation hierarchy?",
+    opts: [
+      "Changes in KASA (Knowledge, Attitudes, Skills, Aspirations)",
+      "Inputs allocated",
+      "End Results achieved",
+      "Program Activities conducted"
+    ],
+    ans: 0,
+    exp: "Level 5 measures changes in participant KASA (Knowledge, Attitudes, Skills, Aspirations)[cite: 329]."
+  },
+
+  // Page 328
+  {
+    tag: "Lynton & Pareek Orientations",
+    q: "Lynton and Pareek classified training into how many distinct structural Orientations?",
+    opts: [
+      "Six orientations (Academic, Laboratory, Activity, Action, Person Development, Org Development)",
+      "Two orientations (Classroom and Field)",
+      "Four orientations (Audio, Video, Print, Practical)",
+      "Ten orientations"
+    ],
+    ans: 0,
+    exp: "They identified 6 training orientations balancing concepts, content, practice, and processes[cite: 329, 330]."
+  },
+  {
+    tag: "Academic Orientation Focus",
+    q: "In Lynton and Pareek's taxonomy, the 'Academic Orientation' focuses on:",
+    opts: [
+      "Transmitting content and building conceptual understanding (Concept + Content)",
+      "Manual tool handling",
+      "Group therapy dynamics",
+      "Target execution only"
+    ],
+    ans: 0,
+    exp: "Academic orientation focuses on conceptual understanding through lectures and literature[cite: 330]."
+  },
+  {
+    tag: "Activity Orientation",
+    q: "The training orientation that focuses on developing specific job skills under close supervision (Content + Practice) is:",
+    opts: ["Activity Orientation", "Laboratory Orientation", "Person Development", "Organization Development"],
+    ans: 0,
+    exp: "Activity orientation develops hands-on operational job skills via task analysis[cite: 330]."
+  },
+
+  // Page 329
+  {
+    tag: "Learning Curve Shape",
+    q: "In educational psychology and extension training, the standard Learning Curve follows an:",
+    opts: ["S-shaped (Sigmoid) curve", "Inverted U-curve", "Linear vertical line", "J-curve"],
+    ans: 0,
+    exp: "Learning progression follows an S-shaped curve of initial orientation, rapid growth, and mastery plateau[cite: 330]."
+  },
+  {
+    tag: "SRF 2019 PYQ: Primary Domains",
+    q: "The behavioral domains receiving the highest emphasis in Training versus formal Education are respectively:",
+    opts: [
+      "Affective & Psychomotor in Training; Cognitive in Education",
+      "Cognitive in Training; Physical in Education",
+      "Financial in Training; Legal in Education",
+      "Spiritual in Training; Mechanical in Education"
+    ],
+    ans: 0,
+    exp: "Training emphasizes attitudinal (affective) and skill (psychomotor) mastery; education prioritizes cognitive knowledge[cite: 330, 331]."
+  },
+  {
+    tag: "ARS NET 2015 PYQ: Attitudinal Priority",
+    q: "Why is Attitude considered the most critical initial behavioral dimension targeted in extension training?",
+    opts: [
+      "Unless a trainee develops a favorable attitude, knowledge absorption and skill adoption will be resisted",
+      "Attitude tests require fewer marks",
+      "Attitude is unchangeable",
+      "Attitudes are purely theoretical"
+    ],
+    ans: 0,
+    exp: "A favorable attitude is a prerequisite for cognitive openness and practical skill adoption[cite: 330]."
+  },
+
+  // Page 330
+  {
+    tag: "Affective Hierarchy (Krathwohl)",
+    q: "Krathwohl's taxonomy of the Affective Domain progresses across which 5 levels (RRVOC)?",
+    opts: [
+      "Receiving, Responding, Valuing, Organization, Characterization",
+      "Knowledge, Comprehension, Application, Analysis, Synthesis",
+      "Perceiving, Setting, Guided Response, Mechanism, Adaptation",
+      "Hearing, Remembering, Believing, Acting, Satisfying"
+    ],
+    ans: 0,
+    exp: "The affective taxonomy follows: Receiving, Responding, Valuing, Organization, and Characterization[cite: 331]."
+  },
+  {
+    tag: "Reay DG Learning Stages",
+    q: "In D. G. Reay's 4-stage learning progression, the initial state where a learner is completely unaware of their skill deficiency is:",
+    opts: [
+      "Unconscious Incompetence",
+      "Conscious Incompetence",
+      "Conscious Competence",
+      "Unconscious Competence"
+    ],
+    ans: 0,
+    exp: "Unconscious Incompetence is the blind state where the learner is unaware of skill gaps[cite: 331]."
+  },
+  {
+    tag: "Kolb's Learning Cycle (DACA)",
+    q: "David Kolb's Experiential Learning Cycle links four cognitive learning modes into which four learning styles?",
+    opts: [
+      "Divergence, Assimilation, Convergence, Accommodation",
+      "Forming, Storming, Norming, Performing",
+      "Attention, Interest, Desire, Action",
+      "Preparation, Incubation, Illumination, Verification"
+    ],
+    ans: 0,
+    exp: "Kolb identified four learning styles: Divergence, Assimilation, Convergence, and Accommodation[cite: 331]."
+  },
+
+  // Page 331
+  {
+    tag: "Kolb: Divergence Style",
+    q: "Learners who rely on Concrete Experience and Reflective Observation, excelling at imaginative brainstorming and viewing scenarios from multiple perspectives, exhibit the:",
+    opts: ["Divergent learning style", "Convergent learning style", "Assimilating style", "Accommodating style"],
+    ans: 0,
+    exp: "Divergent learners rely on feeling and watching, generating innovative ideas via brainstorming[cite: 331]."
+  },
+  {
+    tag: "Kolb: Assimilation Style",
+    q: "Learners who transition from Reflective Observation to Abstract Conceptualization, excelling at inductive logic and theoretical modeling (e.g., mathematicians), exhibit the:",
+    opts: ["Assimilating learning style", "Accommodating style", "Divergent style", "Convergent style"],
+    ans: 0,
+    exp: "Assimilators prefer logical clarity, sound theories, and abstract concepts[cite: 331]."
+  },
+  {
+    tag: "Kolb: Convergence Style",
+    q: "Learners who apply Abstract Conceptualization to Active Experimentation, focusing on practical problem-solving with technical objects rather than social dynamics (e.g., engineers, agronomists), exhibit the:",
+    opts: ["Convergent learning style", "Divergent style", "Accommodating style", "Assimilating style"],
+    ans: 0,
+    exp: "Convergers apply abstract ideas to solve technical problems pragmatically[cite: 331, 332]."
+  },
+  {
+    tag: "NET 2015 PYQ: Accommodation Style",
+    q: "Learners who thrive on hands-on trial, risk-taking, intuitive problem-solving, and adapting to dynamic market realities (e.g., sales, marketing agripreneurs) exhibit the:",
+    opts: ["Accommodating learning style", "Assimilating style", "Divergent style", "Theoretical style"],
+    ans: 0,
+    exp: "Accommodators rely on active experimentation, intuitive action, and hands-on trial[cite: 332]."
+  },
+  {
+    tag: "Kurt Lewin's Change Model",
+    q: "Kurt Lewin's 3-stage social change model for behavioral modification in training consists of:",
+    opts: [
+      "Unfreezing -> Moving / Changing -> Refreezing",
+      "Planning -> Implementation -> Evaluation",
+      "Forming -> Storming -> Norming",
+      "Stimulus -> Response -> Reinforcement"
+    ],
+    ans: 0,
+    exp: "Lewin formulated behavioral change as: Unfreezing (destabilizing old habits), Changing, and Refreezing[cite: 332]."
+  },
+
+  // Page 332
+  {
+    tag: "NET 2014 PYQ: Progressive Education",
+    q: "In comparative educational philosophy, what is the characteristic institutional approach of 'Progressive Education'?",
+    opts: ["Paternalistic", "Authoritarian", "Humanitarian and Democratic", "Coercive"],
+    ans: 0,
+    exp: "Progressive education takes a paternalistic, reformist stance toward learners[cite: 332]."
+  },
+  {
+    tag: "Liberating Education (Freire)",
+    q: "Paulo Freire's 'Liberating Education' approach is characterized by which orientation and student relationship?",
+    opts: [
+      "Humanitarian and Democratic approach fostering mutual trust and active dialogue",
+      "Authoritarian control inducing fear",
+      "Paternalistic oversight",
+      "Passive acceptance of dogma"
+    ],
+    ans: 0,
+    exp: "Liberating education fosters critical consciousness through democratic, egalitarian dialogue[cite: 332]."
+  },
+  {
+    tag: "Reay DG Training Methods Taxonomy",
+    q: "D. G. Reay classified training methods based on sensory engagement into:",
+    opts: [
+      "Telling Methods, Showing Methods, and Doing Methods",
+      "Audio methods, Video methods, Print methods",
+      "Verbal, Mathematical, Spatial methods",
+      "Direct, Indirect, Reflected methods"
+    ],
+    ans: 0,
+    exp: "Reay grouped training methods into Telling (verbal), Showing (visual), and Doing (kinesthetic) methods[cite: 332]."
+  },
+
+  // Page 333
+  {
+    tag: "Lecture Delivery Pace",
+    q: "In formal extension training, what is the standard recommended delivery pace for a classroom lecture?",
+    opts: [
+      "160 words per minute",
+      "80 words per minute",
+      "250 words per minute",
+      "60 words per minute"
+    ],
+    ans: 0,
+    exp: "Lecture presentations maintain an optimal delivery pace around 160 words per minute[cite: 333]."
+  },
+  {
+    tag: "SRF 2019 & NET 2014: Trainer-Trainee Ratio",
+    q: "In which training method is the Trainer-to-Trainee ratio HIGHEST (one trainer addressing maximum trainees)?",
+    opts: ["Lecture method", "Brainstorming", "Role play", "T-Group training"],
+    ans: 0,
+    exp: "Lecture formats accommodate the highest audience-to-trainer ratios[cite: 333]."
+  },
+  {
+    tag: "Seminar Format",
+    q: "A formal group discussion where participants present researched discussion papers on facets of a topic under expert guidance is a:",
+    opts: ["Seminar", "Panel discussion", "Buzz session", "Fishbowl"],
+    ans: 0,
+    exp: "Seminars involve presenting and critiquing structured papers under subject specialists[cite: 333]."
+  },
+  {
+    tag: "Panel Discussion",
+    q: "An informal conversational discussion conducted by 2 to 8 invited experts before an audience on a specific topic is a:",
+    opts: ["Panel Discussion (Round-table)", "Lecture", "Skit", "Workshop"],
+    ans: 0,
+    exp: "A panel discussion features invited experts conversing before an audience[cite: 333, 334]."
+  },
+
+  // Page 334
+  {
+    tag: "NET 2015 PYQ: Colloquium",
+    q: "A modified form of panel discussion where 3 or 4 resource persons engage in an open dialogue with audience interaction on a specific issue is a:",
+    opts: ["Colloquium", "Symposium", "Buzz session", "Syndicate"],
+    ans: 0,
+    exp: "A Colloquium is an interactive panel dialogue featuring expert-audience exchanges[cite: 334]."
+  },
+  {
+    tag: "SRF 2016 PYQ: Committee Definition",
+    q: "A small group of elected or appointed individuals designated to perform a specific task that cannot be handled efficiently by an entire body is a:",
+    opts: ["Committee", "Convention", "Syndicate", "Assembly"],
+    ans: 0,
+    exp: "Committees are delegated working bodies handling focused advisory or administrative tasks[cite: 334]."
+  },
+  {
+    tag: "NET 2015, 2016: Sensitivity Training Duration",
+    q: "Sensitivity Training (T-Group / Laboratory Training) is conventionally conducted over what time duration?",
+    opts: ["5 to 10 days", "1 hour", "6 months", "30 minutes"],
+    ans: 0,
+    exp: "T-Group laboratory retreats run continuously over 5 to 10 days[cite: 334]."
+  },
+  {
+    tag: "ARS NET 2015 PYQ: T-Group Classifications",
+    q: "Match the Sensitivity T-Group composition with its trainee source:\n1. Family Group\n2. Stranger Group\n3. Cousin Group",
+    opts: [
+      "1-Same department/organization; 2-Completely different organizations; 3-Same profession/discipline across different organizations (e.g., social scientists)",
+      "1-Family relatives; 2-Foreigners; 3-First cousins",
+      "1-Factory laborers; 2-Clerks; 3-Directors",
+      "1-Students; 2-Teachers; 3-Parents"
+    ],
+    ans: 0,
+    exp: "Family = same unit; Stranger = unrelated units; Cousin = common professional cadre across units[cite: 334]."
+  },
+  {
+    tag: "ARS 2021 PYQ: Buzz Session",
+    q: "The 'Buzz Session' (Phillips 66 / Huddle System) involves dividing a large gathering into small groups of 6 persons to discuss a prompt for:",
+    opts: [
+      "5 to 10 minutes (ideally 6 minutes)",
+      "1 hour",
+      "3 days",
+      "30 seconds"
+    ],
+    ans: 0,
+    exp: "Phillips 66 divides participants into 6-person groups discussing a prompt for roughly 6 minutes[cite: 334, 335]."
+  },
+
+  // Page 335
+  {
+    tag: "Brainstorming Pioneer",
+    q: "The creative ideation technique 'Brainstorming' was developed in the USA by:",
+    opts: ["Alex F. Osborn", "Kurt Lewin", "Edward de Bono", "B. F. Skinner"],
+    ans: 0,
+    exp: "Alex Osborn created the Brainstorming methodology in 1939[cite: 335]."
+  },
+  {
+    tag: "SRF 2016 & 2019: Green vs Red Sessions",
+    q: "In a formal brainstorming workshop, free-wheeling idea generation takes place during the Green Session, while idea evaluation occurs in the:",
+    opts: ["Red Session", "Blue Session", "Yellow Session", "Plenary Session"],
+    ans: 0,
+    exp: "Green Sessions generate uninhibited ideas; Red Sessions analyze, screen, and evaluate them[cite: 335]."
+  },
+  {
+    tag: "Principles of Brainstorming (ARS 2016)",
+    q: "Which of the following is NOT one of Osborn's four cardinal principles of Brainstorming?",
+    opts: [
+      "Immediate criticism and elimination of silly ideas",
+      "Free-wheeling (unrestricted ideation)",
+      "Suspended judgment (postponing criticism)",
+      "Cross-fertilization (building on others' ideas)"
+    ],
+    ans: 0,
+    exp: "Premature criticism is strictly forbidden during initial brainstorming[cite: 335]."
+  },
+  {
+    tag: "Symposium Defined",
+    q: "A formal meeting where 2 to 5 speakers deliver prepared short presentations on different aspects of a single subject within allocated times is a:",
+    opts: ["Symposium", "Colloquium", "Buzz group", "Skit"],
+    ans: 0,
+    exp: "Symposia feature distinct prepared presentations examining sub-topics of a broader theme[cite: 335]."
+  },
+
+  // Page 336
+  {
+    tag: "SRF 2019 PYQ: Workshop",
+    q: "A cooperative training gathering where participants discuss issues and apply practical, hands-on skills under expert supervision is a:",
+    opts: ["Workshop", "Symposium", "Lecture", "Radio talk"],
+    ans: 0,
+    exp: "Workshops emphasize applied, hands-on production under specialist guidance[cite: 336]."
+  },
+  {
+    tag: "NET 2017 PYQ: Case Illustration",
+    q: "In case-method instruction, a 'Case Illustration' requires participants to:",
+    opts: [
+      "Evaluate the correctness and implications of decisions made in an actual historical scenario",
+      "Write a fictitious poem",
+      "Construct laboratory equipment",
+      "Perform physical farm labor"
+    ],
+    ans: 0,
+    exp: "Case illustrations ask learners to critique and evaluate administrative decisions made in past cases[cite: 336]."
+  },
+  {
+    tag: "SRF 2021 PYQ: Fishbowl Technique",
+    q: "A group discussion configuration where a small inner circle discusses a problem while an outer concentric circle observes interaction patterns is the:",
+    opts: ["Fishbowl Technique", "Brainstorming", "T-Group", "Buzz Session"],
+    ans: 0,
+    exp: "The Fishbowl arrangement places discussants in an inner ring observed by an outer ring[cite: 336]."
+  },
+
+  // Page 337
+  {
+    tag: "ARS 2021 PYQ: Simulation Method",
+    q: "A training method that places learners within an artificial, controlled environment mirroring real job conditions is known as:",
+    opts: [
+      "Simulation Method (Controlled Experience Method)",
+      "Expository Lecture Method",
+      "Historical Narrative Method",
+      "Pure Academic Method"
+    ],
+    ans: 0,
+    exp: "Simulation provides controlled practice within realistic artificial scenarios[cite: 337]."
+  },
+  {
+    tag: "Role Play Dynamic",
+    q: "In Role Playing, participants act out roles in an open scenario. The data generated during this exercise is:",
+    opts: [
+      "Self-generated by the participants' interactions",
+      "Extracted from census reports",
+      "Pre-programmed by computers",
+      "Dictated by external judges"
+    ],
+    ans: 0,
+    exp: "Role play generates live, spontaneous behavioral data from participant interactions[cite: 337]."
+  },
+  {
+    tag: "In-Basket Exercise Purpose",
+    q: "The 'In-Basket' (In-Tray) simulation exercise used in assessment centers evaluates a candidate's ability to:",
+    opts: [
+      "Prioritize, handle, and resolve urgent administrative memos, letters, and crises under tight time constraints",
+      "Weigh grain sacks in warehouses",
+      "Assemble tractor engines",
+      "Type shorthand notes"
+    ],
+    ans: 0,
+    exp: "In-basket simulations assess executive workload prioritization and decision-making speed[cite: 337]."
+  },
+
+  // Page 338
+  {
+    tag: "Structured Experiences Stages (Pfeiffer & Ballew)",
+    q: "What is the recognized 'Fulcrum' and most critical stage in the 5-stage Structured Experience cycle (EPPGA)?",
+    opts: [
+      "Processing (discussing patterns and dynamics)",
+      "Experience (doing activity)",
+      "Publishing",
+      "Generalizing"
+    ],
+    ans: 0,
+    exp: "Processing is the reflective fulcrum of structured learning experiences[cite: 338]."
+  },
+  {
+    tag: "SRF 2019 PYQ: Broken-Square Exercise",
+    q: "The 'Broken-Square Exercise' designed by Pfeiffer and Jones is used to study group dynamics in:",
+    opts: [
+      "Intra-team collaboration and non-verbal cooperation",
+      "Solo mathematical computation",
+      "Individual physical speed",
+      "Mechanical puzzle assembly"
+    ],
+    ans: 0,
+    exp: "The Broken-Square exercise analyzes intra-team cooperation without verbal communication[cite: 338]."
+  },
+  {
+    tag: "NET 2016 PYQ: Tower-Building Exercise",
+    q: "The 'Tower-Building Exercise' developed by Rosen D'Andrade is deployed in training to evaluate:",
+    opts: [
+      "Achievement motivation, goal setting, and expectation levels (Pygmalion effect)",
+      "Architectural blueprint drawing",
+      "Carpentry woodwork speed",
+      "Civil masonry strength"
+    ],
+    ans: 0,
+    exp: "Tower-Building exercises assess risk-taking, aspiration levels, and achievement drive[cite: 338]."
+  },
+  {
+    tag: "Syndicate Method",
+    q: "The 'Syndicate Method' of training involves dividing participants into small cross-functional study teams of:",
+    opts: [
+      "6 to 8 members with an appointed Chairman and Secretary to produce a joint report",
+      "50 members with a single lecturer",
+      "2 members for silent reading",
+      "100 members in an auditorium"
+    ],
+    ans: 0,
+    exp: "Syndicates are 6 to 8-member working squads producing collective policy recommendations[cite: 338]."
+  },
+
+  // Page 339
+  {
+    tag: "NET 2018 PYQ: Vestibule Training",
+    q: "Training conducted in a specialized prototype facility within a plant that duplicates actual working conditions without disrupting production is:",
+    opts: [
+      "Vestibule Training (Near-the-job training)",
+      "Apprenticeship",
+      "Job Rotation",
+      "Sensitivity Retreat"
+    ],
+    ans: 0,
+    exp: "Vestibule training simulates production setups in a dedicated training facility[cite: 338, 339]."
+  },
+  {
+    tag: "SRF 2019 PYQ: Transactional Analysis",
+    q: "Transactional Analysis (TA), which analyzes social transactions through Parent, Adult, and Child ego states, was developed by:",
+    opts: ["Eric Berne", "Sigmund Freud", "Carl Jung", "B. F. Skinner"],
+    ans: 0,
+    exp: "Dr. Eric Berne developed Transactional Analysis in transactional psychology[cite: 339]."
+  },
+  {
+    tag: "Programmed Learning (Skinner)",
+    q: "The self-instructional methodology where instructional material is broken down into small sequential frames with immediate feedback was popularized by:",
+    opts: ["B. F. Skinner", "Edward Thorndike", "John Dewey", "Ivan Pavlov"],
+    ans: 0,
+    exp: "B.F. Skinner pioneered linear Programmed Instruction based on operant conditioning[cite: 339]."
+  },
+  {
+    tag: "SRF 2016 PYQ: CAI Effectiveness",
+    q: "Computer-Assisted Instruction (CAI) is particularly effective in learning because of its capacity for:",
+    opts: [
+      "Availability of immediate feedback and self-paced progress",
+      "Eliminating the need for electricity",
+      "Replacing all school textbooks",
+      "Enforcing compulsory exams"
+    ],
+    ans: 0,
+    exp: "CAI offers immediate reinforcement feedback and self-paced learning pathways[cite: 339]."
+  },
+  {
+    tag: "Microlab Inception & Duration",
+    q: "The 'Microlab'—an unfreezing exercise designed to break psychological ice at the start of a workshop—is conducted over what duration?",
+    opts: [
+      "60 to 90 minutes",
+      "5 to 10 days",
+      "2 minutes",
+      "24 hours continuously"
+    ],
+    ans: 0,
+    exp: "Microlab orientation exercises typically run for 60 to 90 minutes[cite: 339]."
+  },
+
+  // Page 340
+  {
+    tag: "ARS NET 2015 PYQ: ELC Fulcrum",
+    q: "In James McCaffery's Experiential Learning Cycle (ELC), what constitutes the critical 'Fulcrum' of the learning process?",
+    opts: [
+      "Processing (reflecting and sharing what occurred)",
+      "Experience (doing the task)",
+      "Generalization",
+      "Application"
+    ],
+    ans: 0,
+    exp: "Processing is the pivotal fulcrum where raw experience transforms into learning insight[cite: 340]."
+  },
+  {
+    tag: "NET 2019 PYQ: Easy Covert Model",
+    q: "In transfer of learning models, a trainee who appears passive yet receptive during training but immediately relapses into old habits on the job represents the:",
+    opts: [
+      "Easy Covert Model",
+      "Tourist Model",
+      "Expatriate Model",
+      "Learner Critic Model"
+    ],
+    ans: 0,
+    exp: "The Easy Covert trainee adopts ideas superficially but fails to alter workplace practice[cite: 340]."
+  },
+  {
+    tag: "Tourist Model of Learning Transfer",
+    q: "A trainee who attends a training program without serious commitment to change, treating it as an information-gathering leisure trip, exemplifies the:",
+    opts: [
+      "Tourist Model",
+      "Missionary Model",
+      "Self-Mystic Model",
+      "Learner Critic Model"
+    ],
+    ans: 0,
+    exp: "The Tourist trainee collects materials passively without intending to implement change[cite: 340]."
+  },
+
+  // Page 341
+  {
+    tag: "SRF 2020 PYQ: Learner Critic Model",
+    q: "Which type of trainee has the highest potential for effective, sustainable transfer of learning back to the workplace?",
+    opts: [
+      "Learner Critic Model (critically evaluates and adapts concepts before adopting)",
+      "Easy Covert Model",
+      "Tourist Model",
+      "Missionary Model"
+    ],
+    ans: 0,
+    exp: "Learner Critics scrutinize concepts, adapting them realistically to ensure successful workplace transfer[cite: 341]."
+  },
+  {
+    tag: "MIDDA Model Sub-Systems",
+    q: "The MIDDA training model (Chamala and Coughenour) is structured around which three operational sub-systems?",
+    opts: [
+      "Research & Development system, Diffusion system, Formal user system",
+      "Classroom system, Hostel system, Library system",
+      "Input system, Output system, Storage system",
+      "Planning system, Executive system, Judicial system"
+    ],
+    ans: 0,
+    exp: "The MIDDA framework links R&D systems, Diffusion networks, and Formal user systems[cite: 341]."
+  },
+  {
+    tag: "Pre-Service Training",
+    q: "Structured professional education undertaken to earn a degree or diploma prior to entering a professional career in agriculture is:",
+    opts: ["Pre-Service Training", "In-Service Training", "Refresher Training", "Induction Training"],
+    ans: 0,
+    exp: "Pre-service training prepares students academically before they begin formal employment[cite: 341, 342]."
+  },
+
+  // Page 342
+  {
+    tag: "ARS NET 2021 PYQ: Induction Training",
+    q: "Training given to newly recruited extension personnel immediately upon appointment, prior to field posting (e.g., FOCARS at NAARM), is:",
+    opts: ["Induction Training", "Refresher Training", "Retraining", "Peripatetic Training"],
+    ans: 0,
+    exp: "Induction training orientates newly recruited personnel before they assume field duties[cite: 342]."
+  },
+  {
+    tag: "NET 2018 PYQ: Refresher Training",
+    q: "Training provided periodically to experienced in-service personnel to update technical subject-matter competence and prevent professional rut is:",
+    opts: [
+      "Refresher / Maintenance Training",
+      "Pre-Service Training",
+      "Induction Training",
+      "Apprenticeship"
+    ],
+    ans: 0,
+    exp: "Refresher training updates knowledge and maintains specialized competencies throughout careers[cite: 342]."
+  },
+  {
+    tag: "Peripatetic Training",
+    q: "An instructional arrangement where an extension trainer travels to farmers' fields to deliver on-site training is:",
+    opts: ["Peripatetic Training", "Vestibule Training", "Laboratory Training", "Overseas Training"],
+    ans: 0,
+    exp: "Peripatetic training delivers mobile field instruction on farmers' own holdings[cite: 342]."
+  },
+  {
+    tag: "Origin of Farmers' Training in India",
+    q: "Organized voluntary farmers' training in India traces its origins to the early work of the:",
+    opts: [
+      "Yamuna Nagar Project (Allahabad Agricultural Institute)",
+      "Gurgaon Scheme",
+      "Sevagram Ashram",
+      "Firka Development Scheme"
+    ],
+    ans: 0,
+    exp: "The Yamuna Nagar project pioneered structured voluntary training for farmers and field workers[cite: 342]."
+  },
+
+  // Page 343
+  {
+    tag: "Farmers' Training & Education Programme (FTEP)",
+    q: "The Government of India launched the Farmers' Training and Education Programme (FTEP) in 1966-67 with which three components?",
+    opts: [
+      "Farmers' Training, Farm Broadcasts, and Functional Literacy",
+      "Tractors, Seeds, and Chemical Fertilizers",
+      "Radio, Television, and Print",
+      "Credit, Insurance, and Marketing"
+    ],
+    ans: 0,
+    exp: "FTEP integrated field training, farm radio broadcasts, and functional literacy[cite: 343]."
+  },
+  {
+    tag: "STRY Nodal Coordination",
+    q: "The 'Skill Training of Rural Youth' (STRY) scheme under NMAET is coordinated nationally by MANAGE and implemented at state level through:",
+    opts: ["SAMETI (coordinated via ATMA at district level)", "State Police Departments", "Private Input Shops", "Gram Panchayats"],
+    ans: 0,
+    exp: "STRY is coordinated by MANAGE and executed through SAMETIs and district ATMAs[cite: 343]."
+  },
+  {
+    tag: "FTF ITT Program",
+    q: "The Feed The Future India Triangular Training Program (FTF ITT, 2016) is a triangular collaboration between MANAGE, MEA, and USAID supporting:",
+    opts: [
+      "African nations (Kenya, Liberia, and Malawi)",
+      "European Union members",
+      "South American states",
+      "East Asian economies"
+    ],
+    ans: 0,
+    exp: "FTF ITT shares Indian agricultural innovations with partner African countries[cite: 343]."
+  },
+  {
+    tag: "ARS 2021 PYQ: MANAGE Leadership",
+    q: "The National Institute of Agricultural Extension Management (MANAGE, estd. 1987 in Hyderabad) is headed by a:",
+    opts: ["Director General", "Vice-Chancellor", "Secretary General", "Managing Director"],
+    ans: 0,
+    exp: "MANAGE operates under the Ministry of Agriculture and is led by a Director General[cite: 343]."
+  },
+
+  // Page 344
+  {
+    tag: "NAARM Mandate",
+    q: "The National Academy of Agricultural Research Management (NAARM, estd. 1976 in Hyderabad) is mandated by ICAR to impart:",
+    opts: [
+      "Foundation training (FOCARS) to new scientists of the Agricultural Research Service (ARS)",
+      "Tractor repairs for youth",
+      "Primary school teacher training",
+      "Veterinary compounding only"
+    ],
+    ans: 0,
+    exp: "NAARM delivers foundational and leadership training across the national agricultural research system[cite: 344]."
+  },
+  {
+    tag: "EEI Mandates",
+    q: "Extension Education Institutes (EEIs) established under the Ministry of Agriculture are mandated specifically for:",
+    opts: [
+      "Training middle-level extension personnel in teaching methods and communication media",
+      "Undergraduate agricultural degree teaching",
+      "Commercial fertilizer manufacturing",
+      "Primary rural school inspection"
+    ],
+    ans: 0,
+    exp: "EEIs train middle-level extension staff in pedagogical methods and communication media[cite: 344]."
+  },
+  {
+    tag: "SRF 2019 PYQ: SAMETI Support",
+    q: "The State Agricultural Management and Extension Training Institute (SAMETI) functions as the apex state-level institute providing training to:",
+    opts: ["ATMA functionaries", "Corporate directors", "University registrars", "Central ministers"],
+    ans: 0,
+    exp: "SAMETI delivers state-level training and capacity support for district ATMA networks[cite: 344]."
+  },
+
+  // Page 345
+  {
+    tag: "Four EEIs in India",
+    q: "Match the four Extension Education Institutes (EEIs) with their respective regional jurisdictions:\n1. EEI Nilokheri (1959)\n2. EEI Anand (1962)\n3. EEI Hyderabad (1962)\n4. EEI Jorhat (1987)",
+    opts: [
+      "1-Northern States; 2-Western States; 3-Southern States; 4-North-Eastern States",
+      "1-Southern States; 2-Northern States; 3-Western States; 4-Eastern States",
+      "1-Western States; 2-Eastern States; 3-Southern States; 4-Northern States",
+      "1-North-Eastern; 2-Southern; 3-Northern; 4-Western"
+    ],
+    ans: 0,
+    exp: "Nilokheri serves Northern states, Anand Western states, Hyderabad Southern states, and Jorhat North-Eastern states[cite: 345]."
+  },
+  {
+    tag: "Coverdale Training Methodology",
+    q: "The 'Coverdale Training Methodology' developed by Ralph Coverdale and adapted by MANAGE is a group-dynamics method characterized by:",
+    opts: [
+      "Real group tasks, systematic management processes, and 100% active trainee participation",
+      "Solely passive lecture listening",
+      "Theoretical written essay tests",
+      "Eliminating all team collaboration"
+    ],
+    ans: 0,
+    exp: "Coverdale methodology develops interpersonal skills through structured real-world group tasks[cite: 345]."
+  },
+  {
+    tag: "ASCI Master Trainer Criteria",
+    q: "Under the Agriculture Skill Council of India (ASCI), an 'Existing Trainer' qualifying for Master Trainer programs must possess training experience of at least:",
+    opts: ["500 hours", "50 hours", "10 hours", "2000 hours"],
+    ans: 0,
+    exp: "Existing trainer qualification under ASCI requires at least 500 hours of instructional experience[cite: 345]."
+  },
+
+  // Page 346
+  {
+    tag: "Training Participation Index (TPI)",
+    q: "The Training Participation Index (TPI), reflecting institutional commitment and trainee attendance, can exceed 100 when:",
+    opts: [
+      "Trainees attending exceed the originally slotted course capacity",
+      "Course duration is doubled",
+      "Lecturers speak faster",
+      "Funds are refunded"
+    ],
+    ans: 0,
+    exp: "TPI exceeds 100 if actual trainee attendance surpasses slotted batch quotas[cite: 346]."
+  },
+  {
+    tag: "Training Utility Index (TUI)",
+    q: "The Training Utility Index is computed using which mathematical formula?",
+    opts: [
+      "TUI = (Te / Ta) x 100 (where Te = found useful; Ta = total attended)",
+      "TUI = (Ta / Te) x 100",
+      "TUI = Total budget / Number of days",
+      "TUI = Trainees passed - Trainees failed"
+    ],
+    ans: 0,
+    exp: "TUI expresses the percentage of attending trainees who evaluate the training as practically useful[cite: 346]."
+  },
+  {
+    tag: "Lynton & Pareek 3-D Taxonomy",
+    q: "Lynton and Pareek's 3-D classification of training methods categorizes methods based on:",
+    opts: [
+      "Involvement of Trainee (Use of Experience, Learner Activity, Cognitive Emphasis)",
+      "Height, weight, and volume of classrooms",
+      "Age of instructors",
+      "Printed page count"
+    ],
+    ans: 0,
+    exp: "Their 3-D model assesses methods across Experiential use, Learner activity, and Cognitive emphasis[cite: 346]."
+  },
+
+  // Page 347-353 (Synthesis & PYQ Integration)
+  {
+    tag: "Programming Pioneers",
+    q: "Match the programmed instruction pioneer with their system:\n1. B. F. Skinner\n2. Norman Crowder\n3. Gordon Pask",
+    opts: [
+      "1-Linear Programming; 2-Intrinsic / Branching Programming; 3-Adaptive Programming",
+      "1-Branching; 2-Linear; 3-Robotic",
+      "1-Adaptive; 2-Branching; 3-Linear",
+      "1-Operant; 2-Classical; 3-Cognitive"
+    ],
+    ans: 0,
+    exp: "Skinner created Linear programming, Crowder developed Branching programming, and Pask introduced Adaptive systems[cite: 346]."
+  },
+  {
+    tag: "Kurt Lewin's Ring-Toss Exercise",
+    q: "Kurt Lewin's 'Ring-Toss Exercise' is deployed in training laboratories to evaluate:",
+    opts: [
+      "Calculated moderate risk-taking behavior and goal-setting realism",
+      "Physical athletic throwing strength",
+      "Visual color blindness",
+      "Carpentry woodwork assembly"
+    ],
+    ans: 0,
+    exp: "The Ring-Toss game measures risk-taking dispositions under variable distance-reward trade-offs[cite: 347]."
+  },
+  {
+    tag: "ICAR SRF 2021 PYQ: Adult Learning",
+    q: "Statement I: Adult learning is didactic in nature.\nStatement II: Training is essentially an adult learning activity.\nChoose the correct verdict:",
+    opts: [
+      "Statement I is incorrect, but Statement II is correct",
+      "Both Statement I and Statement II are correct",
+      "Both Statement I and Statement II are incorrect",
+      "Statement I is correct, but Statement II is incorrect"
+    ],
+    ans: 0,
+    exp: "Adult learning is self-directed and problem-centered rather than didactic, while training is an adult learning activity[cite: 353]."
+  },
+  {
+    tag: "Bennett Hierarchy Sequence (SRF 2021)",
+    q: "What is the correct logical sequence of Claude Bennett's 7-step evaluation framework?",
+    opts: [
+      "Inputs -> Activities -> People Involvement -> Reactions -> KASA Change -> Practice Change -> End Results",
+      "Activities -> Inputs -> Reactions -> End Results -> KASA",
+      "KASA -> Practice Change -> Inputs -> Activities -> Reactions",
+      "Reactions -> Inputs -> Activities -> KASA -> End Results"
+    ],
+    ans: 0,
+    exp: "Bennett's chain: Inputs -> Activities -> Involvement -> Reactions -> KASA -> Practice -> End Results[cite: 329, 353]."
+  },
+  {
+    tag: "T&V Training Architecture",
+    q: "Under Daniel Benor's Training and Visit (T&V) system, what were the training periodicities for SMSs versus VEWs?",
+    opts: [
+      "Monthly Zonal Workshops for SMSs; Fortnightly Training Sessions for VEWs & AEOs",
+      "Annual meetings for SMSs; Daily drills for VEWs",
+      "Weekly classes for SMSs; Monthly for VEWs",
+      "No formal training sessions"
+    ],
+    ans: 0,
+    exp: "T&V utilized Monthly workshops for Subject Matter Specialists and Fortnightly sessions for Village Extension Workers[cite: 343]."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You demonstrate complete mastery over Training & Human Resource Development in Agricultural Extension.";
+  else if (pct >= 70) assessment = "Good effort! Revise the evaluation models (CIPP, Kirkpatrick, Bennett) and training orientations to sharpen your score.";
+  else assessment = "Requires thorough revision of Chapter 11. Review adult learning cycles, TNA methods, and simulation exercises before retaking.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

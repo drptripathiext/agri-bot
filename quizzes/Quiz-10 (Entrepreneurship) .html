@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 9 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 9: Entrepreneurship Development in Agriculture</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 278
+  {
+    tag: "Etymology & Earliest Usage",
+    q: "The term 'Entrepreneur' originates from which language and literal meaning?",
+    opts: [
+      "French word 'entreprendre', meaning 'to undertake' or 'to do something'",
+      "Latin word 'emovere', meaning 'to excite'",
+      "German word 'unternehmen', meaning 'to organize'",
+      "Greek word 'krainein', meaning 'to fulfill'"
+    ],
+    ans: 0,
+    exp: "The term entrepreneur is derived from the French verb 'entreprendre', meaning to undertake or do something."
+  },
+  {
+    tag: "Economic Application Pioneer",
+    q: "Who was the first economic theorist to use the term 'Entrepreneur' in 1755 to refer to business/economic activities?",
+    opts: ["Richard Cantillon", "Jean-Baptiste Say", "Adam Smith", "Joseph Schumpeter"],
+    ans: 0,
+    exp: "Richard Cantillon (1755) first applied the term 'entrepreneur' to economic and commercial dealings."
+  },
+  {
+    tag: "ARS NET 2016 PYQ: Military Origins",
+    q: "In early 16th-century France, the term 'Entrepreneurs' was originally applied to:",
+    opts: [
+      "Men who organized and led military expeditions",
+      "Merchants who traded silk across the Orient",
+      "Scholars lecturing at the Sorbonne",
+      "Tax collectors of the royal court"
+    ],
+    ans: 0,
+    exp: "In the early 16th century, French leaders of military expeditions were designated as entrepreneurs."
+  },
+  {
+    tag: "ARS NET 2017 PYQ: Francis Walker",
+    q: "Who distinguished an entrepreneur from a capitalist in the 20th century by linking the term back to leadership in military expeditions?",
+    opts: ["Francis Walker", "John Stuart Mill", "Alfred Marshall", "Karl Marx"],
+    ans: 0,
+    exp: "Francis Walker linked the managerial and leadership traits of military expedition commanders to industrial entrepreneurs."
+  },
+  {
+    tag: "Primary Entrepreneurial Drive",
+    q: "What is universally considered the primary inner motivation of an individual to start their own enterprise?",
+    opts: [
+      "To be independent / need for autonomy",
+      "To amass quick personal wealth",
+      "To receive state subsidies",
+      "To avoid manual farm work"
+    ],
+    ans: 0,
+    exp: "An entrepreneur's primary driving motivation to start a business is the desire to be independent."
+  },
+  {
+    tag: "Agribusiness Genesis",
+    q: "The concept of 'Agribusiness' was coined by John Davis and Ray Goldberg in 1957 at which university?",
+    opts: ["Harvard University", "Cornell University", "Stanford University", "Wisconsin University"],
+    ans: 0,
+    exp: "The agribusiness concept was established at Harvard University in 1957 by John Davis and Ray Goldberg."
+  },
+  {
+    tag: "Cantillon's Definition",
+    q: "Who defined an entrepreneur as 'the agent who buys factor services at certain prices with a view to selling its product at uncertain prices in future'?",
+    opts: ["Richard Cantillon", "Frank H. Knight", "F. B. Hawley", "David Ricardo"],
+    ans: 0,
+    exp: "Richard Cantillon defined an entrepreneur as an agent operating between fixed input costs and uncertain future revenues."
+  },
+  {
+    tag: "ARS Mains 2016 PYQ: J.B. Say",
+    q: "Who defined an entrepreneur as 'the economic agent who unites all means of production—land of one, labour of another, and capital of yet another'?",
+    opts: ["Jean-Baptiste Say", "Adam Smith", "Leon Walras", "Joseph Schumpeter"],
+    ans: 0,
+    exp: "J.B. Say defined the entrepreneur as the coordinator combining land, labor, and capital into a finished product."
+  },
+  {
+    tag: "Innovation & Economic Dynamics",
+    q: "Who conceptualized the entrepreneur as an 'Innovator' who introduces 'new combinations' and serves as the prime driver of economic development?",
+    opts: ["Joseph A. Schumpeter", "Peter Drucker", "David McClelland", "A. P. Usher"],
+    ans: 0,
+    exp: "Schumpeter (1934) defined the entrepreneur as an innovator executing new combinations of production."
+  },
+
+  // Page 279
+  {
+    tag: "ARS 2016 PYQ: Frank Young",
+    q: "According to sociologist Frank Young, an entrepreneur is essentially conceptualized as a:",
+    opts: ["Change Agent", "Social Parasite", "Arbitrageur", "Capitalist Accumulator"],
+    ans: 0,
+    exp: "Frank Young viewed the entrepreneur fundamentally as a community-level change agent."
+  },
+  {
+    tag: "SRF 2016 PYQ: Karl Marx",
+    q: "Who viewed the capitalist entrepreneur critically as a 'Social Parasite' who appropriates surplus value from labor?",
+    opts: ["Karl Marx", "Max Weber", "Adam Smith", "Friedrich Hayek"],
+    ans: 0,
+    exp: "Karl Marx characterized the private capitalist entrepreneur as an exploitative social parasite."
+  },
+  {
+    tag: "Peter Drucker's Perspective",
+    q: "Who stated that 'Entrepreneurship is neither a science nor an art. It is a practice. It has a knowledge base where knowledge is a means to an end'?",
+    opts: ["Peter F. Drucker", "David McClelland", "Henry Mintzberg", "John Kenneth Galbraith"],
+    ans: 0,
+    exp: "Peter Drucker asserted that entrepreneurship is a discipline and practice grounded in applied knowledge."
+  },
+  {
+    tag: "Kirzner's Arbitrage Concept",
+    q: "Israel Kirzner defined an entrepreneur as an 'Arbitrageur' who discovers and acts upon:",
+    opts: [
+      "Market disequilibrium and price discrepancies",
+      "Technological inventions in basic sciences",
+      "State welfare subsidy schemes",
+      "Military logistics systems"
+    ],
+    ans: 0,
+    exp: "Kirzner viewed the entrepreneur as an alert arbitrageur capitalizing on market disequilibrium and price variations."
+  },
+  {
+    tag: "Max Weber's Social Theory",
+    q: "Max Weber's theory of entrepreneurship established that entrepreneurial initiative is a product of:",
+    opts: [
+      "Religious beliefs and social conditioning (e.g., Protestant Ethic)",
+      "Pure genetic physical traits",
+      "State-mandated central planning",
+      "Routine biological instinct"
+    ],
+    ans: 0,
+    exp: "Max Weber tied entrepreneurial supply to social conditioning and religious ethics (the spirit of capitalism)."
+  },
+  {
+    tag: "Twin Characteristics (McClelland)",
+    q: "According to David McClelland, what are the two core psychological characteristics of entrepreneurship?",
+    opts: [
+      "Doing things in a novel and better way, and decision-making under uncertainty",
+      "High political influence and aggressive litigation",
+      "Rote memorization and bureaucratic compliance",
+      "Avoiding all financial transactions"
+    ],
+    ans: 0,
+    exp: "McClelland defined entrepreneurship by innovative execution and calculated decision-making amidst uncertainty."
+  },
+  {
+    tag: "Adam Smith's Terminology",
+    q: "Adam Smith referred to the entrepreneur using terms such as:",
+    opts: [
+      "Employer, Merchant, Undertaker, and Master",
+      "Arbitrageur, Innovator, Intrapreneur",
+      "Social Parasite, Bureaucrat",
+      "Technocrat, Director, Foreman"
+    ],
+    ans: 0,
+    exp: "Adam Smith utilized the historical terms Employer, Merchant, Undertaker, and Master."
+  },
+
+  // Page 280
+  {
+    tag: "NET 2013 PYQ: Satpathy",
+    q: "Who defined entrepreneurship as 'doing new things, or doing things that are already known in a new way'?",
+    opts: ["Satpathy", "Arthur Cole", "Benjamin Higgins", "Richard Cantillon"],
+    ans: 0,
+    exp: "Satpathy defined entrepreneurship as executing new practices or reworking existing practices innovatively."
+  },
+  {
+    tag: "4Ps of an Entrepreneur",
+    q: "The '4Ps' that define the functional framework of an entrepreneur are:",
+    opts: [
+      "Perspective, Pioneer, Performance, Practice",
+      "Product, Price, Place, Promotion",
+      "Planning, Preparation, Processing, Production",
+      "People, Passion, Purpose, Profit"
+    ],
+    ans: 0,
+    exp: "The 4Ps of an entrepreneur are Perspective, Pioneer, Performance, and Practice."
+  },
+  {
+    tag: "ARS 2015 & SRF 2019: Intrapreneur",
+    q: "An employee within an established corporate organization who takes direct responsibility for turning an idea into a profitable innovation is an:",
+    opts: ["Intrapreneur", "Sole Proprietor", "Fabian Entrepreneur", "Drone Entrepreneur"],
+    ans: 0,
+    exp: "An Intrapreneur drives innovation internally within an existing corporate structure."
+  },
+  {
+    tag: "NET 2014 & SRF 2019 PYQ",
+    q: "The term 'Intrapreneur' was coined in 1985 by:",
+    opts: ["Gifford Pinchot III", "Peter Drucker", "Joseph Schumpeter", "Arthur Cole"],
+    ans: 0,
+    exp: "Gifford Pinchot III coined the term 'Intrapreneur' in his 1985 book 'Intrapreneuring'."
+  },
+  {
+    tag: "Intrapreneur Risk Profile",
+    q: "Which parameter clearly distinguishes an Intrapreneur from an Entrepreneur?",
+    opts: [
+      "An intrapreneur does not raise their own capital and bears no personal financial risk",
+      "An intrapreneur has complete ownership of corporate assets",
+      "An intrapreneur works without a salary",
+      "An intrapreneur operates outside corporate organizations"
+    ],
+    ans: 0,
+    exp: "Intrapreneurs use company capital and bear no personal financial liability if the project fails."
+  },
+  {
+    tag: "Ultrapreneur Concept",
+    q: "An individual who rapidly identifies viable opportunities, establishes high-growth firms, and operates with a unique scaling mindset is termed an:",
+    opts: ["Ultrapreneur", "Drone entrepreneur", "Imitative entrepreneur", "Passive investor"],
+    ans: 0,
+    exp: "An Ultrapreneur focuses on identifying, scaling, and operationalizing high-impact business opportunities."
+  },
+  {
+    tag: "Triad Elements",
+    q: "In the entrepreneurial ecosystem, what represents the Person, the Process, and the Business Object respectively?",
+    opts: [
+      "Entrepreneur is the Person; Entrepreneurship is the Process; Enterprise is the Object",
+      "Enterprise is the Person; Entrepreneur is the Process; Entrepreneurship is the Object",
+      "Entrepreneurship is the Person; Enterprise is the Process; Entrepreneur is the Object",
+      "Manager is the Person; Administration is the Process; Enterprise is the Object"
+    ],
+    ans: 0,
+    exp: "The Entrepreneur is the actor, Entrepreneurship is the dynamic process, and the Enterprise is the business entity."
+  },
+  {
+    tag: "Harbison's Critical Skill",
+    q: "According to Frederick Harbison, the single most critical capability required for successful entrepreneurship is:",
+    opts: ["Organization building", "Bookkeeping", "Manual dexterity", "Subsidized borrowing"],
+    ans: 0,
+    exp: "Harbison emphasized that organization-building skill is the most critical talent for entrepreneurs."
+  },
+  {
+    tag: "Entrepreneur vs Manager",
+    q: "While an Entrepreneur is an innovator and calculated moderate risk-taker, a traditional Manager:",
+    opts: [
+      "Manages operations according to established rules and procedures for a fixed salary without bearing personal risk",
+      "Invests personal equity into every task",
+      "Bypasses corporate regulations",
+      "Is always self-employed"
+    ],
+    ans: 0,
+    exp: "Managers execute established organizational policies without personal financial risk."
+  },
+
+  // Page 281
+  {
+    tag: "SRF 2018 PYQ: LLP Liability",
+    q: "In a Limited Liability Partnership (LLP), what is the legal liability status of the partners?",
+    opts: [
+      "Partners have limited liability protecting them from debts or negligence caused by other partners",
+      "Partners have joint unlimited personal liability",
+      "All partners are personally liable for criminal acts of others",
+      "Partners have zero responsibility for corporate debts"
+    ],
+    ans: 0,
+    exp: "An LLP shields individual partners from personal liability arising from the misconduct or negligence of other partners."
+  },
+  {
+    tag: "Sole Proprietor Liability",
+    q: "In a Sole Proprietorship business, the financial liability of the single owner is legally:",
+    opts: ["Unlimited", "Limited to capital invested", "Covered entirely by state insurance", "Zero"],
+    ans: 0,
+    exp: "Sole proprietors face unlimited personal liability for business debts and obligations."
+  },
+  {
+    tag: "Danhof's Classification: Innovating",
+    q: "Clarence Danhof classified entrepreneurs into four categories. Which type introduces new products and opens unexploited markets?",
+    opts: ["Innovating Entrepreneur", "Adoptive Entrepreneur", "Fabian Entrepreneur", "Drone Entrepreneur"],
+    ans: 0,
+    exp: "Innovating entrepreneurs pioneer new ideas, methods, markets, and organizational structures."
+  },
+  {
+    tag: "ARS 2015 PYQ: Adoptive Entrepreneur",
+    q: "Entrepreneurs who adopt and implement established methods innovated by others—vital for Less Developed Countries (LDCs)—are:",
+    opts: ["Adoptive or Imitative Entrepreneurs", "Fabian Entrepreneurs", "Drone Entrepreneurs", "Cognitive Entrepreneurs"],
+    ans: 0,
+    exp: "Adoptive/Imitative entrepreneurs replicate proven technologies, driving enterprise growth in developing economies."
+  },
+  {
+    tag: "ARS Prelims 2016 PYQ: Fabian Entrepreneur",
+    q: "Entrepreneurs characterized as timid, cautious, and skeptical, who adopt new technologies only when failure to do so threatens their business survival, are:",
+    opts: ["Fabian Entrepreneurs", "Drone Entrepreneurs", "Innovating Entrepreneurs", "Spontaneous Entrepreneurs"],
+    ans: 0,
+    exp: "Fabian entrepreneurs resist innovation, adopting new methods only when economic survival forces their hand."
+  },
+  {
+    tag: "Danhof: Drone Entrepreneurs",
+    q: "Orthodox, traditional entrepreneurs who refuse to adopt changes even at the risk of mounting financial losses are classified as:",
+    opts: ["Drone Entrepreneurs (Laggards)", "Fabian Entrepreneurs", "Adoptive Entrepreneurs", "Imitative Entrepreneurs"],
+    ans: 0,
+    exp: "Drone entrepreneurs resist modern methods and cling to traditional practices despite declining profitability."
+  },
+  {
+    tag: "Arthur H. Cole's Typology",
+    q: "Arthur H. Cole categorized entrepreneurs into Empirical, Rational, and Cognitive. Which type relies strictly on traditional 'rules of thumb'?",
+    opts: ["Empirical Entrepreneur", "Rational Entrepreneur", "Cognitive Entrepreneur", "Scientific Entrepreneur"],
+    ans: 0,
+    exp: "Empirical entrepreneurs rely on routine rules of thumb without adopting scientific changes."
+  },
+
+  // Page 282
+  {
+    tag: "Bootstrapping Concept",
+    q: "An entrepreneur who launches and scales a company relying entirely on personal savings and operating revenues without outside investor capital is a:",
+    opts: ["Bootstrapping Entrepreneur", "Venture Capitalist", "Angel Investor", "Corporate Franchiser"],
+    ans: 0,
+    exp: "Bootstrapping refers to building a business using personal finances and internal cash flow without external equity."
+  },
+  {
+    tag: "Habitual Entrepreneur",
+    q: "An individual who has previously owned and operated one or more business enterprises before launching a new venture is a:",
+    opts: ["Habitual Entrepreneur", "First-Generation Entrepreneur", "Pure Entrepreneur", "Classical Entrepreneur"],
+    ans: 0,
+    exp: "A habitual entrepreneur possesses prior business ownership experience before starting a new venture."
+  },
+  {
+    tag: "First-Generation Entrepreneur",
+    q: "An entrepreneur who has no family business background and starts an enterprise based on personal technical expertise and initiative is a:",
+    opts: ["First-Generation / Self-Made Entrepreneur", "Fabian Entrepreneur", "Drone Entrepreneur", "Inherited Entrepreneur"],
+    ans: 0,
+    exp: "First-generation entrepreneurs build new ventures without family business backgrounds."
+  },
+  {
+    tag: "Women Entrepreneur Norms",
+    q: "Under official Indian definitions, a 'Women Entrepreneur' owns an enterprise where she holds a minimum financial share of at least:",
+    opts: [
+      "51% of capital and provides at least 51% of employment to women",
+      "25% of capital and 25% of employment",
+      "75% of capital and 10% of employment",
+      "100% of capital exclusively"
+    ],
+    ans: 0,
+    exp: "A female-led enterprise requires at least 51% equity holding and 51% female employment."
+  },
+  {
+    tag: "ICAR SRF 2022: Neoclassical Theory",
+    q: "The entrepreneurship theory based on economies of scale—arguing that unit production costs decline as firm size increases—is the:",
+    opts: ["Neoclassical Theory of Entrepreneurship", "Schumpeterian Theory", "Sociological Theory", "Psychological Need Theory"],
+    ans: 0,
+    exp: "The Neoclassical theory emphasizes economies of scale where larger firms achieve lower average costs."
+  },
+
+  // Page 283
+  {
+    tag: "Mobile Entrepreneur",
+    q: "An entrepreneur who establishes a new enterprise, guides it through setup, and then transitions to launch another venture (e.g., Sam Pitroda) is a:",
+    opts: ["Mobile Entrepreneur", "Managerial Entrepreneur", "Empire Builder", "Drone Entrepreneur"],
+    ans: 0,
+    exp: "Mobile entrepreneurs launch ventures through early development before moving on to new opportunities."
+  },
+  {
+    tag: "SRF 2019 & NET 2016: Managerial Entrepreneur",
+    q: "Entrepreneurs who prefer to stay with their venture to manage operations rather than continuing in a disruptive creative role (e.g., Muhammad Yunus) are:",
+    opts: ["Managerial Entrepreneurs", "Mobile Entrepreneurs", "Empire Builders", "Ultrapreneurs"],
+    ans: 0,
+    exp: "Managerial entrepreneurs focus on maintaining and running their venture once established."
+  },
+  {
+    tag: "SRF 2016 PYQ: Empire Builder",
+    q: "Entrepreneurs who create a sprawling network of interlocking ventures and industrial conglomerates (e.g., Tata, Birla, Verghese Kurien) are:",
+    opts: ["Empire Builders", "Solo Operators", "Drone Entrepreneurs", "Fabian Entrepreneurs"],
+    ans: 0,
+    exp: "Empire Builders establish expansive industrial and commercial corporate networks."
+  },
+  {
+    tag: "SRF 2022 PYQ: Social Entrepreneur",
+    q: "An individual who establishes an enterprise to resolve social challenges (e.g., illiteracy, clean water, malnutrition) without a profit motive is a:",
+    opts: ["Social Entrepreneur", "Trading Entrepreneur", "Corporate Entrepreneur", "Industrial Entrepreneur"],
+    ans: 0,
+    exp: "Social entrepreneurs develop solutions for societal, educational, and environmental challenges without a primary profit drive."
+  },
+  {
+    tag: "Entrepreneurship Development Cycle (EDC)",
+    q: "The Entrepreneurship Development Cycle (EDC) comprises which three functional phases?",
+    opts: [
+      "Stimulatory Phase, Support Phase, Sustaining Phase",
+      "Planning Phase, Executing Phase, Terminating Phase",
+      "Seed Phase, Growth Phase, Exit Phase",
+      "Ideation Phase, Validation Phase, Market Phase"
+    ],
+    ans: 0,
+    exp: "The EDC consists of Stimulatory (motivation), Support (resources), and Sustaining (expansion) phases."
+  },
+  {
+    tag: "SRF 2019 & NET 2019 PYQ",
+    q: "Product diversification, modernization, technological upgrading, and rehabilitation of sick units take place during which EDC phase?",
+    opts: ["Sustaining Phase", "Stimulatory Phase", "Support Phase", "Initial Incubation Phase"],
+    ans: 0,
+    exp: "Modernization, diversification, and scaling occur during the Sustaining Phase of the EDC."
+  },
+
+  // Page 284
+  {
+    tag: "John Kao's ECO Model",
+    q: "John J. Kao's conceptual model of entrepreneurship is known as the 'ECO Model', which represents the interaction of:",
+    opts: [
+      "Entrepreneurship, Creativity, and Organization",
+      "Economy, Capital, and Operations",
+      "Enterprise, Customer, and Output",
+      "Ethics, Culture, and Objectives"
+    ],
+    ans: 0,
+    exp: "John Kao's ECO model links Entrepreneurship, Creativity, and Organization."
+  },
+  {
+    tag: "SRF 2021 PYQ: Entrepreneurship Models",
+    q: "Match the macro-model of entrepreneurship with its governing operational policy:\n1. Laissez-faire Model\n2. Strategic Interventionist Model\n3. Trade-facilitation Model",
+    opts: [
+      "1-Minimal state intervention; 2-Government provides active policy, training, and research; 3-Government removes bureaucratic hurdles and red tape",
+      "1-Government runs all businesses; 2-Zero taxes; 3-Complete foreign ownership",
+      "1-High import tariffs; 2-Closed markets; 3-Private monopolies",
+      "1-Subsidized credit; 2-Command quotas; 3-State rationing"
+    ],
+    ans: 0,
+    exp: "Laissez-faire features minimal state intervention; Strategic Interventionist provides proactive support; Trade-facilitation cuts red tape."
+  },
+  {
+    tag: "ARS NET 2015 PYQ: Hagen's Social Change",
+    q: "Everett Hagen argued that the withdrawal of status respect from a social group triggers four personality adaptations. What are they?",
+    opts: [
+      "Retreatist, Ritualist, Reformist, Innovator",
+      "Innovator, Early Adopter, Majority, Laggard",
+      "Leader, Follower, Bureaucrat, Worker",
+      "Optimist, Pessimist, Realist, Skeptic"
+    ],
+    ans: 0,
+    exp: "Hagen identified four personality responses to status withdrawal: Retreatist, Ritualist, Reformist, and Innovator."
+  },
+  {
+    tag: "NET 2014 PYQ: Retreatist Personality",
+    q: "In Hagen's theory, an individual who continues routine work within society while remaining indifferent to their social standing is a:",
+    opts: ["Retreatist", "Ritualist", "Reformist", "Innovator"],
+    ans: 0,
+    exp: "A Retreatist continues daily work while withdrawing psychological investment in personal status."
+  },
+  {
+    tag: "Hagen's Creative Innovator",
+    q: "According to Hagen, the creative individual who converts societal adversity into economic opportunity is essentially a blend of:",
+    opts: [
+      "Schumpeter's Innovator and McClelland's high need for achievement (nAch)",
+      "Weber's ascetic worker and Marx's proletarian",
+      "Smith's capitalist and Knight's risk bearer",
+      "Taylor's foreman and Fayol's manager"
+    ],
+    ans: 0,
+    exp: "Hagen's creative personality integrates Schumpeter's innovation drive with McClelland's achievement motivation."
+  },
+
+  // Page 285
+  {
+    tag: "Cochran's Entrepreneurial Supply",
+    q: "Thomas Cochran's sociological theory of entrepreneurial supply emphasizes that an entrepreneur's performance is shaped by:",
+    opts: [
+      "Modal personality, cultural values, social sanctions, and role expectations of groups",
+      "Interest rates and currency valuations alone",
+      "Subsidies disbursed by state banks",
+      "Physical labor output"
+    ],
+    ans: 0,
+    exp: "Cochran grounded entrepreneurial supply in cultural values, role expectations, and social sanctions."
+  },
+  {
+    tag: "Frank Young's Group Solidarity",
+    q: "Frank Young's micro-sociological theory asserts that entrepreneurial initiatives arise from reactive subgroups possessing high:",
+    opts: ["Social Solidarity", "Individual isolation", "Bureaucratic authority", "Fatalistic belief"],
+    ans: 0,
+    exp: "Frank Young argued that cohesive solidarity groups drive entrepreneurial ventures."
+  },
+  {
+    tag: "Schumpeter: Invention vs Innovation",
+    q: "What is the critical distinction between 'Invention' and 'Innovation' according to Joseph Schumpeter?",
+    opts: [
+      "Invention is the creation of a new idea or product; Innovation is its commercial and practical application in the economy",
+      "Invention is practical; Innovation is purely theoretical",
+      "Invention requires market testing; Innovation takes place in laboratories",
+      "Invention is done by businessmen; Innovation is done by patent lawyers"
+    ],
+    ans: 0,
+    exp: "Invention creates new concepts; Innovation converts inventions into viable commercial applications."
+  },
+
+  // Page 286
+  {
+    tag: "Leibenstein's X-Efficiency Theory",
+    q: "Harvey Leibenstein's 'X-Efficiency Theory' (Gap-Filling Theory) defines X-inefficiency as the discrepancy between:",
+    opts: [
+      "The actual output achieved by a firm and its maximum potential output from given inputs",
+      "Total sales revenue and income tax paid",
+      "Government grants received and funds spent",
+      "Export volumes and domestic demand"
+    ],
+    ans: 0,
+    exp: "X-inefficiency measures the gap between observed output and maximum potential output from allocated inputs."
+  },
+  {
+    tag: "Twin Roles in X-Efficiency",
+    q: "According to Harvey Leibenstein, the two primary functional roles of an entrepreneur are:",
+    opts: [
+      "Gap filling and Input completing",
+      "Price fixing and Market closing",
+      "Labor inspection and Bookkeeping",
+      "Subsidizing and Routine monitoring"
+    ],
+    ans: 0,
+    exp: "Leibenstein identified the entrepreneur's key roles as Gap filling and Input completing."
+  },
+  {
+    tag: "Knight's Risk-Bearing Theory",
+    q: "According to Frank H. Knight, entrepreneurial Profit represents the economic reward for assuming:",
+    opts: [
+      "Non-insurable, unquantifiable uncertainty",
+      "Insurable risks such as fire or theft",
+      "Standard interest on bank deposits",
+      "Routine labor wages"
+    ],
+    ans: 0,
+    exp: "Knight argued that profit rewards the entrepreneur for bearing uninsurable, unpredictable economic uncertainty."
+  },
+
+  // Page 287
+  {
+    tag: "McClelland's Need for Achievement",
+    q: "David McClelland defined 'Need for Achievement' (nAch) as the internal drive for personal accomplishment through excellence. It is also known as the:",
+    opts: ["Need to excel", "Need to dominate", "Need to conform", "Need to survive"],
+    ans: 0,
+    exp: "Need for achievement (nAch) represents an internal drive to excel and accomplish goals."
+  },
+  {
+    tag: "nAch Behavioral Manifestation",
+    q: "Entrepreneurs possessing high Need for Achievement (nAch) characteristically exhibit:",
+    opts: [
+      "Preference for moderate, calculated risks and high personal accountability for outcomes",
+      "Gambling tendencies on extreme, reckless risks",
+      "Aversion to all performance feedback",
+      "Passivity in business operations"
+    ],
+    ans: 0,
+    exp: "High nAch individuals choose calculated, moderate risks where their efforts directly shape results."
+  },
+  {
+    tag: "Need for Power (nPow)",
+    q: "In McClelland's trichotomy, an individual who derives satisfaction from influencing others, exercising control, and holding authority exhibits high:",
+    opts: ["Need for Power (nPow)", "Need for Affiliation (nAff)", "Need for Achievement (nAch)", "Need for Security"],
+    ans: 0,
+    exp: "Need for Power (nPow) drives individuals to influence, direct, and exercise authority over others."
+  },
+  {
+    tag: "Need for Affiliation (nAff)",
+    q: "Entrepreneurs or managers with a high Need for Affiliation (nAff) are motivated primarily by:",
+    opts: [
+      "Forming and maintaining warm, supportive interpersonal relationships and peer acceptance",
+      "Exercising autocratic control",
+      "Accumulating personal prestige",
+      "Dominating business negotiations"
+    ],
+    ans: 0,
+    exp: "Need for Affiliation (nAff) prioritizes interpersonal warmth, team harmony, and belonging."
+  },
+  {
+    tag: "NET 2019 PYQ: Kakinada Experiment",
+    q: "David McClelland conducted his landmark 1964 Achievement Motivation Training (AMT) experiments in India at Bombay and:",
+    opts: ["Kakinada, Andhra Pradesh", "Anand, Gujarat", "Ludhiana, Punjab", "Coimbatore, Tamil Nadu"],
+    ans: 0,
+    exp: "McClelland conducted his pioneering achievement training in Kakinada, Andhra Pradesh in 1964."
+  },
+
+  // Page 288
+  {
+    tag: "SRF 2020 PYQ: Seed of EDP",
+    q: "Which historic empirical experiment is celebrated as the institutional 'seed' of modern Entrepreneurship Development Programmes (EDPs)?",
+    opts: ["The Kakinada Experiment (1964)", "The Hawthorne Studies", "The Gurgaon Experiment", "The Nilokheri Experiment"],
+    ans: 0,
+    exp: "McClelland's Kakinada experiment laid the groundwork for structured Entrepreneurship Development Programmes."
+  },
+  {
+    tag: "First State in EDPs",
+    q: "Which Indian state pioneered structured Entrepreneurship Development Programmes (EDPs) in the early 1970s?",
+    opts: ["Gujarat", "Maharashtra", "Punjab", "Tamil Nadu"],
+    ans: 0,
+    exp: "Gujarat pioneered structured state-level Entrepreneurship Development Programmes."
+  },
+  {
+    tag: "Hoselitz's Theory of Marginal Groups",
+    q: "Bert Hoselitz's sociological theory posits that entrepreneurship frequently emerges from:",
+    opts: [
+      "Culturally marginal, socially disadvantaged, or minority groups seeking advancement",
+      "Dominant political elites holding hereditary titles",
+      "Bureaucratic state officers",
+      "Traditional landed aristocracy"
+    ],
+    ans: 0,
+    exp: "Hoselitz posited that culturally marginal minority groups turn to entrepreneurship to build social standing."
+  },
+  {
+    tag: "5Es of Entrepreneurship Cycle",
+    q: "The '5 Es' defining the progressive entrepreneurial growth cycle are:",
+    opts: [
+      "Envision, Enroll, Embody, Empower, Evaluate",
+      "Engage, Explore, Explain, Elaborate, Evaluate",
+      "Examine, Estimate, Execute, Expand, Exit",
+      "Efficiency, Equity, Energy, Economy, Enterprise"
+    ],
+    ans: 0,
+    exp: "The 5 Es of entrepreneurship are Envision, Enroll, Embody, Empower, and Evaluate."
+  },
+
+  // Page 289
+  {
+    tag: "Risk-Taking Attribute",
+    q: "Research demonstrates that successful entrepreneurs are neither reckless gamblers nor risk-averse; rather, they are:",
+    opts: ["Calculated, Moderate risk-takers", "Extreme high risk-takers", "Zero risk-takers", "Fatalistic followers"],
+    ans: 0,
+    exp: "Successful entrepreneurs take calculated, moderate risks based on data and preparation."
+  },
+  {
+    tag: "Profit as Yardstick",
+    q: "For a true entrepreneur, financial profit primarily serves as a:",
+    opts: [
+      "Measurable performance scorecard and yardstick of success",
+      "Reason to halt operations",
+      "Way to eliminate competition through force",
+      "Means to retire immediately"
+    ],
+    ans: 0,
+    exp: "Entrepreneurs view profit as a metric of operational success, efficiency, and market validation."
+  },
+  {
+    tag: "NET 2018 PYQ: Idea Generation",
+    q: "The phase in enterprise development where multiple solutions are generated and evaluated to identify a viable venture is:",
+    opts: ["Idea Generation Phase", "Transition Phase", "Nurturing Phase", "Exit Phase"],
+    ans: 0,
+    exp: "The Idea Generation stage identifies business concepts to address unmet market needs."
+  },
+  {
+    tag: "Incubation Phase",
+    q: "The phase where collected data and insights are left to assimilate sub-consciously within an entrepreneur's mind is:",
+    opts: ["Incubation", "Preparation", "Transition", "Commercialization"],
+    ans: 0,
+    exp: "Incubation is the subconscious cognitive processing of gathered data before insights emerge."
+  },
+
+  // Page 290
+  {
+    tag: "First Development Bank of India",
+    q: "The first development financial institution in India, established in 1948, was the:",
+    opts: [
+      "Industrial Finance Corporation of India (IFCI)",
+      "Industrial Development Bank of India (IDBI)",
+      "ICICI Bank",
+      "SIDBI"
+    ],
+    ans: 0,
+    exp: "IFCI was established in 1948 as India's first industrial development financial institution."
+  },
+  {
+    tag: "SIDBI Headquarters & Launch",
+    q: "The Small Industries Development Bank of India (SIDBI) was established on 2 April 1990 with its national headquarters at:",
+    opts: ["Lucknow, Uttar Pradesh", "Mumbai, Maharashtra", "New Delhi", "Hyderabad, Telangana"],
+    ans: 0,
+    exp: "SIDBI was established on April 2, 1990 and is headquartered in Lucknow."
+  },
+  {
+    tag: "NI-MSME Location",
+    q: "The National Institute for Micro, Small and Medium Enterprises (NI-MSME, established in 1956 as NISIET) is located at:",
+    opts: ["Hyderabad, Telangana", "Noida, Uttar Pradesh", "Ahmedabad, Gujarat", "Guwahati, Assam"],
+    ans: 0,
+    exp: "NI-MSME operates from its campus in Yousufguda, Hyderabad."
+  },
+  {
+    tag: "KVIC Establishment",
+    q: "The Khadi and Village Industries Commission (KVIC) was established as a statutory body under a Parliament Act passed in 1956, commencing in:",
+    opts: ["1957 (Headquarters: Mumbai)", "1954 (Headquarters: New Delhi)", "1960 (Headquarters: Ahmedabad)", "1975 (Headquarters: Pune)"],
+    ans: 0,
+    exp: "KVIC was established in 1957 under the KVIC Act of 1956, headquartered in Mumbai."
+  },
+  {
+    tag: "SRF 2017 PYQ: EDII Sponsorship",
+    q: "The Entrepreneurship Development Institute of India (EDII), set up in 1983 in Ahmedabad, was sponsored by IDBI, ICICI, IFCI, and:",
+    opts: ["State Bank of India (SBI)", "NABARD", "Reserve Bank of India", "Bank of Baroda"],
+    ans: 0,
+    exp: "EDII was established in 1983 with backing from IDBI, ICICI, IFCI, SBI, and the Government of Gujarat."
+  },
+  {
+    tag: "First Agribusiness Incubator in India",
+    q: "India's first Agri-Business Incubation (ABI) program was launched in 2003 with DST support by:",
+    opts: ["ICRISAT, Hyderabad", "IARI, New Delhi", "MANAGE, Hyderabad", "TNAU, Coimbatore"],
+    ans: 0,
+    exp: "ICRISAT established India's first Agri-Business Incubator in 2003."
+  },
+  {
+    tag: "ARS NET 2017 PYQ: Agrinnovate India",
+    q: "The commercialization company owned by DARE (Ministry of Agriculture) to license ICAR technologies is:",
+    opts: ["Agrinnovate India Ltd.", "Agri-Tech India", "Kisan Commercial Corp.", "NABARD Agrico"],
+    ans: 0,
+    exp: "Agrinnovate India Ltd. was incorporated in October 2011 as DARE's commercial interface."
+  },
+  {
+    tag: "SRF 2019 PYQ: IIE Location",
+    q: "The Indian Institute of Entrepreneurship (IIE), established in 1993 to cater to northeastern states, is located at:",
+    opts: ["Guwahati, Assam", "Shillong, Meghalaya", "Imphal, Manipur", "Agartala, Tripura"],
+    ans: 0,
+    exp: "The Indian Institute of Entrepreneurship (IIE) is located in Guwahati, Assam."
+  },
+  {
+    tag: "NET 2015 PYQ: NIESBUD Location",
+    q: "The National Institute for Entrepreneurship and Small Business Development (NIESBUD) was established in 1983 at:",
+    opts: ["Noida, Uttar Pradesh", "New Delhi", "Gurugram, Haryana", "Faridabad, Haryana"],
+    ans: 0,
+    exp: "NIESBUD operates under the Ministry of Skill Development and Entrepreneurship from Noida."
+  },
+
+  // Page 291
+  {
+    tag: "District Industries Centres (DIC)",
+    q: "The District Industries Centre (DIC) program was launched across India on 8 May 1978 to provide:",
+    opts: [
+      "An integrated administrative support framework at the district level for rural micro and small industries",
+      "Direct foreign export licenses to multinational firms",
+      "Free agricultural tractors to large landholders",
+      "Central regulatory police oversight"
+    ],
+    ans: 0,
+    exp: "DICs were launched in 1978 to offer single-window industrial promotion at the district level."
+  },
+  {
+    tag: "SRF 2018 PYQ: APEDA Ministry",
+    q: "The Agricultural and Processed Food Products Export Development Authority (APEDA, estd. 1986) functions under the administrative control of the:",
+    opts: ["Ministry of Commerce and Industry", "Ministry of Agriculture & Farmers Welfare", "Ministry of Food Processing", "Ministry of Finance"],
+    ans: 0,
+    exp: "APEDA was established under the Ministry of Commerce and Industry."
+  },
+  {
+    tag: "ASCI Headquarters",
+    q: "The Agriculture Skill Council of India (ASCI), established in 2015 under the Skill India Mission, is headquartered at:",
+    opts: ["Gurugram, Haryana", "New Delhi", "Pune, Maharashtra", "Hyderabad, Telangana"],
+    ans: 0,
+    exp: "ASCI is headquartered in Gurugram, Haryana."
+  },
+  {
+    tag: "First KVK Launch",
+    q: "The first Krishi Vigyan Kendra (KVK) in India was established in 1974 at:",
+    opts: ["Pondicherry (under TNAU)", "Nagpur, Maharashtra", "Karnal, Haryana", "Ludhiana, Punjab"],
+    ans: 0,
+    exp: "India's first KVK was established in 1974 in Pondicherry."
+  },
+
+  // Page 292
+  {
+    tag: "FICCI Inception",
+    q: "The Federation of Indian Chambers of Commerce and Industry (FICCI) was founded in 1927 on the advice of:",
+    opts: ["Mahatma Gandhi (by G. D. Birla and Purshottamdas Thakurdas)", "Jawaharlal Nehru", "Subhas Chandra Bose", "Sardar Vallabhbhai Patel"],
+    ans: 0,
+    exp: "Mahatma Gandhi advised the establishment of FICCI in 1927."
+  },
+  {
+    tag: "MGIRI Wardha",
+    q: "The Mahatma Gandhi Institute for Rural Industrialization (MGIRI), formed by upgrading the JBCRI with IIT Delhi's assistance, is located at:",
+    opts: ["Wardha, Maharashtra", "Sabarmati, Gujarat", "Sevagram, Maharashtra", "Champaran, Bihar"],
+    ans: 0,
+    exp: "MGIRI is located in Wardha, Maharashtra under the Ministry of MSME."
+  },
+  {
+    tag: "SRF 2017 PYQ: Women Entrepreneurs",
+    q: "According to national industrial data, which Indian state has the highest total number of women entrepreneurs?",
+    opts: ["Uttar Pradesh (followed by Tamil Nadu)", "Kerala", "Gujarat", "Maharashtra"],
+    ans: 0,
+    exp: "Uttar Pradesh records the highest number of female entrepreneurs, followed by Tamil Nadu."
+  },
+  {
+    tag: "ARS NET 2018 PYQ: Women Share",
+    q: "What percentage of total entrepreneurial establishments in India are owned and operated by women?",
+    opts: ["13.76%", "33.33%", "25.50%", "5.10%"],
+    ans: 0,
+    exp: "Women head approximately 13.76% of total enterprises in India."
+  },
+
+  // Page 293
+  {
+    tag: "Revised MSME Criteria (2020)",
+    q: "Under the revised composite criteria effective from 1 July 2020, what are the investment and turnover limits for a 'Micro Enterprise'?",
+    opts: [
+      "Investment <= Rs. 1 Crore and Turnover <= Rs. 5 Crore",
+      "Investment <= Rs. 10 Crore and Turnover <= Rs. 50 Crore",
+      "Investment <= Rs. 50 Crore and Turnover <= Rs. 250 Crore",
+      "Investment <= Rs. 25 Lakhs and Turnover <= Rs. 1 Crore"
+    ],
+    ans: 0,
+    exp: "A Micro enterprise requires investment up to Rs. 1 crore and turnover up to Rs. 5 crore."
+  },
+  {
+    tag: "Small Enterprise MSME Threshold",
+    q: "Under the revised MSME definition, a 'Small Enterprise' is defined by which investment and annual turnover limits?",
+    opts: [
+      "Investment <= Rs. 10 Crore and Turnover <= Rs. 50 Crore",
+      "Investment <= Rs. 1 Crore and Turnover <= Rs. 5 Crore",
+      "Investment <= Rs. 50 Crore and Turnover <= Rs. 250 Crore",
+      "Investment <= Rs. 5 Crore and Turnover <= Rs. 20 Crore"
+    ],
+    ans: 0,
+    exp: "Small enterprises are defined by investment up to Rs. 10 crore and turnover up to Rs. 50 crore."
+  },
+  {
+    tag: "Medium Enterprise MSME Threshold",
+    q: "Under the composite MSME definitions, what are the thresholds for a 'Medium Enterprise'?",
+    opts: [
+      "Investment <= Rs. 50 Crore and Turnover <= Rs. 250 Crore",
+      "Investment <= Rs. 20 Crore and Turnover <= Rs. 100 Crore",
+      "Investment <= Rs. 100 Crore and Turnover <= Rs. 500 Crore",
+      "Investment <= Rs. 10 Crore and Turnover <= Rs. 50 Crore"
+    ],
+    ans: 0,
+    exp: "Medium enterprises are classified by investment up to Rs. 50 crore and turnover up to Rs. 250 crore."
+  },
+  {
+    tag: "MSME Employment Share",
+    q: "Within the total employment generated by India's MSME sector (over 1100 lakh persons), Micro enterprises account for approximately what proportion?",
+    opts: ["97% (over 1076 lakh persons)", "50%", "25%", "10%"],
+    ans: 0,
+    exp: "Micro enterprises generate over 97% of total MSME employment in India."
+  },
+
+  // Page 294
+  {
+    tag: "RKVY-RAFTAAR Startup Components",
+    q: "Under the RKVY-RAFTAAR incubation scheme, Agripreneurship Orientation (AOP) provides Idea-to-Product grant-in-aid up to Rs. 5 Lakhs, while SAIP provides seed capital up to:",
+    opts: ["Rs. 25 Lakhs", "Rs. 50 Lakhs", "Rs. 10 Lakhs", "Rs. 1 Crore"],
+    ans: 0,
+    exp: "SAIP provides seed-stage grant funding up to Rs. 25 Lakhs for commercialization."
+  },
+
+  // Page 295
+  {
+    tag: "Startup Funding Stages",
+    q: "What is the chronological progression of equity funding rounds for an emerging startup?",
+    opts: [
+      "Seed Capital -> Angel Investor -> Venture Capital (Series A, B) -> Mezzanine/Bridge -> Initial Public Offering (IPO)",
+      "IPO -> Angel Investor -> Seed Capital -> Venture Capital",
+      "Venture Capital -> Seed Capital -> Angel Investor -> IPO",
+      "Angel Investor -> IPO -> Seed Capital -> Venture Capital"
+    ],
+    ans: 0,
+    exp: "Funding moves from early Seed capital to Angel investors, Venture Capital rounds, Mezzanine loans, and an IPO."
+  },
+  {
+    tag: "Angel Investor vs Venture Capitalist",
+    q: "Which parameter accurately differentiates an Angel Investor from a Venture Capitalist (VC)?",
+    opts: [
+      "Angel investors invest their personal funds into early-stage startups and take higher risk; VCs invest institutional pooled funds into established growth companies",
+      "Angel investors only buy mature public companies; VCs invest personal pocket money",
+      "VCs take higher personal risk than Angel investors",
+      "Angel investors demand formal seats on the board of directors; VCs refuse board oversight"
+    ],
+    ans: 0,
+    exp: "Angel investors back early-stage ventures using personal capital, whereas VCs deploy pooled institutional funds."
+  },
+
+  // Page 296
+  {
+    tag: "Private Equity vs Venture Capital",
+    q: "While Venture Capital firms focus on high-risk, early-stage technology startups using equity, Private Equity (PE) firms typically:",
+    opts: [
+      "Buy mature, established firms across industries, often acquiring 100% control using debt and equity",
+      "Invest small sums (under $10,000) exclusively in pre-seed ideas",
+      "Never acquire majority voting control",
+      "Invest only in university research students"
+    ],
+    ans: 0,
+    exp: "Private Equity firms acquire mature operating companies, often securing complete ownership."
+  },
+  {
+    tag: "Initial Public Offering (IPO)",
+    q: "The initial issuance of equity shares by a private company to institutional and retail public investors on a stock exchange is an:",
+    opts: ["Initial Public Offering (IPO)", "Follow-on Public Offering (FPO)", "Mezzanine Loan", "Angel Tranche"],
+    ans: 0,
+    exp: "An IPO is the first public sale of company stock on a registered exchange."
+  },
+  {
+    tag: "Incubation Durations",
+    q: "In a structured business incubator, what are the typical operational durations for Pre-Incubation (Ideation) and Incubation (MVP development)?",
+    opts: [
+      "Pre-incubation: 3-6 months; Incubation: 6-12 months",
+      "Pre-incubation: 5 years; Incubation: 10 years",
+      "Pre-incubation: 1 week; Incubation: 2 weeks",
+      "Both require a mandatory 36 months"
+    ],
+    ans: 0,
+    exp: "Pre-incubation spans 3 to 6 months, followed by formal incubation for 6 to 12 months."
+  },
+
+  // Page 297
+  {
+    tag: "RKVY-RAFTAAR Inception",
+    q: "Rashtriya Krishi Vikas Yojana (RKVY, 2007) was revamped in 2017-18 to promote agripreneurship as RKVY-RAFTAAR. What does RAFTAAR stand for?",
+    opts: [
+      "Remunerative Approaches for Agriculture and Allied Sector Rejuvenation",
+      "Rapid Action for Farmer Training and Agricultural Advancement",
+      "Rural Agriculture Finance and Technology Adoption Association",
+      "Resource Allocation for Farming Technology and Agri-Research"
+    ],
+    ans: 0,
+    exp: "RAFTAAR stands for Remunerative Approaches for Agriculture and Allied Sector Rejuvenation."
+  },
+  {
+    tag: "Startup India Launch",
+    q: "The flagship 'Startup India' initiative providing regulatory relaxations, tax exemptions, and incubation support was launched on:",
+    opts: ["16 January 2016", "15 August 2014", "2 October 2018", "1 May 2017"],
+    ans: 0,
+    exp: "Startup India was launched by the Prime Minister on January 16, 2016."
+  },
+  {
+    tag: "a-IDEA Technology Business Incubator",
+    q: "The agricultural Technology Business Incubator (TBI) named 'a-IDEA' is hosted by which ICAR institute?",
+    opts: ["ICAR-NAARM, Hyderabad", "ICAR-IARI, New Delhi", "ICAR-NDRI, Karnal", "ICAR-CIAE, Bhopal"],
+    ans: 0,
+    exp: "a-IDEA is the Technology Business Incubator hosted at ICAR-NAARM, Hyderabad."
+  },
+  {
+    tag: "MAITRI Indo-Brazil Programme",
+    q: "The 6-month cross-border agritech incubation program 'MAITRI' was launched in 2019 by Pusa Krishi Incubator (IARI) in partnership with:",
+    opts: ["Embassy of Brazil", "Embassy of France", "Embassy of Israel", "Embassy of Japan"],
+    ans: 0,
+    exp: "MAITRI was launched by Pusa Krishi Incubator and the Embassy of Brazil."
+  },
+
+  // Page 298
+  {
+    tag: "Pusa Krishi Incubation Programs",
+    q: "Match the incubation initiative hosted at ICAR-IARI Pusa Krishi with its target group:\n1. ARISE\n2. UPJA\n3. SAMARTH\n4. IP SPECTRA",
+    opts: [
+      "1-Early-stage startups; 2-Pre-commercial MVP startups; 3-Incubator managers training; 4-IP Facilitation center for agro-MSMEs",
+      "1-Tractor mechanics; 2-Fertilizer dealers; 3-Seed certification; 4-Patent attorneys",
+      "1-Women SHGs; 2-School students; 3-Bank managers; 4-Foreign investors",
+      "1-Export firms; 2-Dairy cooperatives; 3-Rural youth; 4-Veterinary doctors"
+    ],
+    ans: 0,
+    exp: "ARISE targets early ideas; UPJA backs pre-commercial MVPs; SAMARTH trains incubator managers; IP SPECTRA offers patent guidance."
+  },
+  {
+    tag: "NAAVIC Agribusiness Incubator",
+    q: "The agribusiness incubation center 'NAAVIC' is established at which ICAR research institute?",
+    opts: [
+      "ICAR-NIVEDI, Bangalore",
+      "ICAR-NRRI, Cuttack",
+      "ICAR-IHR, Bangalore",
+      "ICAR-CIFT, Cochin"
+    ],
+    ans: 0,
+    exp: "NAAVIC is hosted at ICAR-NIVEDI, Bangalore."
+  },
+  {
+    tag: "VIKAS R-ABI",
+    q: "The 'VIKAS R-ABI' agribusiness incubator is located at which premier institute?",
+    opts: ["ICAR-NRRI, Cuttack", "ICAR-IARI, New Delhi", "PAU, Ludhiana", "UAS, Dharwad"],
+    ans: 0,
+    exp: "VIKAS R-ABI is established at ICAR-National Rice Research Institute (NRRI), Cuttack."
+  },
+  {
+    tag: "MANAGE-CIA",
+    q: "The Centre for Innovation and Agripreneurship (CIA), coordinating the AC&ABC program, is located at:",
+    opts: ["MANAGE, Hyderabad", "NAARM, Hyderabad", "NIRDPR, Hyderabad", "EEI, Hyderabad"],
+    ans: 0,
+    exp: "MANAGE-CIA operates from MANAGE, Hyderabad."
+  },
+
+  // Page 299
+  {
+    tag: "Partnership Limits",
+    q: "Under the Indian Companies Act, what is the maximum number of partners permitted in a standard partnership firm?",
+    opts: ["100 partners (banking firms: 10)", "20 partners", "500 partners", "Unlimited"],
+    ans: 0,
+    exp: "The Companies Act limits partnership membership to 100 individuals."
+  },
+  {
+    tag: "SRI Fund for MSMEs",
+    q: "The Self Reliant India (SRI) Fund announced under the Atmanirbhar Bharat Package was set up with a corpus of:",
+    opts: ["Rs. 10,000 Crore", "Rs. 1,000 Crore", "Rs. 50,000 Crore", "Rs. 500 Crore"],
+    ans: 0,
+    exp: "The SRI Fund was capitalized at Rs. 10,000 Crore to channel growth capital to MSMEs."
+  },
+  {
+    tag: "DST NIDHI-PRAYAS",
+    q: "Under DST's NIDHI-PRAYAS program, what is the maximum prototype grant-in-aid awarded to an individual young innovator?",
+    opts: ["Up to Rs. 10 Lakhs", "Up to Rs. 1 Lakh", "Up to Rs. 50 Lakhs", "Up to Rs. 5 Lakhs"],
+    ans: 0,
+    exp: "PRAYAS provides prototype grants up to Rs. 10 Lakhs to young innovators."
+  },
+
+  // Page 300
+  {
+    tag: "ASEEM Portal",
+    q: "The AI-based platform 'ASEEM' launched in July 2020 by the Ministry of Skill Development and Entrepreneurship stands for:",
+    opts: [
+      "Aatmanirbhar Skilled Employee Employer Mapping",
+      "Agriculture Services Education and Enterprise Management",
+      "Automated System for Employment and Enterprise Monitoring",
+      "All India Skilled Entrepreneurship Environment Metric"
+    ],
+    ans: 0,
+    exp: "ASEEM stands for Aatmanirbhar Skilled Employee Employer Mapping."
+  },
+  {
+    tag: "Yuva Sahakar Scheme",
+    q: "The 'Yuva Sahakar' scheme to fund young cooperative entrepreneurs is implemented by the:",
+    opts: [
+      "National Cooperative Development Corporation (NCDC)",
+      "NABARD",
+      "ICAR",
+      "TRIFED"
+    ],
+    ans: 0,
+    exp: "NCDC launched Yuva Sahakar using its Cooperative Startup and Innovation Fund."
+  },
+  {
+    tag: "Atal Innovation Mission (AIM)",
+    q: "The Atal Innovation Mission (AIM), which establishes Atal Tinkering Labs (ATLs) in schools, is a flagship initiative of:",
+    opts: ["NITI Aayog", "Ministry of Education", "Ministry of MSME", "UGC"],
+    ans: 0,
+    exp: "AIM is NITI Aayog's umbrella initiative promoting innovation ecosystems."
+  },
+
+  // Page 301
+  {
+    tag: "Stand-Up India Scheme (SRF 2017)",
+    q: "The Stand-Up India scheme facilitates bank loans between Rs. 10 Lakh and Rs. 1 Crore to at least one SC/ST borrower and one woman borrower per bank branch for setting up a:",
+    opts: ["Greenfield enterprise", "Brownfield enterprise", "Joint venture abroad", "Cooperative warehouse"],
+    ans: 0,
+    exp: "Stand-Up India finances new Greenfield ventures launched by SC, ST, or women entrepreneurs."
+  },
+  {
+    tag: "NET 2017 PYQ: MUDRA Scheme",
+    q: "Pradhan Mantri MUDRA Yojana was launched in April 2015 to provide collateral-free micro-credit loans up to:",
+    opts: ["Rs. 10 Lakhs", "Rs. 25 Lakhs", "Rs. 1 Lakh", "Rs. 50 Lakhs"],
+    ans: 0,
+    exp: "PMMY extends credit up to Rs. 10 Lakhs across Shishu, Kishor, and Tarun loan tiers."
+  },
+  {
+    tag: "PMKVY & RPL",
+    q: "Under Pradhan Mantri Kaushal Vikas Yojana (PMKVY), evaluating and certifying candidates with existing informal competencies is conducted under:",
+    opts: [
+      "Recognition of Prior Learning (RPL)",
+      "Continuous Formative Assessment",
+      "Apprenticeship Act",
+      "Vocational Licensing"
+    ],
+    ans: 0,
+    exp: "RPL evaluates and certifies skills acquired through informal work experience."
+  },
+
+  // Page 302
+  {
+    tag: "PMEGP Scheme",
+    q: "The Prime Minister's Employment Generation Programme (PMEGP), providing credit-linked subsidies for micro-enterprises in the non-farm sector, is administered by:",
+    opts: ["KVIC (Ministry of MSME)", "NABARD", "Ministry of Rural Development", "NITI Aayog"],
+    ans: 0,
+    exp: "KVIC serves as the national nodal agency implementing PMEGP."
+  },
+  {
+    tag: "ARS NET 2017 PYQ: Project Roshni",
+    q: "The 'Roshni' skill development initiative was launched in June 2013 by the Ministry of Rural Development for tribal youth living in:",
+    opts: [
+      "24 Naxal-affected districts across 9 states",
+      "North-Eastern border tracts",
+      "Coastal fishing hamlets",
+      "Drought-prone desert blocks"
+    ],
+    ans: 0,
+    exp: "Roshni delivers skill and employment training for youth in Left-Wing Extremism (Naxal) districts."
+  },
+  {
+    tag: "SFURTI Scheme",
+    q: "Under the SFURTI scheme (Scheme of Fund for Regeneration of Traditional Industries), cluster development focuses on:",
+    opts: [
+      "Traditional artisans, Khadi, village industries, and coir clusters",
+      "Heavy automotive manufacturing",
+      "Software programming companies",
+      "Pharmaceutical labs"
+    ],
+    ans: 0,
+    exp: "SFURTI supports traditional artisans and heritage village industrial clusters."
+  },
+  {
+    tag: "Make in India Logo",
+    q: "The 'Make in India' campaign launched in September 2014 to attract global manufacturing investment adopted which symbol as its official logo?",
+    opts: ["A Lion made of industrial cogs", "An Elephant", "A Tiger", "A Peac*ck"],
+    ans: 0,
+    exp: "The Make in India initiative features a prowling lion composed of industrial gears."
+  },
+
+  // Page 303
+  {
+    tag: "AC&ABC Scheme (NET 2016)",
+    q: "The Agri-Clinics and Agri-Business Centres (AC&ABC) scheme launched in 2002 is coordinated and managed nationally by:",
+    opts: ["MANAGE, Hyderabad", "NABARD, Mumbai", "IARI, New Delhi", "ICAR Headquarters"],
+    ans: 0,
+    exp: "MANAGE coordinates and trains candidates under the AC&ABC scheme."
+  },
+  {
+    tag: "AC&ABC Subsidy Norms",
+    q: "Under the AC&ABC scheme, what is the composite capital subsidy rate for women, SC, ST, and candidates from the North-Eastern states?",
+    opts: [
+      "44% of project cost (36% for general category)",
+      "25% of project cost",
+      "50% of project cost",
+      "10% of project cost"
+    ],
+    ans: 0,
+    exp: "AC&ABC provides a 44% capital subsidy for women, SC/ST, and NE applicants (36% for general category)."
+  },
+  {
+    tag: "ARS NET 2017 PYQ: AC&ABC Project Ceiling",
+    q: "What is the maximum investment ceiling cost under AC&ABC for an individual project, and for a group of five trained professionals?",
+    opts: [
+      "Individual: Rs. 20 Lakhs; Group of five: Rs. 1 Crore (Rs. 100 Lakhs)",
+      "Individual: Rs. 5 Lakhs; Group of five: Rs. 25 Lakhs",
+      "Individual: Rs. 50 Lakhs; Group of five: Rs. 2.5 Crore",
+      "Individual: Rs. 10 Lakhs; Group of five: Rs. 50 Lakhs"
+    ],
+    ans: 0,
+    exp: "Individual projects are capped at Rs. 20 Lakhs, while a group of 5 can access up to Rs. 1 Crore."
+  },
+  {
+    tag: "NET 2013 PYQ: First Agri-Clinic",
+    q: "India's first commercial Agri-Clinic was established in 2001 at Vapi (Valsad district, Gujarat) by:",
+    opts: ["Sunil Kumar", "Ratan Tata", "Sam Pitroda", "Verghese Kurien"],
+    ans: 0,
+    exp: "Sunil Kumar established the first Agri-Clinic at Vapi, Gujarat."
+  },
+  {
+    tag: "Student READY Scheme",
+    q: "The 'Student READY' (Rural Entrepreneurship Awareness Development Yojana) program for final-year undergraduate agricultural students was launched in 2015 by:",
+    opts: ["ICAR", "MANAGE", "UGC", "AICTE"],
+    ans: 0,
+    exp: "ICAR launched the Student READY experiential training package in July 2015."
+  },
+  {
+    tag: "Small Farmers Agribusiness Consortium (SFAC)",
+    q: "The Small Farmers' Agribusiness Consortium (SFAC), promoting Farmer Producer Organizations (FPOs) and managing e-NAM, was established in:",
+    opts: ["1994", "2002", "2010", "1986"],
+    ans: 0,
+    exp: "SFAC was founded in 1994 to integrate smallholders into agribusiness value chains."
+  },
+
+  // Page 304
+  {
+    tag: "STRY Nodal Agency",
+    q: "Under the National Mission on Agricultural Extension and Technology (NMAET), the nodal training institute implementing STRY (Skill Training of Rural Youth) is:",
+    opts: ["MANAGE (implemented via SAMETIs & ATMAs)", "NIRDPR", "IARI", "NSDC"],
+    ans: 0,
+    exp: "MANAGE oversees the STRY training component through state SAMETIs and district ATMAs."
+  },
+  {
+    tag: "NET 2014 PYQ: NIESBUD Ministry",
+    q: "NIESBUD, the premier national training institute in entrepreneurship development, is headquartered at:",
+    opts: ["Noida, Uttar Pradesh", "New Delhi", "Hyderabad", "Ludhiana"],
+    ans: 0,
+    exp: "NIESBUD operates from its campus in Sector-62, Noida."
+  },
+
+  // Page 305
+  {
+    tag: "ARS NET 2017: Market-Led Extension",
+    q: "In the modern paradigm of Market-Led Extension, the primary operational role of the farmer transforms from that of a mere producer to that of an:",
+    opts: ["Agripreneur / Entrepreneur", "Subsidized laborer", "Passive recipient", "Informant"],
+    ans: 0,
+    exp: "Market-led extension orients farmers to operate as market-driven agripreneurs."
+  },
+  {
+    tag: "Stand-Up India Target Demographics",
+    q: "Which specific demographic categories are exclusively eligible to secure commercial bank funding under Stand-Up India?",
+    opts: [
+      "SC, ST, and Women entrepreneurs",
+      "Large corporate conglomerates",
+      "Government employees",
+      "Foreign export firms"
+    ],
+    ans: 0,
+    exp: "Stand-Up India supports SC, ST, and women entrepreneurs starting greenfield ventures."
+  },
+
+  // Page 306-309
+  {
+    tag: "SRF 2018 PYQ: Academic Performance Correlation",
+    q: "In an empirical research inquiry, if the academic grades (OGPA) of graduating B.Sc. (Agri) students show a statistically negative correlation with their entrepreneurship readiness (r = -0.42, p < 0.01), it mathematically means:",
+    opts: [
+      "Students with higher OGPA tend to have significantly lower entrepreneurship readiness than those with lower OGPA, and vice versa",
+      "Higher OGPA guarantees high entrepreneurial risk tolerance",
+      "Academic grades have zero relationship with readiness",
+      "Students with lower OGPA drop out of college"
+    ],
+    ans: 0,
+    exp: "A statistically negative correlation confirms that higher academic marks coincide with lower entrepreneurial readiness."
+  },
+  {
+    tag: "MSME Employment Milestone",
+    q: "According to the MSME Ministry Annual Report, micro, small, and medium enterprises in India generate cumulative employment of:",
+    opts: ["More than 1100 Lakh persons", "Less than 100 Lakh persons", "500 Lakh persons", "10 Lakh persons"],
+    ans: 0,
+    exp: "The MSME sector employs over 1100 lakh individuals across India."
+  },
+  {
+    tag: "Exclusive vs Sole Licensing",
+    q: "In intellectual property commercialization, an 'Exclusive License' transfers the right to exploit IP solely to the licensee, meaning:",
+    opts: [
+      "Even the patent owner/licensor is barred from commercially exploiting the IP",
+      "The licensor remains free to license to anyone else",
+      "The patent becomes public property immediately",
+      "The license expires after 24 hours"
+    ],
+    ans: 0,
+    exp: "Under an exclusive license, only the licensee can commercialize the IP, excluding even the original licensor."
+  },
+  {
+    tag: "Private vs Public Company Shareholder Limits",
+    q: "Under Indian company regulations, what are the minimum and maximum shareholder limits for a Private Limited Company?",
+    opts: [
+      "Minimum 2 and Maximum 200 (historically 50)",
+      "Minimum 7 and Maximum unlimited",
+      "Minimum 10 and Maximum 100",
+      "Minimum 1 and Maximum 10"
+    ],
+    ans: 0,
+    exp: "Private Limited companies require a minimum of 2 and a maximum of 200 shareholders."
+  },
+  {
+    tag: "Seminal Economics Text (1934)",
+    q: "The foundational economic treatise 'The Theory of Economic Development' (1934), highlighting creative destruction and entrepreneurial innovation, was authored by:",
+    opts: ["Joseph A. Schumpeter", "Peter Drucker", "Peter Kilby", "Mary Coulter"],
+    ans: 0,
+    exp: "Joseph Schumpeter authored 'The Theory of Economic Development' in 1934."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You demonstrate complete mastery over Entrepreneurship Development in Agricultural Extension.";
+  else if (pct >= 70) assessment = "Good effort! Revise MSME investment criteria, incubation schemes, and classic entrepreneurial theories.";
+  else assessment = "Requires thorough revision of Chapter 9. Re-read the theories of entrepreneurship and institutional initiatives before retaking.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

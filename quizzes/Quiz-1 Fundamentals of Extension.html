@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) Mock Test 1</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 650px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/75</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Quiz 1 Completed</h2>
+    <p style="color:var(--subtext); margin-top:6px;">ASRB NET (Agricultural Extension) - Part 1</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Quiz 1</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  {
+    tag: "Etymology & Concept",
+    q: "The word 'Extension' is derived from Latin roots 'Ex' and 'tensio'. What does it literally convey?",
+    opts: [
+      "Stretching out the ideas of research findings, knowledge, and innovations to rural areas beyond schools and colleges",
+      "Extending executive government control over rural local institutions",
+      "Expanding classroom boundaries of formal universities",
+      "Exercising continuous evaluation of field level workers"
+    ],
+    ans: 0,
+    exp: "'Ex' means 'Out' and 'tensio' means 'Stretching'. It denotes stretching research findings and knowledge beyond academic boundaries into farming fields."
+  },
+  {
+    tag: "Historical Milestone",
+    q: "In which year and country was the word 'Extension' used for the first time in the form of 'University Extension'?",
+    opts: ["USA, 1862", "Great Britain, 1840", "England, 1866", "Scotland, 1826"],
+    ans: 1,
+    exp: "The term 'Extension' was used for the first time in Great Britain in 1840 in the form of University Extension."
+  },
+  {
+    tag: "Early Initiatives in India",
+    q: "In India, organized extension work was primarily started by F.L. Brayne in 1920 in which state?",
+    opts: ["Punjab", "Uttar Pradesh", "West Bengal", "Madras Presidency"],
+    ans: 0,
+    exp: "Organized extension work in India was primarily initiated by F.L. Brayne in 1920 in the state of Punjab (Gurgaon Experiment)."
+  },
+  {
+    tag: "Origin of the Term",
+    q: "The term 'University Extension' was first used in 1850 by William Sewell in his report entitled:",
+    opts: [
+      "Diffusion of Useful Knowledge",
+      "Suggestions for the extension of the university",
+      "Attacking Rural Poverty",
+      "Practical Instructors in Husbandry"
+    ],
+    ans: 1,
+    exp: "William Sewell first documented the term in 1850 in his report entitled 'Suggestions for the extension of the university'."
+  },
+  {
+    tag: "Chronology of Adoption",
+    q: "Cambridge University first used 'Extension Education' in 1873. Which universities adopted the term next in 1876 and 1878 respectively?",
+    opts: [
+      "London University (1876) followed by Oxford University (1878)",
+      "Oxford University (1876) followed by London University (1878)",
+      "Edinburgh University (1876) followed by Manchester University (1878)",
+      "Harvard University (1876) followed by Cornell University (1878)"
+    ],
+    ans: 0,
+    exp: "London University adopted the term 'Extension Education' in 1876, followed by Oxford University in 1878."
+  },
+  {
+    tag: "Father of University Extension",
+    q: "Who is recognized as the 'Father of University Extension' for delivering lectures to women's associations and working men's clubs in 1867?",
+    opts: ["James Stuart", "William Sewell", "Vorhees", "Lord Henry Brougham"],
+    ans: 0,
+    exp: "James Stuart, fellow of Trinity College, Cambridge, took the first practical step in 1867 and is designated as the Father of University Extension."
+  },
+  {
+    tag: "ARS Mains 2016 PYQ",
+    q: "The first practical attempt on agricultural extension was historically known as:",
+    opts: ["Cooperative Extension", "University Extension", "Advisory Service", "Frontline Extension"],
+    ans: 1,
+    exp: "The first practical attempt on agricultural extension was historically designated as 'University Extension'."
+  },
+  {
+    tag: "First Use of Word Extension",
+    q: "The first isolated use of the single word 'extension' was done by Vorhees in which year?",
+    opts: ["1866", "1873", "1885", "1894"],
+    ans: 3,
+    exp: "Vorhees was the first to use the isolated word 'extension' in the year 1894."
+  },
+  {
+    tag: "Disciplinary Classification",
+    q: "Agricultural Extension has developed from Sociology and as a science is classified under:",
+    opts: ["Hard Science", "Soft Science / Pure Social Science", "Natural Physical Science", "Normative Philosophy"],
+    ans: 1,
+    exp: "Agricultural Extension developed from Sociology and is classified as a Soft Science or Pure Social Science."
+  },
+  {
+    tag: "ARS NET 2015 PYQ",
+    q: "The first formal treatise in Extension was written in 1885 by:",
+    opts: ["Moulton", "Vorhees", "A. T. Mosher", "J. P. Leagans"],
+    ans: 0,
+    exp: "Moulton wrote the first formal treatise in Extension in the year 1885 at Chicago University."
+  },
+  {
+    tag: "Earliest Treatise",
+    q: "The oldest recorded agricultural treatise in the world is 'Essential Techniques for the Peasantry' (535 A.D.), written by the:",
+    opts: ["Greeks", "Romans", "Chinese", "Indians"],
+    ans: 2,
+    exp: "'Essential Techniques for the Peasantry' was authored by the Chinese in 535 A.D."
+  },
+  {
+    tag: "Diffusion of Useful Knowledge",
+    q: "Lord Henry Brougham initiated an early form of organized extension in Britain in 1826 by establishing the:",
+    opts: [
+      "Royal Agricultural Society",
+      "Society for the Diffusion of Useful Knowledge",
+      "National Grange",
+      "Agricultural Improvement Society of Ireland"
+    ],
+    ans: 1,
+    exp: "Lord Henry Brougham founded the 'Society for the Diffusion of Useful Knowledge' in 1826."
+  },
+  {
+    tag: "First Agricultural School",
+    q: "The world's first agricultural school and experimental-cum-model farm ('educational colony') was established in 1799 at Hofwyl, Switzerland by:",
+    opts: ["Philipp Emanuel von Fellenberg", "Thomas Tusser", "John Bennet Lawes", "Horace Plunkett"],
+    ans: 0,
+    exp: "Philipp Emanuel von Fellenberg established the first agricultural school at Hofwyl near Bern, Switzerland in 1799."
+  },
+  {
+    tag: "Early Compendium",
+    q: "Who authored 'A hundredth goode pointes of husbandrie', the first compendium on agriculture published in 1557?",
+    opts: ["Lord Clarendon", "Thomas Tusser", "Henry Gilbert", "William Sewell"],
+    ans: 1,
+    exp: "Thomas Tusser authored 'A hundredth goode pointes of husbandrie' published in 1557."
+  },
+  {
+    tag: "First Agricultural Society",
+    q: "The world's first agricultural society/club was formed in 1548 at:",
+    opts: ["Milan, Italy", "Paris, France", "London, England", "Edinburgh, Scotland"],
+    ans: 0,
+    exp: "The first agricultural societies/clubs were formed in Milan, Italy in 1548."
+  },
+  {
+    tag: "Rothamsted Experiment Station",
+    q: "The famous Rothamsted Agricultural Experiment Station in England was established in 1843 by:",
+    opts: [
+      "John Bennet Lawes and J. Henry Gilbert",
+      "James Stuart and William Sewell",
+      "Lord Clarendon and Horace Plunkett",
+      "Seaman Knapp and Holden"
+    ],
+    ans: 0,
+    exp: "Rothamsted Agricultural Experiment Station was founded in 1843 by John Bennet Lawes and J. Henry Gilbert."
+  },
+  {
+    tag: "Genesis of Modern Extension",
+    q: "Modern agricultural extension services originated in Ireland (1845) under Lord Clarendon during the famine by appointing:",
+    opts: ["University professors", "Itinerant lecturers / Practical Instructors", "Private commercial agents", "Revenue collectors"],
+    ans: 1,
+    exp: "Lord Clarendon appointed itinerant lecturers or practical instructors to travel to rural areas and train smallholders to grow alternate root crops."
+  },
+  {
+    tag: "First Extension Method",
+    q: "Which was the FIRST extension teaching method ever systematically used to cover agricultural subjects?",
+    opts: ["Method Demonstration", "Itinerant lectures", "Result Demonstration", "Farm Radio"],
+    ans: 1,
+    exp: "Itinerant lectures constituted the first extension method used to deliver agricultural knowledge."
+  },
+  {
+    tag: "State Extension Service",
+    q: "The first national, wholly state-funded agricultural extension service in the world was established in 1879 in:",
+    opts: ["Great Britain", "Germany", "France", "United States"],
+    ans: 2,
+    exp: "The first national, wholly state-funded agricultural extension service was established in France in 1879."
+  },
+  {
+    tag: "First Colonial Director",
+    q: "The first British colony to formally appoint a Director of Agriculture in 1896 was:",
+    opts: ["India", "Zanzibar", "Kenya", "Ceylon"],
+    ans: 1,
+    exp: "Zanzibar was the first British colony to appoint a Director of Agriculture in 1896."
+  },
+  {
+    tag: "Morrill Act I",
+    q: "The Morrill Act-I, providing for Land Grant Universities in the USA, was signed by President Abraham Lincoln on:",
+    opts: ["2 July, 1862", "2 July, 1866", "8 May, 1914", "2 March, 1887"],
+    ans: 0,
+    exp: "The First Morrill Act was signed by President Abraham Lincoln on 2 July, 1862."
+  },
+  {
+    tag: "Hatch Act 1887",
+    q: "Which US legislative act provided formal federal funding to establish Agricultural Experiment Stations at Land-Grant colleges?",
+    opts: ["First Morrill Act", "Hatch Act of 1887", "Smith-Lever Act of 1914", "Smith-Hughes Act of 1917"],
+    ans: 1,
+    exp: "The Hatch Act of 1887 created Agricultural Experiment Stations at Land-Grant colleges."
+  },
+  {
+    tag: "Second Morrill Act",
+    q: "The Second Morrill Act of 1890 was enacted primarily to:",
+    opts: [
+      "Grant federal funds to sustain agricultural colleges and make them open to the public",
+      "Establish home economics radio programs",
+      "Fund method demonstrations on cotton pests",
+      "Form 4-H youth clubs"
+    ],
+    ans: 0,
+    exp: "The Second Morrill Act of 1890 granted federal funds to sustain agricultural colleges and widen public access."
+  },
+  {
+    tag: "Smith-Lever Act 1914",
+    q: "Cooperative Extension Services in the USA were formally established as a consequence of:",
+    opts: ["Hatch Act (1887)", "Second Morrill Act (1890)", "Smith-Lever Act (1914)", "Smith-Hughes Act (1917)"],
+    ans: 2,
+    exp: "The Smith-Lever Act of 1914 formally established the nationwide Cooperative Extension Service in the USA."
+  },
+  {
+    tag: "Smith-Hughes Act 1917",
+    q: "What was the primary mandate of the Smith-Hughes Act of 1917?",
+    opts: [
+      "Promoting vocational education in agriculture and homemaking",
+      "Funding agricultural research experiment stations",
+      "Establishing county agent headquarters",
+      "Subsidizing agricultural machinery"
+    ],
+    ans: 0,
+    exp: "The Smith-Hughes Act of 1917 promoted vocational education in agriculture and homemaking."
+  },
+  {
+    tag: "Oldest US Farmer Org",
+    q: "National Grange, one of the oldest farmer organizations in the USA, was founded in:",
+    opts: ["1850", "1862", "1867", "1887"],
+    ans: 2,
+    exp: "National Grange was founded in the USA in 1867."
+  },
+  {
+    tag: "Early US Agricultural Societies",
+    q: "Which agricultural society in the USA organized agricultural fairs, exhibitions, and sold farm products as early as 1811?",
+    opts: [
+      "Philadelphia Society",
+      "Berkshire Agricultural Society",
+      "Texas Cotton Growers Association",
+      "Iowa Farm Bureau"
+    ],
+    ans: 1,
+    exp: "Berkshire Agricultural Society (1811) organized agricultural fairs and sold farm products."
+  },
+  {
+    tag: "First Ag. Journalism Course",
+    q: "Where was the first Agricultural Journalism course formally taught in the USA in 1905?",
+    opts: ["Wisconsin University", "Iowa University", "Cornell University", "Texas A&M University"],
+    ans: 1,
+    exp: "The first Agricultural Journalism course was taught at Iowa University in 1905."
+  },
+  {
+    tag: "Father of Demonstration",
+    q: "Teaching by demonstration was initiated in 1903 in the USA by whom, earning him the title 'Father of Demonstration'?",
+    opts: ["Liberty Hyde Bailey", "Dr. Seaman A. Knapp", "Prof. Holden", "O. H. Benson"],
+    ans: 1,
+    exp: "Dr. Seaman A. Knapp initiated teaching by demonstration in 1903 and is called the 'Father of Demonstration'."
+  },
+  {
+    tag: "First Director in USA",
+    q: "The first Director of Extension appointed in the USA was:",
+    opts: ["Moulton (1892)", "Vorhees (1894)", "Seaman Knapp (1902)", "Liberty Hyde Bailey (1862)"],
+    ans: 0,
+    exp: "Moulton was appointed the first Director of Extension in the USA in 1892."
+  },
+  {
+    tag: "Historic Demonstration",
+    q: "Dr. Seaman A. Knapp conducted his landmark field demonstration on cotton boll weevil in 1903/1904 at:",
+    opts: [
+      "Will C. Porter's cotton field in Texas",
+      "Rockefeller experimental farm in Iowa",
+      "Tuskegee Institute in Alabama",
+      "Benson community farm in Maryland"
+    ],
+    ans: 0,
+    exp: "Conducted on Will C. Porter's cotton field at Terrell, Texas in 1903-1904."
+  },
+  {
+    tag: "Seed Corn Trains",
+    q: "Who organized 'Seed corn trains' in Iowa in 1904 to educate farmers along railroad networks?",
+    opts: ["Prof. Holden", "Dr. Seaman Knapp", "Otis Hall", "Carl Harrison"],
+    ans: 0,
+    exp: "Organized by Prof. Holden in Iowa in 1904."
+  },
+  {
+    tag: "Extension Unit in USA",
+    q: "The basic operational unit of extension in the USA is County. The first County Agent was appointed in 1906 in which state?",
+    opts: ["Iowa", "Texas", "Wisconsin", "Maryland"],
+    ans: 1,
+    exp: "The first County Agent in the USA was appointed in Texas in 1906."
+  },
+  {
+    tag: "4-H Club Founder & Motto",
+    q: "The 4-H Club was founded in 1902 by O.H. Benson. The motto 'To make the best better' was formulated by:",
+    opts: ["Otis Hall", "Carl Harrison", "Seaman Knapp", "Holden"],
+    ans: 1,
+    exp: "The motto 'To make the best better' was given by Carl Harrison, while the pledge was formulated by Otis Hall."
+  },
+  {
+    tag: "ARS NET 2014 PYQ",
+    q: "What are the official colors of the 4-H club?",
+    opts: ["Blue and White", "Green and White", "Red and White", "Yellow and Green"],
+    ans: 1,
+    exp: "The official colors of the 4-H club are Green and White."
+  },
+  {
+    tag: "4-H Slogan & Age Group",
+    q: "What is the slogan of 4-H clubs and what age group of youth does it cater to?",
+    opts: [
+      "'Learn to do by doing'; age 10-20 years",
+      "'Seeing is believing'; age 15-25 years",
+      "'Service before self'; age 8-18 years",
+      "'Action through knowledge'; age 12-24 years"
+    ],
+    ans: 0,
+    exp: "Slogan is 'Learn by doing' (learn to do by doing) and it caters to boys and girls in the 10-20 age group."
+  },
+  {
+    tag: "First Private Extension",
+    q: "A private agricultural extension system emerged for the very first time in 1978 in:",
+    opts: ["New Zealand", "Chile", "United Kingdom", "The Netherlands"],
+    ans: 1,
+    exp: "Chile established the first private agricultural extension system in 1978."
+  },
+  {
+    tag: "Israeli Agrarian Collective",
+    q: "A collective community traditionally based on agriculture and communal responsibility in Israel is termed:",
+    opts: ["Kibbutz", "Moshav", "Colonia", "Ejido"],
+    ans: 0,
+    exp: "A Kibbutz is an Israeli collective agrarian settlement based on common ownership."
+  },
+  {
+    tag: "Japan Extension Genesis",
+    q: "Agricultural Extension work in Japan began with which historical reform in 1868, organized across three tiers (Local, Prefectural, National)?",
+    opts: ["Taika Reform", "Meiji Restoration", "Tokugawa Settlement", "Showa Agrarian Law"],
+    ans: 1,
+    exp: "Agricultural extension in Japan began with the Meiji Restoration in 1868 across Local, Prefectural, and National levels."
+  },
+  {
+    tag: "Community Development Pakistan",
+    q: "The Rural Community Development Programme introduced in Pakistan in 1952 was called:",
+    opts: ["Comilla Project", "V-AID Programme", "Daudzai Pilot Project", "Sarvodaya Mission"],
+    ans: 1,
+    exp: "V-AID Programme (Village-Agricultural Industrial Development Programme, 1952)."
+  },
+  {
+    tag: "Extension Designations",
+    q: "Extension field workers are called 'Agricultural Representatives' in Canada, while in Peru they are called:",
+    opts: ["Animateurs", "Rural Agents", "County Agents", "Advisers"],
+    ans: 1,
+    exp: "In Peru, extension workers are called 'Rural Agents'."
+  },
+  {
+    tag: "Animation Rurale",
+    q: "In Francophone African countries (Senegal, Ivory Coast, Madagascar), the extension system is called 'Animation Rurale' and the voluntary village collaborators are designated as:",
+    opts: ["Animateurs", "Promotores", "Facilitateurs", "Rural Counsellors"],
+    ans: 0,
+    exp: "Voluntary collaborators selected by villagers in Animation Rurale are called 'Animateurs'."
+  },
+  {
+    tag: "Telecottages",
+    q: "The innovative communication concept of 'Telecottages' for rural community networks originated in:",
+    opts: ["Sweden", "Norway", "Denmark", "France"],
+    ans: 2,
+    exp: "The concept of 'Telecottages' originated in Denmark."
+  },
+  {
+    tag: "Chronology of Asian Extension",
+    q: "What is the correct chronological sequence of establishment of extension services in the following Asian nations: Japan, Indonesia, India, Myanmar?",
+    opts: [
+      "Japan (1948) -> Indonesia (1949) -> India (1952) -> Myanmar (1954)",
+      "Japan (1952) -> Indonesia (1948) -> India (1949) -> Myanmar (1954)",
+      "India (1952) -> Japan (1948) -> Indonesia (1949) -> Myanmar (1954)",
+      "Indonesia (1949) -> Japan (1948) -> India (1952) -> Myanmar (1954)"
+    ],
+    ans: 0,
+    exp: "Correct sequence: Japan (1948), Indonesia (1949), India (1952), and Myanmar (1954)."
+  },
+  {
+    tag: "Four Generations in Asia",
+    q: "In the 4 generations of Asian extension, Generation 2 (1952-1970) is characterized as:",
+    opts: [
+      "Colonial agriculture focused on export plantation crops",
+      "Diverse top-down extension (CDP, NES, IADP, IAAP)",
+      "Unified top-down extension (T&V System)",
+      "Diverse bottom-up extension (ATMA)"
+    ],
+    ans: 1,
+    exp: "Generation 2 represents diverse top-down extension through CDP, NES, IADP, and IAAP."
+  },
+  {
+    tag: "Fourth Generation",
+    q: "Which organizational setup represents Generation 4 (Diverse bottom-up extension) established at the district level following the decline of T&V?",
+    opts: ["KVK", "ATMA (2005)", "NAIP", "IRDP"],
+    ans: 1,
+    exp: "ATMA (Agricultural Technology Management Agency) represents Generation 4 diverse bottom-up extension."
+  },
+  {
+    tag: "Four Paradigms: TOT",
+    q: "In the Four Paradigms of Agricultural Extension, the 'Technology Transfer' approach is:",
+    opts: [
+      "Educational + Participatory",
+      "Persuasive + Paternalistic",
+      "Educational + Paternalistic",
+      "Persuasive + Participatory"
+    ],
+    ans: 1,
+    exp: "Technology Transfer is Persuasive + Paternalistic (Top-Down, e.g., Training & Visit System)."
+  },
+  {
+    tag: "Four Paradigms: Advisory",
+    q: "The 'Advisory Work' paradigm of agricultural extension is defined by which combination of approaches?",
+    opts: [
+      "Persuasive + Participatory",
+      "Persuasive + Paternalistic",
+      "Educational + Participatory",
+      "Coercive + Top-down"
+    ],
+    ans: 0,
+    exp: "Advisory Work combines Persuasive and Participatory approaches."
+  },
+  {
+    tag: "Four Paradigms: HRD",
+    q: "Which paradigm represents the 'Educational + Paternalistic' approach, as seen in capacity building and training programs?",
+    opts: ["Technology Transfer", "Advisory Work", "Human Resource Development", "Facilitation for Empowerment"],
+    ans: 2,
+    exp: "Human Resource Development represents Educational + Paternalistic approaches."
+  },
+  {
+    tag: "Four Paradigms: FFS",
+    q: "Farmer Field Schools (FFS) and Participatory Technology Development (PTD) represent which paradigm?",
+    opts: [
+      "Facilitation for Empowerment (Educational + Participatory)",
+      "Technology Transfer (Persuasive + Paternalistic)",
+      "Human Resource Development (Educational + Paternalistic)",
+      "Broad-based Extension"
+    ],
+    ans: 0,
+    exp: "Facilitation for Empowerment is Educational + Participatory (e.g., FFS, PTD)."
+  },
+  {
+    tag: "Strategy Implications",
+    q: "What do 'Do To', 'Do With', and 'Do For' strategies imply respectively in extension?",
+    opts: [
+      "Progressive farmer approach; Target client approach; Community approach",
+      "Community approach; Progressive farmer approach; Target client approach",
+      "Target client approach; Community approach; Progressive farmer approach",
+      "Progressive farmer approach; Community approach; Target client approach"
+    ],
+    ans: 0,
+    exp: "Do To = Progressive farmer; Do With = Target client; Do For = Community approach."
+  },
+  {
+    tag: "SRF 2020 PYQ",
+    q: "In Germany, what is the literal meaning of the extension synonym 'Aufklärung'?",
+    opts: ["Training", "Enlightenment", "Advisory work", "Simplification"],
+    ans: 1,
+    exp: "In Germany, 'Aufklärung' literally translates to Enlightenment."
+  },
+  {
+    tag: "Synonyms: Netherlands",
+    q: "In Dutch (Netherlands), the extension term 'Voorlichting' stands for:",
+    opts: ["Lightening the pathway", "Advisory guidance", "Need for simplification", "Showing a torch in the dark"],
+    ans: 0,
+    exp: "Voorlichting means 'Lightening the pathway'."
+  },
+  {
+    tag: "Synonyms: Malaysia/Indonesia",
+    q: "In Malaysia and Indonesia, the term 'Penyuluhan' literally means:",
+    opts: ["To promote", "Show torch / Give illumination in dark", "Guidance", "Training abilities"],
+    ans: 1,
+    exp: "'Penyuluhan' means showing a torch or providing illumination in the dark."
+  },
+  {
+    tag: "Synonyms: Arabic & Persia",
+    q: "What do the Arabic term 'Al ershad' and Persian terms 'Tarvij & Gostaresh' mean respectively?",
+    opts: [
+      "Guidance & To promote/extend",
+      "Education & Training",
+      "Illumination & Enlightenment",
+      "Paternalism & Simplification"
+    ],
+    ans: 0,
+    exp: "Al ershad means 'Guidance', and Tarvij & Gostaresh means 'To promote & to extend'."
+  },
+  {
+    tag: "Community Development Origin",
+    q: "The term 'Community Development' originated in 1948 at:",
+    opts: ["Oxford University", "Cambridge University", "London University", "Wisconsin University"],
+    ans: 1,
+    exp: "The term 'Community Development' originated at Cambridge University in 1948."
+  },
+  {
+    tag: "PRA Origin",
+    q: "The term 'PRA' (Participatory Rural Appraisal) was first used in the late 1980s in:",
+    opts: ["India", "Kenya", "Philippines", "Thailand"],
+    ans: 1,
+    exp: "PRA was first used in Kenya in the late 1980s."
+  },
+  {
+    tag: "Farmers First Model",
+    q: "The 'Farmers First Model' was conceptualized in the late 1980s by Robert Chambers at:",
+    opts: [
+      "FAO, Rome",
+      "Institute of Development Studies (IDS), University of Sussex, UK",
+      "IRRI, Los Baños",
+      "Wageningen University, Netherlands"
+    ],
+    ans: 1,
+    exp: "Conceptualized at the Institute of Development Studies (IDS), University of Sussex, UK."
+  },
+  {
+    tag: "ARS NET 2015 PYQ",
+    q: "The first mass extension programme launched on a large scale in China (1987) was:",
+    opts: ["Spark Programme", "Harvest Programme", "Torch Programme", "Green Leap Plan"],
+    ans: 1,
+    exp: "The Harvest Programme (1987) was China's first large-scale mass extension program."
+  },
+  {
+    tag: "FFS on IPM Origin",
+    q: "Farmer Field School (Sekolah Lapangan) on IPM in Paddy was first launched in 1989 in:",
+    opts: ["Philippines", "Indonesia", "Vietnam", "Bangladesh"],
+    ans: 1,
+    exp: "Farmer Field School on IPM in Paddy originated in Indonesia in 1989."
+  },
+  {
+    tag: "Media Forums",
+    q: "Telescuola, Cruzada ABC, and Charcha Mandal (1956) originated in which countries respectively?",
+    opts: [
+      "Italy, Brazil, and India",
+      "Brazil, Italy, and India",
+      "Canada, Brazil, and India",
+      "Italy, Canada, and India"
+    ],
+    ans: 0,
+    exp: "Telescuola originated in Italy, Cruzada ABC in Brazil, and Charcha Mandal in India (1956)."
+  },
+  {
+    tag: "T&V System Origin",
+    q: "The Training & Visit (T&V) system developed by Daniel Benor was initially piloted in 1974 in:",
+    opts: ["Israel", "Turkey", "India", "Philippines"],
+    ans: 1,
+    exp: "The T&V system was first piloted in Turkey in 1974."
+  },
+  {
+    tag: "Leagans Benchmark Definition",
+    q: "'Extension Education is an applied behavioral science.' This definition was propounded in 1967 by:",
+    opts: ["Adivi Reddy", "J. P. Leagans", "Douglas Ensminger", "Niels Röling"],
+    ans: 1,
+    exp: "J. P. Leagans (1967) defined Extension Education as an applied behavioral science."
+  },
+  {
+    tag: "Communication Intervention",
+    q: "Who defined Agricultural Extension as a 'Communication Intervention'?",
+    opts: ["Niels Röling", "A. T. Mosher", "Van den Ban & Hawkins", "Swanson & Claar"],
+    ans: 0,
+    exp: "Niels Röling defined Agricultural Extension as a Communication Intervention."
+  },
+  {
+    tag: "Out-of-School Definition",
+    q: "Extension education is defined as an 'out-of-school system of education' by:",
+    opts: [
+      "Kelsey & Hearne and National Commission on Agriculture (1976)",
+      "O. P. Dahama & Bhatnagar",
+      "Adivi Reddy",
+      "Ensminger"
+    ],
+    ans: 0,
+    exp: "Defined by Kelsey and Hearne, as well as the National Commission on Agriculture (1976)."
+  },
+  {
+    tag: "Purposive Communication",
+    q: "Who defined extension as 'purposive communication and conscious social influence' (1979)?",
+    opts: [
+      "Van den Ban & Hawkins",
+      "Swanson & Claar",
+      "Paul Leagans",
+      "Robert Chambers"
+    ],
+    ans: 0,
+    exp: "Van den Ban & Hawkins (1979) defined extension as purposive communication and conscious social influence."
+  },
+  {
+    tag: "DFI Definition (SRF 2022)",
+    q: "The Doubling Farmers' Income (DFI) Committee considered agricultural extension as a:",
+    opts: [
+      "Techno-economic pipeline",
+      "Techno-social enabler",
+      "Bio-physical intervention",
+      "Socio-political mechanism"
+    ],
+    ans: 1,
+    exp: "The DFI Committee designated extension as a 'Techno-social enabler'."
+  },
+  {
+    tag: "Extension vs. TOT",
+    q: "Which equation correctly delineates Transfer of Technology (TOT) from pure Extension Education?",
+    opts: [
+      "TOT = Input supply + Agri-services + Education + Decision making + Leadership + Organization",
+      "TOT = Only Input supply + Subsidies",
+      "Extension = Input supply + Agri-services only",
+      "TOT = Extension minus Decision making"
+    ],
+    ans: 0,
+    exp: "Extension = Education + Decision making + Leadership + Organization; TOT adds Input supply and Agri-services to this formula."
+  },
+  {
+    tag: "Need vs Resource Based",
+    q: "Programmes tailored to resource-poor households vulnerable to climate shocks (e.g., NFSM, DAY-NRLM, NICRA) are categorized as:",
+    opts: [
+      "Need-based extension",
+      "Resource-based extension",
+      "Client-neutral extension",
+      "Frontline extension"
+    ],
+    ans: 1,
+    exp: "Targeting resource-poor or climate-vulnerable farmers represents Resource-based extension."
+  },
+  {
+    tag: "Formative Extension",
+    q: "Training programmes and capacity building sessions conducted by KVKs focusing on Human Resource Development are examples of:",
+    opts: ["Formative extension", "Emancipatory extension", "Persuasive extension", "Informative extension"],
+    ans: 0,
+    exp: "Formative extension places primary emphasis on Human Resource Development and training."
+  },
+  {
+    tag: "Emancipatory Extension",
+    q: "Extension designed around the 'pedagogy of the oppressed' to empower the poor and correct structural inequalities (e.g., IRDP, SHGs) is:",
+    opts: ["Formative extension", "Emancipatory extension", "Persuasive extension", "Informative extension"],
+    ans: 1,
+    exp: "Emancipatory extension aims at uplifting marginalized groups to resolve structural inequities."
+  },
+  {
+    tag: "Persuasive Extension",
+    q: "Extension used as a policy instrument for long-term collective utilities (e.g., Climate Smart Agriculture) where benefits are societal rather than immediate individual gains is:",
+    opts: ["Persuasive extension", "Informative extension", "Formative extension", "Commercial extension"],
+    ans: 0,
+    exp: "Persuasive extension acts as a policy instrument for societal and collective utility."
+  },
+  {
+    tag: "Broad-based Extension",
+    q: "Broad-based extension that moves beyond crop production to include dairy, horticulture, and fisheries was first introduced in India on 1st April 1991 in:",
+    opts: ["Maharashtra", "Tamil Nadu", "Andhra Pradesh", "Karnataka"],
+    ans: 1,
+    exp: "Broad-based extension was introduced in Tamil Nadu on 1st April 1991."
+  },
+  {
+    tag: "ICAR SRF 2021 PYQ",
+    q: "Educating farmers on crop insurance, recommending drought-resistant varieties, and climate risk resilience is known as:",
+    opts: [
+      "Formative extension",
+      "Extension for risk management",
+      "Regulatory extension",
+      "Frontline demonstration"
+    ],
+    ans: 1,
+    exp: "Extension for risk management deals with stress-resistant varieties, insurance literacy, and climate adaptation."
+  },
+  {
+    tag: "Mishra's 10 Dimensions",
+    q: "In D.C. Mishra's 'New Directions in Extension Training' (1990), which dimension reflects welfare, kindness, and concern for others?",
+    opts: ["Altruistic dimension", "Behavioral dimension", "Educational dimension", "Professional dimension"],
+    ans: 0,
+    exp: "The Altruistic dimension emphasizes empathy, kindness, and welfare commitments."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Quiz" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! Your factual recall and conceptual clarity meet ASRB NET standards.";
+  else if (pct >= 70) assessment = "Good effort! Revise historical dates, acts, and foundational authors once more.";
+  else assessment = "Requires thorough revision of Pages 1 to 14. Retake the test after review.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

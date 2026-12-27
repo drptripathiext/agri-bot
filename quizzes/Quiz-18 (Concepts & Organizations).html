@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapters 18 & 19 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapters 18 & 19: International Organizations & Agricultural Extension Concepts</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 493 (FAO, IFPRI, IFAD, WFP)
+  {
+    tag: "FAO Genesis",
+    q: "The Food and Agriculture Organization (FAO) was founded on 16th October 1945 in which city before establishing its headquarters in Rome?",
+    opts: ["Quebec City, Canada", "Washington D.C., USA", "London, UK", "Geneva, Switzerland"],
+    ans: 0,
+    exp: "FAO was established in Quebec City, Canada on 16 October 1945, and later headquartered in Rome, Italy."
+  },
+  {
+    tag: "IFPRI Foundations",
+    q: "The International Food Policy Research Institute (IFPRI) was founded in 1975 with its headquarters located at:",
+    opts: ["Washington D.C., USA", "Rome, Italy", "Ottawa, Canada", "Geneva, Switzerland"],
+    ans: 0,
+    exp: "IFPRI was established on 5 March 1975 and is headquartered in Washington D.C., USA."
+  },
+  {
+    tag: "IFAD Mandate",
+    q: "Which international financial institution of the United Nations is the ONLY multilateral development agency dedicated exclusively to rural poverty eradication and food security?",
+    opts: [
+      "International Fund for Agricultural Development (IFAD)",
+      "World Bank",
+      "International Monetary Fund (IMF)",
+      "United Nations Development Programme (UNDP)"
+    ],
+    ans: 0,
+    exp: "IFAD (founded in 1977 in Rome) focuses uniquely and exclusively on rural agricultural economies and smallholders."
+  },
+  {
+    tag: "WFP Humanitarian Educational Game",
+    q: "The World Food Programme (WFP, 1961), the world's largest humanitarian agency, developed which famous educational video game on food crisis response?",
+    opts: ["Food Force", "AgriSim", "Hunger Hero", "Farm Rescue"],
+    ans: 0,
+    exp: "WFP developed the humanitarian simulation video game 'Food Force' to educate youth about emergency food delivery."
+  },
+
+  // Page 494 (AESA, ISNAR, CGIAR, IDRC)
+  {
+    tag: "AESA Regional Network",
+    q: "Agricultural Extension in South Asia (AESA), founded in 2013 under GFRAS, is hosted and managed at which institute?",
+    opts: [
+      "Centre for Research on Innovation and Science Policy (CRISP), Hyderabad",
+      "MANAGE, Hyderabad",
+      "IARI, New Delhi",
+      "APAARI, Bangkok"
+    ],
+    ans: 0,
+    exp: "AESA is housed at CRISP, Hyderabad as a dedicated network for Extension and Advisory Services (EAS)."
+  },
+  {
+    tag: "ISNAR Headquarters Shift",
+    q: "The International Service for National Agricultural Research (ISNAR), established in 1979, was headquartered at The Hague until 2004, after which its research programs moved to:",
+    opts: ["Addis Ababa, Ethiopia", "Rome, Italy", "Nairobi, Kenya", "Washington D.C., USA"],
+    ans: 0,
+    exp: "In 2004, ISNAR ceased operations at The Hague and its mandate was incorporated into IFPRI in Addis Ababa, Ethiopia."
+  },
+  {
+    tag: "CGIAR Consortium",
+    q: "The CGIAR (Consultative Group on International Agricultural Research), founded in 1971, unites how many international agricultural research centers globally?",
+    opts: ["15 centers", "5 centers", "25 centers", "8 centers"],
+    ans: 0,
+    exp: "CGIAR is a global partnership uniting 15 specialized international agricultural research centers."
+  },
+  {
+    tag: "IDRC Parent Organization",
+    q: "The International Development Research Centre (IDRC, founded in 1970 in Ottawa) functions under which parent government body?",
+    opts: ["Global Affairs Canada", "US Federal Government", "UN Economic and Social Council", "European Union"],
+    ans: 0,
+    exp: "IDRC is a Canadian Crown corporation operating under Global Affairs Canada."
+  },
+
+  // Page 495 (USAID, UNDP, UNO, WTO)
+  {
+    tag: "USAID Establishment",
+    q: "The United States Agency for International Development (USAID) was founded by executive order under President John F. Kennedy on:",
+    opts: ["3rd November 1961", "24th October 1945", "1st January 1995", "16th October 1945"],
+    ans: 0,
+    exp: "USAID was established on November 3, 1961 by the Foreign Assistance Act."
+  },
+  {
+    tag: "UNDP Headquarters",
+    q: "The United Nations Development Programme (UNDP, founded on 22nd November 1961) is headquartered in:",
+    opts: ["New York, USA", "Geneva, Switzerland", "Rome, Italy", "Vienna, Austria"],
+    ans: 0,
+    exp: "UNDP is headquartered in New York City and leads UN global development and poverty eradication efforts."
+  },
+  {
+    tag: "United Nations Charter Members",
+    q: "The United Nations (UN) was founded on 24th October 1945 by how many original founder member countries (including India)?",
+    opts: ["50 (or 51 with Poland)", "100", "25", "193"],
+    ans: 0,
+    exp: "The UN was founded in 1945 by 50 signatory nations at the San Francisco Conference (India was an original signatory)."
+  },
+  {
+    tag: "WTO Ministerial Conference Interval",
+    q: "The top-level decision-making body of the World Trade Organization (WTO), the Ministerial Conference, usually convenes every:",
+    opts: ["Two years", "Five years", "One year", "Six months"],
+    ans: 0,
+    exp: "The WTO Ministerial Conference is the apex governing body and meets at least once every two years."
+  },
+
+  // Page 496 (CABI & WTO Subsidy Boxes)
+  {
+    tag: "CABI Headquarters & Founder",
+    q: "The Centre for Agriculture and Bioscience International (CABI, founded in 1910) is headquartered in Wallingford, UK and was founded by:",
+    opts: ["Sir Guy Marshall", "Tim Berners-Lee", "David Beasley", "Qu Dongyu"],
+    ans: 0,
+    exp: "CABI was established in 1910 through the initiative of Sir Guy Marshall."
+  },
+  {
+    tag: "WTO Green Box Subsidies",
+    q: "Under WTO Agreement on Agriculture regulations, 'Green Box' subsidies are defined as supports that:",
+    opts: [
+      "Do not distort trade, or at most cause minimal distortion (e.g., agricultural research, training, pest control, disaster relief)",
+      "Directly incentivize excessive output through market price supports",
+      "Are completely banned in all democratic countries",
+      "Require farmers to reduce acreage by 50%"
+    ],
+    ans: 0,
+    exp: "Green Box subsidies cause no or minimal trade distortion and are exempt from reduction commitments."
+  },
+  {
+    tag: "WTO Amber Box Subsidies",
+    q: "Domestic agricultural supports that directly distort international trade by encouraging surplus production (e.g., Minimum Support Price (MSP), subsidized electricity, fertilizer) fall under the:",
+    opts: ["Amber Box", "Green Box", "Blue Box", "Red Box"],
+    ans: 0,
+    exp: "The Amber Box includes trade-distorting domestic price and input support measures subject to reduction limits."
+  },
+  {
+    tag: "WTO Blue Box Subsidies",
+    q: "What defines 'Blue Box' agricultural supports under the WTO framework?",
+    opts: [
+      "Production-limiting direct payments linked to fixed areas, yields, or livestock numbers",
+      "Direct consumer food stamp aid",
+      "Subsidies on exported basmati rice",
+      "Grants for setting up state agricultural universities"
+    ],
+    ans: 0,
+    exp: "Blue Box supports are Amber Box subsidies that require farmers to limit or cap production."
+  },
+  {
+    tag: "AoA Three Central Pillars",
+    q: "The Agreement on Agriculture (AoA, 1995) under WTO is structured around which three foundational pillars?",
+    opts: [
+      "Domestic Support, Market Access, and Export Subsidies",
+      "Production, Storage, and Marketing",
+      "Tariffs, Quotas, and Sanctions",
+      "Research, Extension, and Education"
+    ],
+    ans: 0,
+    exp: "The AoA disciplines agricultural trade policies across Domestic Support, Market Access, and Export Subsidies."
+  },
+
+  // Page 497 (IMF, EU, IADS, FAO Priority 1)
+  {
+    tag: "IMF Headquarters & Top Leadership",
+    q: "The International Monetary Fund (IMF, founded on 27th December 1945 in Washington) appointed who as its First Deputy Managing Director?",
+    opts: ["Gita Gopinath", "Kristalina Georgieva", "Ngozi Okonjo-Iweala", "Ursula von der Leyen"],
+    ans: 0,
+    exp: "Gita Gopinath serves as the First Deputy Managing Director of the IMF."
+  },
+  {
+    tag: "Winrock International Precursor",
+    q: "The International Agricultural Development Service (IADS), established in 1975 by the Rockefeller Foundation, merged with other centres in 1985 to create:",
+    opts: ["Winrock International", "CABI", "IFPRI", "CGIAR"],
+    ans: 0,
+    exp: "IADS merged with the Winrock International Livestock Center and the Agricultural Development Council to form Winrock International."
+  },
+  {
+    tag: "Farmers Water School (FWS)",
+    q: "The FAO-facilitated adaptation of Farmers Water Schools (FWS) on groundwater management and surface irrigation efficiency was implemented in:",
+    opts: ["Uttar Pradesh", "Punjab", "Tamil Nadu", "Maharashtra"],
+    ans: 0,
+    exp: "FAO supported the implementation of Farmers Water Schools (FWS) in Uttar Pradesh."
+  },
+  {
+    tag: "APFAMGS Project",
+    q: "The pioneering Andhra Pradesh Farmer Managed Groundwater Systems (APFAMGS) project scaled up hydrological literacy for farmers in:",
+    opts: ["Rainfed and drought-prone areas", "Canal command delta plains", "Himalayan orchards", "Mangrove wetlands"],
+    ans: 0,
+    exp: "APFAMGS empowered farmers to measure groundwater and adapt cropping systems in rainfed Andhra Pradesh."
+  },
+
+  // Page 498 (FAO Priority Areas & BOBLME)
+  {
+    tag: "FOCUS Project Northeast",
+    q: "The IFAD-funded FOCUS project in Nagaland and Mizoram focuses on improving which traditional farming practice to make it climate-resilient?",
+    opts: ["Jhum (shifting) cultivation", "Wetland terraced rice", "Tea monoculture", "Rubber plantation"],
+    ans: 0,
+    exp: "FOCUS promotes ecological and sustainable enhancements in traditional Jhum (slash-and-burn) agroforestry systems."
+  },
+  {
+    tag: "BOBLME Marine Project",
+    q: "The Bay of Bengal Large Marine Ecosystem (BOBLME) project was initiated in March 2019 by FAO and IUCN, linking how many coastal littoral nations?",
+    opts: ["8 nations", "4 nations", "12 nations", "2 nations"],
+    ans: 0,
+    exp: "BOBLME brings together 8 countries: Bangladesh, India, Indonesia, Malaysia, Maldives, Myanmar, Sri Lanka, and Thailand."
+  },
+  {
+    tag: "Nav Tejaswini Project",
+    q: "The Maharashtra Rural Women's Enterprise Development Project (Nav Tejaswini), funded by IFAD, is designed to enable:",
+    opts: [
+      "One million poor rural households to establish sustainable micro-enterprises and market linkages",
+      "100 farmers to purchase combines",
+      "Universal tractor licensing",
+      "Free distribution of milk boilers"
+    ],
+    ans: 0,
+    exp: "Nav Tejaswini targets 1 million poor rural women-headed households to scale up micro-enterprises in Maharashtra."
+  },
+  {
+    tag: "LAMP Meghalaya",
+    q: "The Livelihoods and Access to Markets Project (LAMP), funded by IFAD in Meghalaya, establishes state-wide:",
+    opts: [
+      "Enterprise Facilitation Centers (EFCs)",
+      "Private seed breeding stations",
+      "Pesticide manufacturing labs",
+      "Commercial dairy monopolies"
+    ],
+    ans: 0,
+    exp: "Meghalaya's LAMP project operationalizes grassroots Enterprise Facilitation Centers (EFCs)."
+  },
+
+  // Page 499 (BRICS, SAARC, OPEC, BIMSTEC)
+  {
+    tag: "BRICS Coining & Bank Headquarters",
+    q: "The acronym 'BRIC' was coined in 2001 by Jim O'Neill. The New Development Bank (NDB) established by BRICS is headquartered in:",
+    opts: ["Shanghai, China", "Beijing, China", "New Delhi, India", "Moscow, Russia"],
+    ans: 0,
+    exp: "The New Development Bank (BRICS Bank) is headquartered in Shanghai, China."
+  },
+  {
+    tag: "SAARC Agriculture Centre (SAC)",
+    q: "The South Asian Association for Regional Cooperation (SAARC, founded in 1985 in Dhaka, secretariat in Kathmandu) houses its regional SAARC Agriculture Centre in:",
+    opts: ["Dhaka, Bangladesh", "New Delhi, India", "Colombo, Sri Lanka", "Islamabad, Pakistan"],
+    ans: 0,
+    exp: "The specialized SAARC Agriculture Centre (SAC) is located in Dhaka, Bangladesh."
+  },
+  {
+    tag: "OPEC Headquarters",
+    q: "The Organization of the Petroleum Exporting Countries (OPEC), founded in 1960, maintains its permanent headquarters in:",
+    opts: ["Vienna, Austria", "Geneva, Switzerland", "Riyadh, Saudi Arabia", "Dubai, UAE"],
+    ans: 0,
+    exp: "OPEC is headquartered in Vienna, Austria."
+  },
+  {
+    tag: "BIMSTEC Secretariat",
+    q: "The Bay of Bengal Initiative for Multi-Sectoral Technical and Economic Cooperation (BIMSTEC, established in 1997) has its permanent secretariat in:",
+    opts: ["Dhaka, Bangladesh", "Bangkok, Thailand", "New Delhi, India", "Colombo, Sri Lanka"],
+    ans: 0,
+    exp: "The BIMSTEC secretariat is situated in Dhaka, Bangladesh."
+  },
+
+  // Page 500 (G4, ASEAN, G20, QUAD, I2U2)
+  {
+    tag: "G4 Nations Alignment",
+    q: "The 'G4 nations'—a diplomatic coalition mutually supporting bids for permanent seats on the UN Security Council—consist of:",
+    opts: [
+      "Brazil, Germany, India, and Japan",
+      "USA, UK, France, and Russia",
+      "China, India, Pakistan, and Russia",
+      "Canada, Australia, New Zealand, and UK"
+    ],
+    ans: 0,
+    exp: "The G4 grouping comprises Brazil, Germany, India, and Japan."
+  },
+  {
+    tag: "ASEAN Membership Status",
+    q: "The Association of Southeast Asian Nations (ASEAN, established in 1967 in Bangkok) has 10 member states. What is India's formal membership status?",
+    opts: [
+      "India is NOT a member state of ASEAN (holds dialogue partner status)",
+      "India is a founding member",
+      "India became a permanent member in 2005",
+      "India leads the ASEAN council"
+    ],
+    ans: 0,
+    exp: "India is not an ASEAN member, but maintains strategic dialogue partnership and trade agreements."
+  },
+  {
+    tag: "G20 Inception & Presidency",
+    q: "The Group of Twenty (G20) was founded on 26th September 1999. India hosted the historic 18th G20 Heads of State and Government Summit in:",
+    opts: ["New Delhi (September 2023)", "Mumbai", "Bangalore", "Goa"],
+    ans: 0,
+    exp: "The 18th G20 Summit was held in New Delhi on 9-10 September 2023 under India's G20 Presidency."
+  },
+  {
+    tag: "QUAD Security Dialogue",
+    q: "The Quadrilateral Security Dialogue (QUAD), initiated in 2007, comprises which four democratic partners?",
+    opts: [
+      "Australia, India, Japan, and the United States",
+      "India, China, Russia, and South Africa",
+      "USA, UK, Canada, and Australia",
+      "India, Israel, UAE, and USA"
+    ],
+    ans: 0,
+    exp: "The QUAD is an informal strategic forum comprising Australia, India, Japan, and the USA."
+  },
+  {
+    tag: "I2U2 West Asian Quad",
+    q: "The I2U2 grouping, formed following the Abraham Accords to develop food parks and clean energy in India, brings together:",
+    opts: [
+      "India, Israel, United Arab Emirates (UAE), and the United States (USA)",
+      "India, Indonesia, Ukraine, and Uganda",
+      "Iran, Iraq, UK, and USA",
+      "Italy, Ireland, Uruguay, and Uzbekistan"
+    ],
+    ans: 0,
+    exp: "I2U2 comprises India, Israel, UAE, and the USA."
+  },
+
+  // Page 501 (Founding Member Summary & MANAGE)
+  {
+    tag: "India's Founding Membership",
+    q: "India is an original founding member state of all of the following international bodies, EXCEPT:",
+    opts: ["ASEAN", "United Nations (UN)", "World Trade Organization (WTO)", "IMF and World Bank"],
+    ans: 0,
+    exp: "India is a founding member of UN, WTO, IMF, World Bank, and SAARC, but NOT of ASEAN, G-7, or OPEC."
+  },
+  {
+    tag: "MANAGE Inception & Headquarters",
+    q: "The National Institute of Agricultural Extension Management (MANAGE) was established in 1987 in:",
+    opts: ["Hyderabad, Telangana", "New Delhi", "Pune, Maharashtra", "Bangalore, Karnataka"],
+    ans: 0,
+    exp: "MANAGE was set up in 1987 in Rajendranagar, Hyderabad as an apex agricultural management institute."
+  },
+  {
+    tag: "DAESI Course Duration",
+    q: "The Diploma in Agricultural Extension Services for Input Dealers (DAESI), launched by MANAGE in 2003, is conducted over what duration?",
+    opts: ["One-year diploma program", "Two-year degree", "One-week workshop", "Three-month certificate"],
+    ans: 0,
+    exp: "DAESI is a structured one-year course training input dealers into professional para-extensionists."
+  },
+  {
+    tag: "NNAJ-MANAGE Initiative",
+    q: "The National Network of Agri Journalists (NNAJ) was launched by MANAGE to provide an interactive forum for:",
+    opts: [
+      "Farm journalists, mass media specialists, and agricultural editors",
+      "Tractor mechanics",
+      "Corporate fertilizer marketing boards",
+      "Foreign export clearing agents"
+    ],
+    ans: 0,
+    exp: "NNAJ was organized by MANAGE to build professional capacity in farm journalism."
+  },
+  {
+    tag: "SEVA-MANAGE Purpose",
+    q: "The 'SEVA-MANAGE' (Service Extension through Voluntary Association) initiative was launched to mobilize:",
+    opts: [
+      "Retired senior agricultural professionals and scientists to contribute to agricultural development",
+      "School children for tree planting",
+      "Commercial software developers",
+      "Input traders"
+    ],
+    ans: 0,
+    exp: "SEVA-MANAGE utilizes the expertise and energy of retired agricultural professionals."
+  },
+  {
+    tag: "AC&ABC Scheme Implementation",
+    q: "Under the Agri-Clinics and Agri-Business Centres (ACABC) scheme launched in 2002, who designs the 2-month training curriculum and coordinates nodal centers?",
+    opts: ["MANAGE, Hyderabad", "NABARD", "IARI, New Delhi", "ICAR Extension Division"],
+    ans: 0,
+    exp: "MANAGE is the national implementing and coordinating organization for ACABC training."
+  },
+
+  // Page 502 (NAARM, NIF, NITI Aayog, PPVFRA)
+  {
+    tag: "NAARM Inception & ARS Training",
+    q: "The National Academy of Agricultural Research Management (NAARM, 1976, Hyderabad) conducts mandatory Foundation Courses (FOCARS) for:",
+    opts: [
+      "Newly recruited scientists of the Agricultural Research Service (ARS)",
+      "Village agricultural input dealers",
+      "Civil service district magistrates",
+      "Private agri-business salesmen"
+    ],
+    ans: 0,
+    exp: "NAARM delivers the foundational training (FOCARS) for entry-level ICAR ARS scientists."
+  },
+  {
+    tag: "National Innovation Foundation (NIF)",
+    q: "The National Innovation Foundation (NIF), established in 2000 to validate and scale grassroots technologies and traditional knowledge, is located in:",
+    opts: ["Gandhinagar, Gujarat", "New Delhi", "Pune, Maharashtra", "Hyderabad, Telangana"],
+    ans: 0,
+    exp: "NIF is headquartered in Grambharti, Amrapur, Gandhinagar, Gujarat under DST."
+  },
+  {
+    tag: "NITI Aayog Inception",
+    q: "The National Institution for Transforming India (NITI Aayog) replaced the Planning Commission on:",
+    opts: ["1 January 2015", "15 August 2014", "2 October 2016", "26 January 2015"],
+    ans: 0,
+    exp: "NITI Aayog was formally constituted by a Union Cabinet resolution on January 1, 2015."
+  },
+  {
+    tag: "NITI Aayog 7 Pillars",
+    q: "Which of the following is NOT one of the 7 official pillars of effective governance guiding NITI Aayog?",
+    opts: [
+      "Bureaucratic Centralization",
+      "Pro-people and Pro-activity",
+      "Participation and Empowering",
+      "Inclusion of all and Transparency"
+    ],
+    ans: 0,
+    exp: "NITI Aayog's 7 pillars are Pro-people, Pro-activity, Participation, Empowering, Inclusion of all, Equality, and Transparency."
+  },
+  {
+    tag: "PPVFRA Enactment",
+    q: "The Protection of Plant Varieties and Farmers' Rights Authority (PPVFRA) was established in New Delhi under the PPVFR Act passed in:",
+    opts: ["2001", "1995", "1970", "2010"],
+    ans: 0,
+    exp: "The PPV&FR Act was enacted in 2001 to recognize and grant intellectual property rights to breeders and traditional farmers."
+  },
+
+  // Page 503 (Technology Definition & Components)
+  {
+    tag: "Technology Defined",
+    q: "In extension science, Technology is defined as 'a design for instrumental action that reduces uncertainty in cause-effect relationships', consisting of which two components?",
+    opts: [
+      "Hardware (physical tool) and Software (knowledge base for the tool)",
+      "Theory and Hypothesis",
+      "Seed and Fertilizer",
+      "Plow and Tractor"
+    ],
+    ans: 0,
+    exp: "Technology consists of a material Hardware component (tool) and a cognitive Software component (know-how)."
+  },
+  {
+    tag: "Technology Cluster",
+    q: "A package of distinguishable, interrelated practices perceived and adopted as a single technological bundle (e.g., Integrated Farming System) is a:",
+    opts: ["Technology Cluster / Innovation Package", "Material Technology", "Discrete Technology", "Single-Practice Unit"],
+    ans: 0,
+    exp: "A technology cluster consists of interrelated components grouped together as an integrated package."
+  },
+  {
+    tag: "Material vs Knowledge Technology",
+    q: "While improved hybrid seeds, vaccines, and power tillers are Material Technologies, nutrient management and pruning skills are:",
+    opts: ["Knowledge-based Technologies", "Hardware Technologies", "Capital Goods", "Static Inputs"],
+    ans: 0,
+    exp: "Procedural skills, management practices, and agronomic knowledge are classified as Knowledge-based Technologies."
+  },
+  {
+    tag: "Extension Entry in Innovation Process",
+    q: "In the 7-stage Technology Development and Innovation Process, the formal extension function begins from which stage onwards?",
+    opts: [
+      "Technology testing onwards (Technology Assessment and Refinement)",
+      "Basic laboratory synthesis",
+      "Greenhouse pot trials",
+      "Patent filing"
+    ],
+    ans: 0,
+    exp: "The extension interface commences once technologies are ready for on-farm testing, assessment, and refinement."
+  },
+  {
+    tag: "TAR Formulation",
+    q: "Technology Assessment and Refinement (TAR) is conceptually composed of which three stages?",
+    opts: [
+      "Technology Testing + Technology Adaptation + Technology Integration",
+      "Technology Generation + Basic Research + Laboratory Trial",
+      "Commercialization + Sale + Export",
+      "Publicity + Advertising + Marketing"
+    ],
+    ans: 0,
+    exp: "TAR combines Technology Testing, Adaptation, and Integration to validate options for specific agro-ecological niches."
+  },
+
+  // Page 504 (Technology Management, Backstopping, AKIS)
+  {
+    tag: "Technology Gap",
+    q: "The measurable difference between the recommended scientific practices and the actual level of field adoption by farmers is the:",
+    opts: ["Technology Gap", "Yield Gap", "Research Gap", "Information Lag"],
+    ans: 0,
+    exp: "Technology Gap quantifies the shortfall in field adoption against recommended scientific packages."
+  },
+  {
+    tag: "Technology Backstopping",
+    q: "The continuous supply of updated technical information, input packages, and expert backup by research institutes to extension personnel to combat technology fatigue is:",
+    opts: ["Technology Backstopping", "Technology Fatigue", "Technology Assessment", "Technology Cluster"],
+    ans: 0,
+    exp: "Technology backstopping provides institutional technical support to field extension workers."
+  },
+  {
+    tag: "AKIS Genesis",
+    q: "The conceptual framework of Agricultural Knowledge and Information Systems (AKIS) was formulated in 1980 at Berlin Technical University by:",
+    opts: ["Uwe Jens Nagel", "Niels Röling", "Robert Chambers", "Everett Rogers"],
+    ans: 0,
+    exp: "Uwe Jens Nagel established the AKIS system concept in 1980."
+  },
+  {
+    tag: "NARS vs AKIS vs AIS",
+    q: "While NARS focuses on national research agencies, and AKIS integrates research, extension, and farmers for knowledge delivery, the Agricultural Innovation System (AIS):",
+    opts: [
+      "Strengthens the capacity to innovate across all public and private actors throughout the production and marketing value chain",
+      "Eliminates farmer participation",
+      "Relies solely on government gazettes",
+      "Operates without agricultural universities"
+    ],
+    ans: 0,
+    exp: "AIS is an interactive, multi-actor network encompassing research, businesses, NGOs, and value chain actors."
+  },
+
+  // Page 505 (Indigenous Technical Knowledge - ITK)
+  {
+    tag: "ITK Defined",
+    q: "The cumulative body of knowledge, practices, and beliefs developed through historical interaction with the local environment is termed:",
+    opts: [
+      "Indigenous Technical Knowledge (ITK)",
+      "Scientific Paradigm",
+      "Exogenous Technology",
+      "Basic Technology"
+    ],
+    ans: 0,
+    exp: "ITK encompasses traditional practices, community wisdom, and local knowledge systems developed over generations."
+  },
+  {
+    tag: "ITK Validation Pathway",
+    q: "What is the correct sequential order of stages for transitioning an indigenous practice into widespread scientific application?",
+    opts: [
+      "Document the ITKs -> Validate for scientific logic -> Refine for applicability -> Protect/Patent -> Promote use",
+      "Promote use -> Document -> Refine -> Patent -> Validate",
+      "Patent -> Document -> Promote -> Validate -> Refine",
+      "Validate -> Promote -> Document -> Refine -> Patent"
+    ],
+    ans: 0,
+    exp: "The ITK progression moves from documentation to scientific validation, refinement, IP protection, and dissemination."
+  },
+  {
+    tag: "Reasons for ITK Documentation",
+    q: "Documenting indigenous traditional knowledge in agriculture serves all of the following critical purposes, EXCEPT:",
+    opts: [
+      "Enabling commercial firms to patent local community practices without benefit sharing",
+      "Understanding scientific rationale and generating new research hypotheses",
+      "Protecting traditional knowledge as prior art against biopiracy",
+      "Restoring cultural pride and validating farmer wisdom"
+    ],
+    ans: 0,
+    exp: "Documentation establishes prior art to protect indigenous resources from biopiracy, not to facilitate exploitation."
+  },
+  {
+    tag: "Quantification of ITK",
+    q: "Which participatory tool is combined with semi-structured interviews to elicit numerical scoring of traditional practices from experienced farmers?",
+    opts: ["Matrix Ranking and Scoring", "Transect walk", "Social map", "Timeline"],
+    ans: 0,
+    exp: "Matrix ranking allows farmers to evaluate and quantify ITK practices across multiple criteria."
+  },
+
+  // Page 506 (Farmer Producer Organizations - FPOs)
+  {
+    tag: "10,000 FPOs Central Target",
+    q: "The Central Sector Scheme for the 'Formation and Promotion of 10,000 FPOs' targets the creation of 10,000 sustainable FPOs by:",
+    opts: ["2027-28", "2023-24", "2035-36", "2030-31"],
+    ans: 0,
+    exp: "The Government of India launched the promotion of 10,000 FPOs with operational milestones extending to 2027-28."
+  },
+  {
+    tag: "Producer Companies Legislation",
+    q: "The legal concept and statutory framework for 'Producer Companies' was incorporated into the Indian Companies Act in:",
+    opts: ["2002 (Part IXA)", "1956", "2013", "1991"],
+    ans: 0,
+    exp: "Part IXA was inserted into the Companies Act in 2002 to enable farmer-owned Producer Companies."
+  },
+  {
+    tag: "FPO Single Window: SFAC",
+    q: "The central nodal agency providing equity grant matching and credit guarantee funds to FPOs under DAC&FW is the:",
+    opts: [
+      "Small Farmers' Agribusiness Consortium (SFAC)",
+      "APEDA",
+      "FCI",
+      "NCDC"
+    ],
+    ans: 0,
+    exp: "SFAC manages equity grants, credit guarantees, and technical facilitation for FPOs."
+  },
+  {
+    tag: "NABARD PRODUCE Fund",
+    q: "The 'PRODUCE' Fund (Producers Organization Development and Upliftment Corpus) was created in NABARD in 2014-15 with a corpus of:",
+    opts: ["Rs. 200 Crore", "Rs. 1,000 Crore", "Rs. 50 Crore", "Rs. 5,000 Crore"],
+    ans: 0,
+    exp: "The PRODUCE Fund was established in NABARD in 2014-15 with a corpus of Rs. 200 Crore to incubate new FPOs."
+  },
+  {
+    tag: "FPO Junction",
+    q: "The dedicated digital knowledge portal developed by NABARD in collaboration with GIZ (C-SASA) for FPO capacity building is:",
+    opts: ["FPO Junction", "e-NAM Portal", "Kisan Sarathi", "Kisan Suvidha"],
+    ans: 0,
+    exp: "FPO Junction is an open-access platform supporting FPO promotion, compliance, and management."
+  },
+  {
+    tag: "MANAGE-FPO Academy",
+    q: "The 'MANAGE-FPO Academy' was established to provide capacity building, policy research, and executive training for:",
+    opts: [
+      "FPO Board of Directors, Chief Executive Officers (CEOs), and promoting agencies",
+      "Tractor manufacturers",
+      "Commercial bank tellers",
+      "Foreign export agents"
+    ],
+    ans: 0,
+    exp: "The MANAGE-FPO Academy trains CEOs, board members, and resource institutions in agribusiness governance."
+  },
+
+  // Page 506-507 (DFI Committee & Extension Density)
+  {
+    tag: "DFI Extensionist-to-Farmer Ratios",
+    q: "According to the Ashok Dalwai Committee on Doubling Farmers' Income (DFI), what are the recommended ratios of Extension Officers to Farmers in Hilly, Irrigated, and Rainfed tracts respectively?",
+    opts: [
+      "Hilly: 1:400; Irrigated: 1:750; Rainfed: 1:1000",
+      "Hilly: 1:1000; Irrigated: 1:500; Rainfed: 1:200",
+      "Uniformly 1:100 across all regions",
+      "Hilly: 1:100; Irrigated: 1:2000; Rainfed: 1:5000"
+    ],
+    ans: 0,
+    exp: "The DFI Committee established density norms of 1:400 for hills, 1:750 for irrigated tracts, and 1:1000 for rainfed ecologies."
+  },
+  {
+    tag: "Ashok Dalwai Committee Submission",
+    q: "The Inter-Ministerial Committee on Doubling Farmers' Income (DFI), constituted in April 2016 under Dr. Ashok Dalwai, submitted its report in:",
+    opts: ["September 2018 (recommending a 7-point strategy)", "January 2015", "December 2020", "October 2016"],
+    ans: 0,
+    exp: "The DFI Committee submitted its 14-volume comprehensive report in September 2018."
+  },
+  {
+    tag: "DFI Seven Pillars",
+    q: "Which of the following is NOT one of the 7 pillars identified by the DFI Committee to double farm income?",
+    opts: [
+      "Compulsory collectivization of private farmland",
+      "Improvement in crop and livestock productivity",
+      "Resource use efficiency and saving cost of production",
+      "Diversification toward high-value crops and non-farm employment"
+    ],
+    ans: 0,
+    exp: "The DFI pillars focus on productivity, efficiency, cropping intensity, diversification, real prices, and non-farm avenues."
+  },
+  {
+    tag: "Privatized Extension Concept",
+    q: "Privatization of agricultural extension services is characterized by:",
+    opts: [
+      "Extension services delivered by private agents for which farmers pay a fee for service",
+      "Abolishing all private fertilizer shops",
+      "Providing 100% free government input packages",
+      "Banning corporate agribusiness"
+    ],
+    ans: 0,
+    exp: "Private extension operates on cost recovery and fee-for-service models delivered by non-state actors."
+  },
+
+  // Page 507-508 (Public Private Partnerships & Organic Farming)
+  {
+    tag: "PPP Ranking in India",
+    q: "Which Indian state has the HIGHEST number of operational Public-Private Partnership (PPP) projects in agriculture?",
+    opts: ["Maharashtra", "Tamil Nadu", "Uttar Pradesh", "Karnataka"],
+    ans: 0,
+    exp: "Maharashtra leads India with the highest concentration of operational agricultural PPP initiatives."
+  },
+  {
+    tag: "India's First 100% Organic State",
+    q: "Which state was declared as India's (and the world's) first 100% organic state on 18th January 2016?",
+    opts: ["Sikkim", "Uttarakhand", "Kerala", "Meghalaya"],
+    ans: 0,
+    exp: "Sikkim was formally declared India's first fully organic state on January 18, 2016."
+  },
+  {
+    tag: "India's Organic Farming Rankings",
+    q: "Globally, what is India's rank in terms of total certified Organic Producers versus total organically cultivated land area?",
+    opts: [
+      "1st rank in Organic Producers; 4th rank in Organic Area",
+      "1st rank in Area; 10th rank in Producers",
+      "10th rank in both Area and Producers",
+      "5th rank in Producers; 1st rank in Area"
+    ],
+    ans: 0,
+    exp: "India ranks 1st globally in number of organic producers and 4th in certified organic land acreage."
+  },
+  {
+    tag: "Largest Certified Organic State",
+    q: "Which Indian state has the LARGEST cultivated area under certified organic farming (accounting for over 27% of India's total)?",
+    opts: ["Madhya Pradesh", "Rajasthan", "Maharashtra", "Sikkim"],
+    ans: 0,
+    exp: "Madhya Pradesh holds the largest certified organic cultivated area (approx. 0.76 million hectares)."
+  },
+  {
+    tag: "Largest Organic Acreage Nation",
+    q: "Which country in the world possesses the largest land area under organic farming (over 35 million hectares)?",
+    opts: ["Australia", "Argentina", "India", "USA"],
+    ans: 0,
+    exp: "Australia holds the largest certified organic area in the world, dominated by extensive pastoral grazing lands."
+  },
+  {
+    tag: "World's First Organic Country",
+    q: "Which Himalayan sovereign nation adopted a national policy to become the world's first 100% organic country?",
+    opts: ["Bhutan", "Nepal", "Mongolia", "Sri Lanka"],
+    ans: 0,
+    exp: "Bhutan committed nationally to transitioned 100% of its farming to organic production."
+  },
+  {
+    tag: "Largest Exported Organic Product",
+    q: "In terms of financial export value from India, which commodity group ranks FIRST in organic exports?",
+    opts: ["Processed Food Products", "Oilseeds", "Cereals and Millets", "Spices and Condiments"],
+    ans: 0,
+    exp: "Processed food products account for the largest share of Indian organic export earnings."
+  },
+  {
+    tag: "Organic Spices Seed Parks",
+    q: "India's first two specialized organic spice seed parks for Saunf (fennel) and Jeera (cumin) were sanctioned in:",
+    opts: [
+      "Banaskantha and Patan districts of Gujarat",
+      "Jodhpur and Nagaur in Rajasthan",
+      "Guntur in Andhra Pradesh",
+      "Kottayam in Kerala"
+    ],
+    ans: 0,
+    exp: "Organic spice seed parks were set up in Gujarat (fennel in Banaskantha and cumin in Patan)."
+  },
+
+  // Page 508-509 (ZBNF & Organic Policies)
+  {
+    tag: "ZBNF: Four Core Pillars",
+    q: "Zero Budget Natural Farming (ZBNF), pioneered by Subhash Palekar, is built on which four core agronomic preparations?",
+    opts: [
+      "Jeevamrutha, Bijamrita, Acchadana (Mulching), and Whapasa (Moisture-Aeration)",
+      "NPK, Urea, DAP, and Potash",
+      "Compost, Vermicompost, Bio-gas, and Slurry",
+      "Plowing, Harrowing, Leveling, and Weeding"
+    ],
+    ans: 0,
+    exp: "ZBNF relies on Jeevamrutha, Bijamrita (seed treatment), Acchadana (mulching), and Whapasa (soil aeration)."
+  },
+  {
+    tag: "Whapasa Defined",
+    q: "In Zero Budget Natural Farming principles, 'Whapasa' represents the micro-condition in soil where there is an optimal presence of:",
+    opts: [
+      "Both air molecules and water vapor molecules in soil pores",
+      "100% standing flood water",
+      "Pure dry dust without moisture",
+      "Chemical pesticide residue"
+    ],
+    ans: 0,
+    exp: "Whapasa is the soil condition where both air and water vapor coexist, minimizing irrigation water needs."
+  },
+  {
+    tag: "First State with Organic Agriculture Act",
+    q: "Which state was the first in India to enact an official Organic Agriculture Act and policy?",
+    opts: ["Uttarakhand", "Sikkim", "Himachal Pradesh", "Kerala"],
+    ans: 0,
+    exp: "Uttarakhand was the first Indian state to formally legislate an Organic Agriculture Act."
+  },
+  {
+    tag: "NPOP Certification Body",
+    q: "The National Programme for Organic Production (NPOP) certification scheme, regulating export standards, is administered by:",
+    opts: [
+      "APEDA (Ministry of Commerce and Industry, 2001)",
+      "ICAR",
+      "FSSAI",
+      "Directorate of Plant Protection"
+    ],
+    ans: 0,
+    exp: "NPOP was launched in 2001 and is administered by APEDA under the Ministry of Commerce."
+  },
+  {
+    tag: "PGS-India Scheme",
+    q: "The Participatory Guarantee System for India (PGS-India) certification, designed for domestic farmer groups under PKVY, is administered by the:",
+    opts: [
+      "Ministry of Agriculture & Farmers Welfare (via NCOF)",
+      "APEDA",
+      "Export Inspection Council",
+      "Bureau of Indian Standards"
+    ],
+    ans: 0,
+    exp: "PGS-India is a peer-review certification for domestic organic clusters under DAC&FW and NCOF."
+  },
+  {
+    tag: "BPKP Scheme Launch",
+    q: "Bharatiya Prakritik Krishi Paddhati (BPKP), launched in 2020-21 as a sub-scheme of PKVY, provides financial assistance of Rs. 12,200/ha for 3 years to promote:",
+    opts: [
+      "On-farm biomass recycling, natural farming, and cow-dung-urine formulations",
+      "Chemical pesticide spraying",
+      "Synthetic urea manufacturing",
+      "Imported GMO seeds"
+    ],
+    ans: 0,
+    exp: "BPKP supports natural farming clusters emphasizing on-farm biomass recycling and cow-based formulations."
+  },
+  {
+    tag: "Highest BPKP Natural Farming Area",
+    q: "Under the BPKP initiative, which Indian state holds the largest area under natural farming practices (over 1 lakh ha)?",
+    opts: ["Andhra Pradesh", "Madhya Pradesh", "Chhattisgarh", "Kerala"],
+    ans: 0,
+    exp: "Andhra Pradesh leads in natural farming area coverage under the BPKP program."
+  },
+  {
+    tag: "NOFRI Location",
+    q: "The National Organic Farming Research Institute (NOFRI) of ICAR is located at:",
+    opts: ["Tadong, Gangtok (Sikkim)", "Dehradun, Uttarakhand", "Shimla, HP", "Shillong, Meghalaya"],
+    ans: 0,
+    exp: "ICAR established the National Organic Farming Research Institute at Gangtok, Sikkim."
+  },
+  {
+    tag: "National Centre for Organic Farming",
+    q: "The National Centre of Organic and Natural Farming (NCONF) is headquartered at:",
+    opts: ["Ghaziabad, Uttar Pradesh", "New Delhi", "Pune, Maharashtra", "Nagpur, Maharashtra"],
+    ans: 0,
+    exp: "NCONF (formerly NCOF) is located in Ghaziabad, Uttar Pradesh."
+  },
+  {
+    tag: "IIFSR Location",
+    q: "The Indian Institute of Farming Systems Research (ICAR-IIFSR), researching integrated and organic farming models, is located at:",
+    opts: ["Modipuram, Meerut (UP)", "Karnal, Haryana", "Patna, Bihar", "Jhansi, UP"],
+    ans: 0,
+    exp: "ICAR-IIFSR is located at Modipuram, Meerut, Uttar Pradesh."
+  },
+
+  // Additional Comprehensive Inquiries across Chapters 18 & 19
+  {
+    tag: "FAO Qu Dongyu Leadership",
+    q: "Dr. Qu Dongyu, who assumed office as the Director-General of the Food and Agriculture Organization (FAO) in 2019, hails from which nation?",
+    opts: ["China", "Japan", "South Korea", "Singapore"],
+    ans: 0,
+    exp: "Dr. Qu Dongyu of China was elected Director-General of the FAO."
+  },
+  {
+    tag: "IFPRI Three Pillars",
+    q: "The research and operational mandate of IFPRI is organized around which three primary pillars?",
+    opts: [
+      "Research, Capacity Strengthening, and Policy Communication",
+      "Production, Storage, and Marketing",
+      "Subsidies, Tariffs, and Taxes",
+      "Irrigation, Mechanization, and Seeds"
+    ],
+    ans: 0,
+    exp: "IFPRI delivers on its mission through research, capacity building, and policy outreach."
+  },
+  {
+    tag: "IFAD Leadership",
+    q: "Alvaro Lario serves as the President of which Rome-based United Nations specialized agency?",
+    opts: ["International Fund for Agricultural Development (IFAD)", "FAO", "WFP", "CGIAR"],
+    ans: 0,
+    exp: "Alvaro Lario is the President of IFAD."
+  },
+  {
+    tag: "WFP Nobel Peace Prize",
+    q: "The World Food Programme (WFP) was awarded the Nobel Peace Prize in 2020 for its efforts in:",
+    opts: [
+      "Combating hunger and preventing the use of hunger as a weapon in war and conflict",
+      "Developing high-yielding wheat varieties",
+      "Eradicating locust swarms in Africa",
+      "Constructing grain silos"
+    ],
+    ans: 0,
+    exp: "WFP received the 2020 Nobel Peace Prize for combating hunger in conflict zones globally."
+  },
+  {
+    tag: "WTO Headquarters & DG",
+    q: "The Director-General of the World Trade Organization (WTO, Geneva), Dr. Ngozi Okonjo-Iweala, is the first woman and first African to head the body, hailing from:",
+    opts: ["Nigeria", "Kenya", "South Africa", "Ghana"],
+    ans: 0,
+    exp: "Dr. Ngozi Okonjo-Iweala of Nigeria was appointed Director-General of the WTO in 2021."
+  },
+  {
+    tag: "CGIAR System Council",
+    q: "The Consortium of International Agricultural Research Centers (CGIAR) was founded in 1971 through joint sponsorship by the World Bank, FAO, UNDP, and the:",
+    opts: ["Ford and Rockefeller Foundations", "Commonwealth Secretariat", "European Union", "OECD"],
+    ans: 0,
+    exp: "CGIAR was established under sponsorship from the World Bank, FAO, UNDP, and the Ford/Rockefeller Foundations."
+  },
+  {
+    tag: "European Union Member States",
+    q: "As of 2023, how many European sovereign nation states comprise the European Union (EU, headquartered in Brussels)?",
+    opts: ["27 member states", "28 member states", "15 member states", "19 member states"],
+    ans: 0,
+    exp: "The European Union has 27 member states following the withdrawal of the United Kingdom."
+  },
+  {
+    tag: "BIMSTEC Member Countries",
+    q: "The Bay of Bengal Initiative for Multi-Sectoral Technical and Economic Cooperation (BIMSTEC) consists of how many member countries?",
+    opts: [
+      "7 member countries (Bangladesh, Bhutan, India, Myanmar, Nepal, Sri Lanka, Thailand)",
+      "5 member countries",
+      "10 member countries",
+      "12 member countries"
+    ],
+    ans: 0,
+    exp: "BIMSTEC unites 7 littoral and adjacent countries of the Bay of Bengal."
+  },
+  {
+    tag: "SAARC Member Nations",
+    q: "How many nations are currently full members of SAARC (South Asian Association for Regional Cooperation)?",
+    opts: [
+      "8 nations (Afghanistan, Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan, Sri Lanka)",
+      "6 nations",
+      "10 nations",
+      "5 nations"
+    ],
+    ans: 0,
+    exp: "SAARC has 8 member states following Afghanistan's admission in 2007."
+  },
+  {
+    tag: "G20 Member Composition",
+    q: "The G20 forum is composed of:",
+    opts: [
+      "19 sovereign countries + The European Union (and African Union admitted in 2023)",
+      "20 European nations exclusively",
+      "The G7 plus BRICS only",
+      "20 Asian economies"
+    ],
+    ans: 0,
+    exp: "The G20 comprises 19 countries plus the EU (and the AU admitted during New Delhi 2023)."
+  },
+  {
+    tag: "I2U2 Food Park Investment",
+    q: "Under the I2U2 initiative, which partner nation committed to invest USD 2 Billion to develop integrated food parks across India?",
+    opts: ["United Arab Emirates (UAE)", "Israel", "USA", "Japan"],
+    ans: 0,
+    exp: "The UAE committed $2 billion to develop integrated agrifood parks in Gujarat and Madhya Pradesh."
+  },
+  {
+    tag: "Certified Farm Advisor Program",
+    q: "The 'Certified Farm Advisor' and 'Certified Livestock Advisor' modular specialization programs for extension functionaries are run by:",
+    opts: ["MANAGE, Hyderabad", "NAARM", "EEI Nilokheri", "ICAR-CIWA"],
+    ans: 0,
+    exp: "MANAGE conducts the Certified Farm/Livestock Advisor courses to cultivate specialized subject-matter consultants."
+  },
+  {
+    tag: "MANAGE Journal",
+    q: "The half-yearly academic research periodical 'Journal of Agricultural Extension Management' is published by:",
+    opts: ["MANAGE, Hyderabad", "NAARM", "IARI", "DKMA"],
+    ans: 0,
+    exp: "The Journal of Agricultural Extension Management is published by MANAGE, Hyderabad."
+  },
+  {
+    tag: "NITI Aayog Leadership",
+    q: "In the statutory organization of NITI Aayog, who serves as the ex-officio Chairman?",
+    opts: ["Prime Minister of India", "Union Finance Minister", "Vice-Chairperson", "Cabinet Secretary"],
+    ans: 0,
+    exp: "The Prime Minister of India serves as the ex-officio Chairman of NITI Aayog."
+  },
+  {
+    tag: "NITI Aayog Agricultural Economist",
+    q: "Which distinguished agricultural economist has served as the Member (Agriculture) of NITI Aayog?",
+    opts: ["Prof. Ramesh Chand", "Dr. Ashok Gulati", "Dr. Y. K. Alagh", "Dr. Abhijit Sen"],
+    ans: 0,
+    exp: "Prof. Ramesh Chand is the Member overseeing agriculture at NITI Aayog."
+  },
+  {
+    tag: "PPVFRA Farmers Rights Award",
+    q: "The 'Plant Genome Saviour Community Award' instituted to honor farming communities conserving genetic landraces is conferred by:",
+    opts: ["PPV&FR Authority", "ICAR", "NBPGR", "Ministry of Environment"],
+    ans: 0,
+    exp: "PPVFRA confers the annual Plant Genome Saviour Community Awards to recognize grassroots conservationists."
+  },
+  {
+    tag: "Hardware Component of Technology",
+    q: "In technological taxonomy, an improved zero-till seed drill machine is an example of:",
+    opts: ["Hardware Component", "Software Component", "Knowledge-based Technology", "Static Theory"],
+    ans: 0,
+    exp: "Physical machines, tools, seeds, and equipment embody the Hardware component of technology."
+  },
+  {
+    tag: "Software Component of Technology",
+    q: "The operational calibration skills and herbicide application instructions needed to operate a seed drill embody the:",
+    opts: ["Software Component", "Hardware Component", "Dead Capital", "Physical Input"],
+    ans: 0,
+    exp: "The instructions, knowledge, and operational know-how form the Software component."
+  },
+  {
+    tag: "Technology Fatigue",
+    q: "The phenomenon where continuous use of a technology results in plateauing crop yields and declining factor productivity is termed:",
+    opts: ["Technology Fatigue", "Technology Gap", "Technology Backstopping", "Technology Refinement"],
+    ans: 0,
+    exp: "Technology fatigue describes stagnating marginal returns from intensive application of mature packages."
+  },
+  {
+    tag: "Stages of On-Farm Research",
+    q: "What is the correct sequence of stages in On-Farm Research (OFR)?",
+    opts: [
+      "Technology verification -> Technology refinement -> Technology evaluation -> Technology dissemination",
+      "Technology dissemination -> Technology verification -> Technology refinement",
+      "Technology evaluation -> Technology generation -> Laboratory testing",
+      "Technology refinement -> Patent filing -> Sale"
+    ],
+    ans: 0,
+    exp: "On-farm research moves through verification, participatory refinement, evaluation, and dissemination."
+  },
+  {
+    tag: "AKIS Actors Continuum",
+    q: "In Uwe Jens Nagel's AKIS paradigm, the traditional institutional triangle links which three actors?",
+    opts: [
+      "Agricultural Research, Agricultural Extension, and Farmers",
+      "Banks, Politicians, and Bureaucrats",
+      "Traders, Wholesalers, and Retailers",
+      "Machinery manufacturers, Chemical plants, and Exporters"
+    ],
+    ans: 0,
+    exp: "AKIS links the agricultural knowledge triad: Agricultural Research, Extension, and Farmers."
+  },
+  {
+    tag: "AIS Organizing Principle",
+    q: "While NARS organizes around 'using science to create inventions', the Agricultural Innovation System (AIS) organizes around:",
+    opts: [
+      "Putting new and existing knowledge into social and economic use through interactive partnerships",
+      "Publishing journal research papers exclusively",
+      "Distributing physical subsidies without training",
+      "Enforcing strict statutory laws"
+    ],
+    ans: 0,
+    exp: "AIS focuses on the creative, interactive utilization of knowledge across public and private value-chain actors."
+  },
+  {
+    tag: "UNESCO ITK Definition",
+    q: "UNESCO (2012) highlights that Indigenous Knowledge systems are maintained and developed by local communities through:",
+    opts: [
+      "Long historical interaction with their natural environment",
+      "Reading foreign academic textbooks",
+      "Watching satellite television",
+      "Purchasing commercial inputs"
+    ],
+    ans: 0,
+    exp: "ITK evolves through generations of empirical co-adaptation between communities and their local ecosystems."
+  },
+  {
+    tag: "Matrix Webbing in ITK",
+    q: "In participatory documentation of ITK, the field tool 'Matrix Webbing' is primarily used to explore:",
+    opts: [
+      "Complex interrelationships, multiple uses, and agro-ecological links of traditional plants and practices",
+      "The mathematical square root of rainfall",
+      "The physical depth of farm wells",
+      "The boundary stones of village lands"
+    ],
+    ans: 0,
+    exp: "Matrix webbing maps ecological connections, cultural meanings, and multiple utilities of indigenous resources."
+  },
+  {
+    tag: "PRODUCE Fund Sponsor",
+    q: "The Rs. 200 Crore PRODUCE Fund created in NABARD was financed through:",
+    opts: ["Government of India budgetary allocation", "World Bank grant", "FAO aid", "Commercial bank deposits"],
+    ans: 0,
+    exp: "The Union Budget established the Rs. 200 Crore PRODUCE Fund in NABARD in 2014-15."
+  },
+  {
+    tag: "PODF Fund Role",
+    q: "NABARD's Producers Organisation Development Fund (PODF) supports registered FPOs through:",
+    opts: [
+      "Credit facilitation, capacity building, and market linkage grants",
+      "Buying 100% of their equity shares",
+      "Direct police enforcement of bylaws",
+      "Exempting them from submitting financial audits"
+    ],
+    ans: 0,
+    exp: "PODF provides end-to-end financial assistance, business mentoring, and market linkages to mature FPOs."
+  },
+  {
+    tag: "Producer Company Governing Board",
+    q: "In an agricultural Producer Company registered under the Companies Act, voting rights among members are structured on which democratic principle?",
+    opts: [
+      "'One Member, One Vote' (irrespective of individual shareholding size)",
+      "'One Share, One Vote' (proportional to capital invested)",
+      "Only the largest landholder votes",
+      "Government officials vote on behalf of farmers"
+    ],
+    ans: 0,
+    exp: "Producer Companies operate on cooperative governance: one member holds one vote regardless of equity size."
+  },
+  {
+    tag: "DFI High-Value Crop Pillar",
+    q: "In the 7-point strategy of the Ashok Dalwai Committee, shifting acreage from food grains to fruits, vegetables, flowers, and spices is termed:",
+    opts: [
+      "Diversification towards high-value crops",
+      "Cropping intensity maximization",
+      "Resource use efficiency",
+      "Non-farm occupation drift"
+    ],
+    ans: 0,
+    exp: "Diversification toward high-value horticulture and dairy products is a primary pillar to accelerate farm income."
+  },
+  {
+    tag: "Ashok Dalwai Empowered Body",
+    q: "Following acceptance of the DFI Report, what high-level entity was established by the Government of India to monitor implementation progress?",
+    opts: [
+      "Empowered Body on Doubling Farmers' Income",
+      "National Security Council",
+      "Planning Commission Directorate",
+      "Rural Land Tribunal"
+    ],
+    ans: 0,
+    exp: "An Empowered Body chaired by Dr. Ashok Dalwai was constituted to monitor DFI policy implementation."
+  },
+  {
+    tag: "Fee-For-Service Extension Example",
+    q: "When a private agritech company charges a per-acre subscription fee to deliver drone spraying and soil analysis, it represents:",
+    opts: ["Privatized / Paid Extension", "Frontline Demonstration", "National Demonstration", "Free Public Extension"],
+    ans: 0,
+    exp: "Delivering agricultural advice and services against commercial fees constitutes privatized extension."
+  },
+  {
+    tag: "Microsoft-Odisha Agriculture PPP",
+    q: "The Public-Private Partnership between the Ministry of Agriculture, Odisha Government, and Microsoft focuses on providing digital services for:",
+    opts: [
+      "Agronomic advisories, post-harvest management, and supply chain distribution",
+      "Tractor manufacturing",
+      "Digging canal embankments",
+      "Operating village grain stores"
+    ],
+    ans: 0,
+    exp: "The Microsoft-Odisha partnership deploys digital cloud analytics for farm advisories and supply chain linkages."
+  },
+  {
+    tag: "India's Second 100% Organic State",
+    q: "Following Sikkim's declaration in 2016, which Himalayan state is recognized as India's second organic state?",
+    opts: ["Uttarakhand", "Himachal Pradesh", "Meghalaya", "Nagaland"],
+    ans: 0,
+    exp: "Uttarakhand is recognized as the second Indian state pursuing comprehensive organic policy mandates."
+  },
+  {
+    tag: "Top Indian Organic Export Destinations",
+    q: "The top export destinations for certified organic commodities shipped from India are:",
+    opts: [
+      "USA, European Union, and Canada",
+      "China and Russia",
+      "South Africa and Brazil",
+      "Australia and New Zealand"
+    ],
+    ans: 0,
+    exp: "The USA, European Union, and Canada are the primary destination markets for Indian organic food products."
+  },
+  {
+    tag: "ICAR Organic Research Focus Crops",
+    q: "ICAR's All India Network Programme on Organic Farming focuses primarily on research protocols for which cropping cluster?",
+    opts: [
+      "Rice, Wheat, Desi Cotton, Maize, Soybean, and Chickpea",
+      "Rubber, Coffee, and Tea",
+      "Apples and Grapes exclusively",
+      "Genetically modified Bt cotton"
+    ],
+    ans: 0,
+    exp: "The ICAR organic network concentrates on rice, wheat, desi cotton, maize, soybean, and chickpea systems."
+  },
+  {
+    tag: "India's Organic Farming University",
+    q: "India's first dedicated Organic Farming University is being established in:",
+    opts: ["Vadodara, Gujarat", "Shivamogga, Karnataka", "Gangtok, Sikkim", "Pantnagar, Uttarakhand"],
+    ans: 0,
+    exp: "India's first specialized Organic Farming University was sanctioned in Vadodara, Gujarat."
+  },
+  {
+    tag: "ZBNF Six Practicing States",
+    q: "Zero Budget Natural Farming (ZBNF) has been scaled up through state government partnerships across which six states?",
+    opts: [
+      "Andhra Pradesh, Himachal Pradesh, Haryana, Karnataka, Gujarat, and Kerala",
+      "Punjab, UP, Bihar, West Bengal, Odisha, and Assam",
+      "Rajasthan, MP, Maharashtra, Goa, Tamil Nadu, and Telangana",
+      "Sikkim, Nagaland, Manipur, Mizoram, Tripura, and Meghalaya"
+    ],
+    ans: 0,
+    exp: "Andhra Pradesh, HP, Haryana, Karnataka, Gujarat, and Kerala lead in institutional scaling of ZBNF."
+  },
+  {
+    tag: "Bijamrita Preparation Function",
+    q: "In Zero Budget Natural Farming, the organic concoction 'Bijamrita' is utilized specifically for:",
+    opts: [
+      "Seed treatment to protect young roots from soil-borne and seed-borne fungal pathogens",
+      "Spraying over mature orchard fruits",
+      "Weed killing in rice paddies",
+      "Painting farm fences"
+    ],
+    ans: 0,
+    exp: "Bijamrita is a cow dung, urine, and lime formulation applied for biological seed treatment."
+  },
+  {
+    tag: "Acchadana Mulching Role",
+    q: "Under ZBNF principles, 'Acchadana' (mulching) promotes soil biological activity through which three practices?",
+    opts: [
+      "Soil mulch, Straw mulch (crop residue), and Live mulch (intercrops/cover crops)",
+      "Plastic sheets exclusively",
+      "Chemical dust coating",
+      "Removing all weeds completely"
+    ],
+    ans: 0,
+    exp: "ZBNF advocates soil cover via live cover crops, crop residue straw, and surface tillage mulching."
+  },
+  {
+    tag: "MOVCDNER Scheme Focus",
+    q: "The Mission Organic Value Chain Development for North Eastern Region (MOVCDNER, 2015) promotes certified organic farming across:",
+    opts: [
+      "The 8 North-Eastern States (Assam, Arunachal, Manipur, Meghalaya, Mizoram, Nagaland, Sikkim, Tripura)",
+      "Central India",
+      "Coastal peninsular states",
+      "The Western Ghats"
+    ],
+    ans: 0,
+    exp: "MOVCDNER focuses on developing organic value chains in the 8 North-Eastern states."
+  },
+  {
+    tag: "Final Mastery Synthesis",
+    q: "The ultimate synthesis of modern agricultural extension integrates Global Institutional Standards, Digital Tools, and Grassroots Participatory Models with:",
+    opts: [
+      "Sustainable natural resource stewardship, gender equity, and farmer-led market competitiveness",
+      "Compulsory urban migration of rural youth",
+      "Eliminating all farmer-producer organizations",
+      "Sole dependence on foreign grain imports"
+    ],
+    ans: 0,
+    exp: "Modern agricultural extension blends scientific innovation, equity, sustainability, and market empowerment."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You demonstrate complete mastery over International Organizations, Agricultural Concepts, and Organic Farming.";
+  else if (pct >= 70) assessment = "Good effort! Revise the WTO subsidy boxes, FPO schemes, and ITK validation steps to consolidate your score.";
+  else assessment = "Requires thorough revision of Chapters 18 & 19. Review international organizational mandates, DFI ratios, and ZBNF pillars before retaking.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

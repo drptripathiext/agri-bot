@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 2 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Test Completed</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 2: Communication Process, Models & Theories</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Quiz</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 28
+  {
+    tag: "Etymology & Concept",
+    q: "The term 'Communication' is derived from which Latin words and meanings?",
+    opts: [
+      "'Communis' (Common) and 'Communicare' (to share)",
+      "'Communitas' (Community) and 'Communico' (to lead)",
+      "'Compos' (Mastery) and 'Communicare' (to teach)",
+      "'Communis' (Dialogue) and 'Connectere' (to bond)"
+    ],
+    ans: 0,
+    exp: "Derived from Latin 'Communis' meaning 'Common' and 'Communicare' meaning 'to share'."
+  },
+  {
+    tag: "Core Definition",
+    q: "What is considered the foundational 'art of communication'?",
+    opts: ["Speaking", "Listening", "Writing", "Persuading"],
+    ans: 1,
+    exp: "Listening is recognized as the foundational art of communication."
+  },
+  {
+    tag: "Dev Comm Milestone",
+    q: "Who coined the term 'Development Communication' in 1972 and is honored as its 'Mother'?",
+    opts: ["Wilbur Schramm", "Nora C. Quebral", "Alexander Flor", "Everett M. Rogers"],
+    ans: 1,
+    exp: "Dr. Nora C. Quebral coined the term in 1972 and is recognized as the Mother of Development Communication."
+  },
+  {
+    tag: "Entropy Concept",
+    q: "Who stated that 'If information counters entropy and societal breakdown is a type of entropy, exchange of such information is called development communication' (1993)?",
+    opts: ["Alexander Flor", "Nora C. Quebral", "Paul Leagans", "David Berlo"],
+    ans: 0,
+    exp: "Alexander Flor (1993) defined development communication as information that counters societal entropy."
+  },
+  {
+    tag: "Stages of Listening",
+    q: "Which of the following represents the correct sequential order of the five stages of listening?",
+    opts: [
+      "Interpreting -> Seeing/Selecting -> Evaluating -> Responding -> Memory",
+      "Seeing/Selecting -> Interpreting -> Evaluating -> Responding -> Memory",
+      "Selecting -> Evaluating -> Interpreting -> Memory -> Responding",
+      "Hearing -> Responding -> Interpreting -> Evaluating -> Retention"
+    ],
+    ans: 1,
+    exp: "The five stages of listening are: 1. Seeing/Selecting, 2. Interpreting, 3. Evaluating, 4. Responding, and 5. Memory."
+  },
+  {
+    tag: "Listening Retention",
+    q: "Shortly after a 10-minute oral presentation, an average listener retains approximately 50% of what was said. After 48 hours, retention drops to:",
+    opts: ["30%", "20%", "10%", "5%"],
+    ans: 2,
+    exp: "Research shows that retention drops to only 10% after 48 hours."
+  },
+  {
+    tag: "Listening Barriers",
+    q: "'Closed-mindedness', 'superficial frame of reference', and 'prejudgment' are categorized under which type of listening barriers?",
+    opts: ["Physiological barriers", "Environmental distractions", "Psychological barriers", "Linguistic barriers"],
+    ans: 2,
+    exp: "Prejudgment, superficial frame of reference, and closed-mindedness are Psychological barriers."
+  },
+
+  // Page 29
+  {
+    tag: "Highest Form of Listening",
+    q: "Which is regarded as the highest form of listening in human communication?",
+    opts: ["Passive Listening", "Critical Listening", "Empathic Listening or Active Listening", "Selective Listening"],
+    ans: 2,
+    exp: "Empathic Listening (or Active Listening) is considered the highest form of listening."
+  },
+  {
+    tag: "Speech vs Thought Speed",
+    q: "An average person speaks at approximately 125 words per minute (wpm), whereas the human thinking speed operates at approximately:",
+    opts: ["200 wpm", "300 wpm", "500 wpm", "1000 wpm"],
+    ans: 2,
+    exp: "Thinking speed operates around 500 words per minute, creating a time-lag that can cause wandering attention."
+  },
+  {
+    tag: "Critical Listening Stage",
+    q: "During the listening process, a great deal of critical listening takes place in the:",
+    opts: ["Selecting stage", "Evaluating stage", "Responding stage", "Memory stage"],
+    ans: 1,
+    exp: "Critical listening primarily occurs during the evaluation stage."
+  },
+  {
+    tag: "CARESS Formula",
+    q: "The 'CARESS' formula of listening was developed by Tony Alessandra and Phil Hunsaker. What does 'E' stand for?",
+    opts: ["Empathize deeply", "Exercise control (Emotional control by restraining impatience)", "Evaluate evidence", "Encode response"],
+    ans: 1,
+    exp: "C: Concentrate, A: Acknowledge, R: Research, E: Exercise control, S: Sense non-verbal, S: Structure."
+  },
+  {
+    tag: "Reading Speeds",
+    q: "An average reader reads at 250 words per minute (wpm). An exceptional reader reads at:",
+    opts: ["350 wpm", "500 wpm", "750 wpm", "1000 or more wpm"],
+    ans: 3,
+    exp: "Average reader: 250 wpm; Good reader: 500-600 wpm; Exceptional reader: 1000+ wpm."
+  },
+  {
+    tag: "Aristotle's Rhetoric",
+    q: "Who designated the earliest scientific study of communication as 'Rhetoric'?",
+    opts: ["Plato", "Aristotle", "Socrates", "Cicero"],
+    ans: 1,
+    exp: "Aristotle called the study of communication 'Rhetoric'."
+  },
+  {
+    tag: "Classic Definitions",
+    q: "Who defined communication as 'the process by which an individual (communicator) transmits stimuli to modify the behavior of other individuals (communicatees)'?",
+    opts: ["J. P. Leagans", "Carl Hovland", "David Berlo", "Wilbur Schramm"],
+    ans: 1,
+    exp: "Carl Hovland defined communication through this stimulus-response modification concept."
+  },
+  {
+    tag: "Cybernetics",
+    q: "The specialized science that deals with the study of communication and control in systems is termed:",
+    opts: ["Cybernetics", "Semiotics", "Hermeneutics", "Psephology"],
+    ans: 0,
+    exp: "Cybernetics is the study of communication and control systems (proposed by Norbert Wiener)."
+  },
+
+  // Page 30
+  {
+    tag: "Knowledge Systems",
+    q: "In the agricultural knowledge system acronym 'KGSDC', what does 'G' stand for?",
+    opts: ["Governing", "Generating (Knowledge generation)", "Guidance", "Gathering"],
+    ans: 1,
+    exp: "KGSDC stands for Knowledge Generating, Storing, Disseminating, and Consuming."
+  },
+  {
+    tag: "ARS 2016 PYQ",
+    q: "Which of the following correctly differentiates Diffusion from Communication?",
+    opts: [
+      "Communication is a special type of diffusion; diffusion is always linear",
+      "Diffusion is a special type of communication focusing on the spread of an idea through a social system, whereas communication is general exchange",
+      "Diffusion always takes the shortest time; communication takes years",
+      "Communication always involves multiple channels; diffusion uses only one"
+    ],
+    ans: 1,
+    exp: "Diffusion is a specialized form of communication specifically concerned with the spread of messages over time within a social system."
+  },
+  {
+    tag: "SRF 2021 PYQ",
+    q: "A phrase or an expression that is used repeatedly and has lost its original meaning or effect in communication is termed a:",
+    opts: ["Jargon", "Cliché", "Slang", "Artifact"],
+    ans: 1,
+    exp: "A trite, overused expression devoid of fresh meaning is called a Cliché."
+  },
+  {
+    tag: "Basic Communication Bridge",
+    q: "The physical bridge between the sender and the receiver of messages is called the:",
+    opts: ["Medium", "Channel", "Signal", "Code"],
+    ans: 1,
+    exp: "The channel serves as the physical bridge carrying the message between sender and receiver."
+  },
+  {
+    tag: "Most Important Element",
+    q: "The most important and ultimate target element in the entire communication process is the:",
+    opts: ["Communicator", "Message", "Receiver", "Feedback"],
+    ans: 2,
+    exp: "The Receiver is the most important element because the entire process exists to inform or influence them."
+  },
+  {
+    tag: "Noise in Information Retrieval",
+    q: "In information retrieval and channel theory, 'Noise' is predominantly caused by:",
+    opts: ["High fidelity", "Redundant information", "Audience homogeneity", "High feedback"],
+    ans: 1,
+    exp: "Noise in information retrieval often results from irrelevant or redundant information."
+  },
+  {
+    tag: "Redundancy Defined",
+    q: "The amount of information that could be added or omitted in a noiseless channel such that the message still retains its full meaning is called:",
+    opts: ["Entropy", "Redundancy", "Channel capacity", "Bandwidth"],
+    ans: 1,
+    exp: "Redundancy is the portion of message transmission that can be omitted without loss of essential meaning."
+  },
+  {
+    tag: "Encoding vs Decoding Skills",
+    q: "According to David Berlo, which pair comprises the 'Encoding Skills'?",
+    opts: ["Reading and Listening", "Writing and Speaking", "Speaking and Listening", "Reading and Writing"],
+    ans: 1,
+    exp: "Writing and Speaking are Encoding skills; Reading and Listening are Decoding skills."
+  },
+
+  // Page 31
+  {
+    tag: "Purpose of Communication",
+    q: "According to David Berlo, the primary and sole ultimate purpose of communication is to:",
+    opts: ["Entertain", "Influence people", "Transmit static data", "Document events"],
+    ans: 1,
+    exp: "Berlo stated that the sole purpose of communication is to influence people and alter behavior."
+  },
+  {
+    tag: "Festinger's Purpose",
+    q: "Leon Festinger categorized the purposes of communication into:",
+    opts: [
+      "Instrumental and Consummatory",
+      "Immediate reward and Delayed reward",
+      "Encoding and Decoding",
+      "Surveillance and Prescription"
+    ],
+    ans: 0,
+    exp: "Festinger classified communication purposes into Instrumental and Consummatory."
+  },
+  {
+    tag: "Medium vs Channel",
+    q: "Which statement accurately describes the distinction between Medium and Channel?",
+    opts: [
+      "Medium is the transmission vehicle (electronic/print); Channel is the sign code",
+      "Medium is the means/form of expression (oral/written/non-verbal); Channel is the transmission pathway (electronic/print)",
+      "Medium and Channel are identical synonyms with no technical distinction",
+      "Channel is human; Medium is purely mechanical"
+    ],
+    ans: 1,
+    exp: "Medium represents the vehicle/form (oral, written, visual), while Channel is the physical pathway (electronic, print, airwaves)."
+  },
+  {
+    tag: "Information Richness",
+    q: "Which communication mode possesses the LOWEST information richness?",
+    opts: ["Face-to-face conversation", "Video conferencing", "Telephone call", "Written documents and spreadsheets"],
+    ans: 3,
+    exp: "Written documents and spreadsheets provide the lowest information richness (no non-verbal cues or instant tone)."
+  },
+  {
+    tag: "Integrative Function",
+    q: "The communication function that continuously offsets disintegration at interpersonal or organizational levels to maintain stability is the:",
+    opts: ["Instructive function", "Integrative function", "Command function", "Persuasive function"],
+    ans: 1,
+    exp: "The integrative function maintains organizational and social equilibrium and identity."
+  },
+  {
+    tag: "Thayer's Levels (NET 2016)",
+    q: "According to Lee Thayer, reading a newspaper is primarily an act of which level of communication?",
+    opts: ["Interpersonal", "Intrapersonal / Impersonal", "Inter-organizational", "Intra-organizational"],
+    ans: 1,
+    exp: "Reading a newspaper is classified as Intrapersonal or Impersonal communication."
+  },
+  {
+    tag: "Phases of Communication",
+    q: "The three classic phases of human communication are:",
+    opts: [
+      "Expression, Interpretation, and Response",
+      "Source, Channel, and Receiver",
+      "Encoding, Transmitting, and Decoding",
+      "Speaking, Listening, and Memorizing"
+    ],
+    ans: 0,
+    exp: "The three sequential phases are Expression, Interpretation, and Response."
+  },
+
+  // Page 32
+  {
+    tag: "Communication Efficiency",
+    q: "Communication efficiency is a composite metric comprising which three parameters?",
+    opts: [
+      "Speed + Cost + Reach",
+      "Comprehension + Validity + Utility",
+      "Encoding + Decoding + Feedback",
+      "Clarity + Brevity + Audibility"
+    ],
+    ans: 1,
+    exp: "Communication efficiency = Comprehension + Validity + Utility."
+  },
+  {
+    tag: "Transactional Models",
+    q: "Which models move away from labeling participants as 'senders' and 'receivers' to treating both as mutual 'communicators'?",
+    opts: ["Linear models", "Transactional models (e.g., Barnlund)", "Stimulus-Response models", "Transmission models"],
+    ans: 1,
+    exp: "Transactional models (e.g., Dean Barnlund) view participants simultaneously as communicators."
+  },
+  {
+    tag: "Interactional Models",
+    q: "Interactional models of communication (e.g., Wilbur Schramm) are distinguished by introducing which critical concept?",
+    opts: ["Field of Experience", "Mathematical binary code", "Mechanical noise", "Subliminal advertising"],
+    ans: 0,
+    exp: "Interactional models introduce the concept of 'Field of Experience' (shared background/culture)."
+  },
+  {
+    tag: "Dyadic Communication",
+    q: "Dyadic communication specifically refers to an interaction involving:",
+    opts: ["An individual talking to oneself", "Exactly two individuals", "A small group of 5 to 7 people", "A mass television audience"],
+    ans: 1,
+    exp: "Dyadic communication is two-person (one-to-one) interpersonal communication."
+  },
+  {
+    tag: "Aristotle's Model Elements",
+    q: "Aristotle's model (384-322 B.C.) consists of which 5 core elements?",
+    opts: [
+      "Speaker, Speech, Occasion, Audience, Effect",
+      "Who, Says What, In Which Channel, To Whom, With What Effect",
+      "Source, Transmitter, Signal, Receiver, Destination",
+      "Source, Encoder, Message, Channel, Receiver"
+    ],
+    ans: 0,
+    exp: "Aristotle's elements: Speaker -> Speech -> Occasion -> Audience -> Effect."
+  },
+  {
+    tag: "Lasswell's Model (1948)",
+    q: "Harold Lasswell's (1948) 5-question formula (Who -> Says What -> In Which Channel -> To Whom -> With What Effect) is best suited for analyzing:",
+    opts: ["Intrapersonal thought", "Political communication, symbolism, and propaganda", "Classroom demonstrations", "Non-verbal kinesics"],
+    ans: 1,
+    exp: "Lasswell's model is particularly adapted to mass media, political communication, and propaganda analysis."
+  },
+
+  // Page 33
+  {
+    tag: "Shannon-Weaver Model (1949)",
+    q: "The Shannon-Weaver Model (STSRD) contains which 5 elements in sequence?",
+    opts: [
+      "Source -> Transmitter -> Signal -> Receiver -> Destination",
+      "Sender -> Encoder -> Channel -> Decoder -> Receiver",
+      "Speaker -> Speech -> Occasion -> Listener -> Effect",
+      "Source -> Message -> Medium -> Receiver -> Feedback"
+    ],
+    ans: 0,
+    exp: "Shannon-Weaver's mathematical model sequence is: Source -> Transmitter -> Signal -> Receiver -> Destination."
+  },
+  {
+    tag: "Shannon-Weaver Characteristics",
+    q: "Which model is known as the 'Mother of all Models' and is primarily 'Channel-Centric'?",
+    opts: ["Aristotle Model", "Shannon-Weaver Model", "Berlo's SMCR Model", "Leagans Model"],
+    ans: 1,
+    exp: "The Shannon-Weaver mathematical model of communication is hailed as the 'Mother of all Models'."
+  },
+  {
+    tag: "Three Problem Levels",
+    q: "Shannon and Weaver identified communication breakdowns across three discrete levels:",
+    opts: [
+      "Physical, Chemical, and Biological",
+      "Technical, Semantic, and Influential (Effectiveness)",
+      "Encoding, Transmitting, and Decoding",
+      "Personal, Interpersonal, and Mass"
+    ],
+    ans: 1,
+    exp: "They identified: Level A (Technical problems), Level B (Semantic problems), and Level C (Influential problems)."
+  },
+  {
+    tag: "Berlo's SMCR Model (1960)",
+    q: "David Berlo's model incorporates which 6 distinct elements in its expanded sequence?",
+    opts: [
+      "SEMCDR: Source, Encoder, Message, Channel, Decoder, Receiver",
+      "CMCTAR: Communicator, Message, Channel, Treatment, Audience, Response",
+      "SESDD: Source, Encoder, Signal, Decoder, Destination",
+      "STSRD: Source, Transmitter, Signal, Receiver, Destination"
+    ],
+    ans: 0,
+    exp: "Berlo's model is SEMCDR (Source -> Encoder -> Message -> Channel -> Decoder -> Receiver)."
+  },
+  {
+    tag: "Message Dimensions (Berlo)",
+    q: "David Berlo highlighted which three foundational dimensions of any message?",
+    opts: [
+      "Clarity, Brevity, and Sincerity",
+      "Code, Content, and Treatment",
+      "Source, Signal, and Noise",
+      "Text, Audio, and Visual"
+    ],
+    ans: 1,
+    exp: "Berlo identified the three dimensions of a message as Code, Content, and Treatment."
+  },
+  {
+    tag: "Wilbur Schramm's Role",
+    q: "Who is celebrated as the founding 'Father of Communication Research / Communication Studies'?",
+    opts: ["David Berlo", "Wilbur Lang Schramm", "Kurt Lewin", "Paul Lazarsfeld"],
+    ans: 1,
+    exp: "Wilbur Schramm is universally credited as the founder of communication studies as an academic discipline."
+  },
+  {
+    tag: "Four Fathers of Communication",
+    q: "According to Wilbur Schramm, which four foundational scholars shaped communication studies?",
+    opts: [
+      "Hovland, Lasswell, Lazarsfeld, and Kurt Lewin",
+      "Aristotle, Plato, Socrates, and Cicero",
+      "Berlo, Leagans, Rogers, and Shannon",
+      "Thorndike, Dewey, Knowles, and Skinner"
+    ],
+    ans: 0,
+    exp: "The four intellectual pillars were Carl Hovland, Harold Lasswell, Paul Lazarsfeld, and Kurt Lewin."
+  },
+
+  // Page 34
+  {
+    tag: "Inferential Feedback",
+    q: "What type of feedback is characteristically observed in Schramm's Model of Mass Communication?",
+    opts: ["Immediate face-to-face feedback", "Inferential feedback", "Fire feedback", "Zero feedback"],
+    ans: 1,
+    exp: "Mass communication relies on 'Inferential feedback' (inferred indirectly through ratings, letters, or circulation)."
+  },
+  {
+    tag: "Fraction of Selection",
+    q: "Schramm's formula for the 'Fraction of Selection' of mass information is expressed as:",
+    opts: [
+      "Fraction of Selection = Expectation of Reward / Effort Required",
+      "Fraction of Selection = Effort Required / Expectation of Reward",
+      "Fraction of Selection = Bandwidth x Time",
+      "Fraction of Selection = Information Richness / Noise"
+    ],
+    ans: 0,
+    exp: "Fraction of Selection = Expectation of Reward / Effort Required."
+  },
+  {
+    tag: "Bullet Theory",
+    q: "The 'Magic Bullet Theory' (or Hypodermic Needle Theory), comparing communication to an irresistible stimulus directly penetrating audience minds, was formulated by:",
+    opts: ["Wilbur Schramm", "Paul Leagans", "David Berlo", "Dean Barnlund"],
+    ans: 0,
+    exp: "Wilbur Schramm articulated this classic formulation of powerful, direct mass media impact."
+  },
+  {
+    tag: "Leagans Model (1963)",
+    q: "The Leagans communication model (CMCTAR), widely used in agricultural extension, comprises which 6 elements?",
+    opts: [
+      "Communicator, Message, Channel, Treatment, Audience, Response",
+      "Sender, Encoding, Channel, Decoding, Receiver, Feedback",
+      "Source, Message, Channel, Receiver, Effects, Evaluation",
+      "Communicator, Code, Medium, Transmission, Audience, Reaction"
+    ],
+    ans: 0,
+    exp: "Leagans model: Communicator -> Message -> Channel -> Treatment -> Audience -> Response (CMCTAR)."
+  },
+  {
+    tag: "Osgood-Schramm Model (1965)",
+    q: "The Osgood-Schramm Model (1965) is famous for being a:",
+    opts: ["Strictly linear one-way model", "Circular model with 3 functions: Encoding, Decoding, and Interpreting", "Mathematical noise model", "Five-level hierarchy"],
+    ans: 1,
+    exp: "It is a circular model where both parties constantly alternate between encoding, decoding, and interpreting."
+  },
+  {
+    tag: "Information Processing (Osgood)",
+    q: "According to Charles Osgood, human information processing operates across four sequential stages (REDR). What does 'D' represent?",
+    opts: ["Direct Transmission", "Decoding or Interpreting", "Dialectical Response", "Digital Filtering"],
+    ans: 1,
+    exp: "1. Sensory Recoding (Perceiving), 2. Decoding (Interpreting), 3. Encoding (Intending to act), 4. Motor Recoding (Responding)."
+  },
+  {
+    tag: "Rogers & Shoemaker (1971)",
+    q: "The Rogers and Shoemaker model is famously abbreviated as the:",
+    opts: ["SMCRE Model (Source, Message, Channel, Receiver, Effects)", "CMCTAR Model", "STSRD Model", "SECDR Model"],
+    ans: 0,
+    exp: "Rogers and Shoemaker (1971) proposed the SMCRE model."
+  },
+  {
+    tag: "Newcomb's Model",
+    q: "Theodore Newcomb's (1953) ABX model of communication is grounded in which psychological premise?",
+    opts: ["Mathematical information theory", "Balance theory or Consistency theory", "Hypodermic needle effect", "Cybernetic feedback loops"],
+    ans: 1,
+    exp: "Newcomb's model relies on Balance theory (maintaining cognitive equilibrium between two parties regarding an object X)."
+  },
+
+  // Page 35
+  {
+    tag: "Katz & Lazarsfeld (1955)",
+    q: "The concept of 'Key Communicator' (Opinion Leader) and the Two-Step Flow of communication was established by:",
+    opts: ["Elihu Katz and Paul Lazarsfeld", "Shannon and Weaver", "Berlo and Leagans", "Lasswell and Schramm"],
+    ans: 0,
+    exp: "Katz and Lazarsfeld (1955) formulated the Two-Step Flow model and highlighted Opinion Leaders."
+  },
+  {
+    tag: "Westley-MacLean Model (1957)",
+    q: "Which critical role was formally introduced into communication theory by the Westley-MacLean Model?",
+    opts: ["The Gatekeeper", "The Hypodermic Needle", "The Itinerant Lecturer", "The Aristotle Speaker"],
+    ans: 0,
+    exp: "Westley and MacLean introduced the concept of the Gatekeeper (C) who filters, selects, and relays messages."
+  },
+  {
+    tag: "Helical Model (1967)",
+    q: "The Helical Model of communication, which views communication as evolving continuously from birth onwards, was developed by:",
+    opts: ["Frank Dance", "George Gerbner", "Daniel Chandler", "Riley and Riley"],
+    ans: 0,
+    exp: "Frank Dance (1967) formulated the Helical Model of communication."
+  },
+  {
+    tag: "Convergence Model (1981)",
+    q: "The Convergence Model (Network Model), viewing communication as horizontal information sharing within networks toward mutual understanding, was given by:",
+    opts: ["Everett M. Rogers and D. Lawrence Kincaid", "Paul Leagans and Ensminger", "Wilbur Schramm and Osgood", "David Berlo and Hovland"],
+    ans: 0,
+    exp: "Rogers and Kincaid (1981) introduced the Convergence/Network Model of communication."
+  },
+  {
+    tag: "Hovland's Orientation (1964)",
+    q: "Carl Hovland's (1964) model of communication is fundamentally oriented toward:",
+    opts: ["Channel-Centric", "Receiver-Listener Oriented", "Gatekeeper-Oriented", "Mathematical coding"],
+    ans: 1,
+    exp: "Carl Hovland's model is explicitly Receiver-Listener Oriented."
+  },
+
+  // Page 36
+  {
+    tag: "Chronology of Models",
+    q: "Which sequence correctly arranges communication models in chronological order?",
+    opts: [
+      "Aristotle (384 BC) -> Lasswell (1948) -> Shannon-Weaver (1949) -> Berlo (1960) -> Leagans (1963)",
+      "Shannon-Weaver (1949) -> Aristotle (384 BC) -> Berlo (1960) -> Lasswell (1948) -> Leagans (1963)",
+      "Lasswell (1948) -> Aristotle (384 BC) -> Leagans (1963) -> Berlo (1960) -> Shannon-Weaver (1949)",
+      "Aristotle (384 BC) -> Berlo (1960) -> Lasswell (1948) -> Shannon-Weaver (1949) -> Leagans (1963)"
+    ],
+    ans: 0,
+    exp: "Chronological order: Aristotle (384 BC) -> Lasswell (1948) -> Shannon-Weaver (1949) -> Berlo (1960) -> Leagans (1963)."
+  },
+  {
+    tag: "Sociometry Developer",
+    q: "The Sociometric method, which is the most popular technique to identify Key Communicators (Opinion Leaders), was developed by:",
+    opts: ["J. L. Moreno", "Paul Lazarsfeld", "Kurt Lewin", "Everett Rogers"],
+    ans: 0,
+    exp: "Sociometry was formulated by Jacob L. Moreno."
+  },
+  {
+    tag: "Aristotle Leaders in Sociometry",
+    q: "In sociometric mapping, individuals who are not directly chosen as popular stars but are indirectly influential behind the scenes are called:",
+    opts: ["Isolates", "Cliques", "Aristotle leaders (Secondary choice stars)", "Opinion liaisons"],
+    ans: 2,
+    exp: "Secondary choice stars who wield indirect power are termed 'Aristotle leaders'."
+  },
+  {
+    tag: "Credibility Hierarchy: Progressive Village",
+    q: "In a progressive village, what is the hierarchical ranking of source credibility among farmers?",
+    opts: [
+      "Agricultural Scientists > Radio/TV > Progressive Farmers > Block Extension Agency > Demonstrations",
+      "Demonstrations > Progressive Farmers > Agricultural Scientists > Block Extension Agency > Radio/TV",
+      "Radio/TV > Demonstrations > Agricultural Scientists > Block Extension Agency",
+      "Block Extension Agency > Demonstrations > Radio/TV > Progressive Farmers"
+    ],
+    ans: 0,
+    exp: "In progressive villages: Agricultural Scientists > Radio/TV > Progressive Farmers > Block Agency > Demonstrations."
+  },
+  {
+    tag: "Credibility Hierarchy: Remote Village",
+    q: "In a non-progressive or remote village, what is the highest-ranked source of credibility?",
+    opts: ["Agricultural Scientists", "Radio/TV broadcasts", "Demonstrations", "State Department circulars"],
+    ans: 2,
+    exp: "In remote or traditional villages, Demonstrations enjoy the highest credibility ('seeing is believing')."
+  },
+  {
+    tag: "ARS NET 2015 PYQ",
+    q: "The objective and subjective components of source 'Credibility' are:",
+    opts: ["Wealth and Status", "Trustworthiness and Competence (Expertise)", "Speed and Clarity", "Affinity and Popularity"],
+    ans: 1,
+    exp: "Credibility consists of two foundational pillars: Trustworthiness and Competence/Expertise."
+  },
+  {
+    tag: "ARS NET 2014 PYQ",
+    q: "What is the relationship between 'Noise' and 'Fidelity' in communication?",
+    opts: ["Directly proportional", "Inversely proportional", "Uncorrelated", "Exponentially accelerating"],
+    ans: 1,
+    exp: "Noise and Fidelity are two sides of the same coin and are inversely proportional to each other."
+  },
+
+  // Page 37
+  {
+    tag: "Message Definition (NET 2016)",
+    q: "'Messages are the relevant cargo to be carried to people by channels of communication.' The physical product of the source-encoder is the:",
+    opts: ["Channel", "Message", "Feedback", "Noise"],
+    ans: 1,
+    exp: "The message is the actual physical product of the source-encoder carrying the cognitive cargo."
+  },
+  {
+    tag: "TCS Formula",
+    q: "The basic characteristics of an effective message are abbreviated as 'TCS', which stands for:",
+    opts: [
+      "Timeliness, Credibility, and Specificity",
+      "Truthfulness, Clarity, and Simplicity",
+      "Technicality, Completeness, and Structure",
+      "Tact, Care, and Style"
+    ],
+    ans: 0,
+    exp: "TCS stands for Timeliness, Credibility, and Specificity."
+  },
+  {
+    tag: "Message Distortion (Kirk 1963)",
+    q: "Kirk (1963) described three types of message distortion: Systematic (Stretch), Mirage, and Fog. Which type involves MAXIMUM loss of original meaning?",
+    opts: ["Systematic or Stretch", "Fog", "Mirage", "Noise"],
+    ans: 2,
+    exp: "Mirage represents the distortion type where message loss and distortion are maximal due to added distortions."
+  },
+  {
+    tag: "Distortion Useful for Extension",
+    q: "Which type of distortion involves systematic recoding or adaptation without information loss, making it useful for extension workers adapting science for farmers?",
+    opts: ["Mirage", "Fog", "Systematic or Stretch", "Random noise"],
+    ans: 2,
+    exp: "Systematic distortion (Stretch) adapts the message into simpler terms without sacrificing core content."
+  },
+
+  // Page 38
+  {
+    tag: "Channel Classification",
+    q: "An Extension Agent visiting a village from outside the community to deliver guidance represents which type of channel?",
+    opts: ["Personal Localite", "Personal Cosmopolite", "Impersonal Cosmopolite", "Impersonal Localite"],
+    ans: 1,
+    exp: "An Extension Agent is a Personal Cosmopolite (originates outside the social system but interacts face-to-face)."
+  },
+  {
+    tag: "Credibility Facets",
+    q: "The degree to which a communication channel/source is perceived as knowledgeable is 'Competence Credibility', while perceived trustworthiness is termed:",
+    opts: ["Safety Credibility", "Dynamic Credibility", "Physical Credibility", "Cognitive Credibility"],
+    ans: 0,
+    exp: "Perceived trustworthiness is called Safety Credibility; perceived expertise is Competence Credibility."
+  },
+  {
+    tag: "Transient Channels",
+    q: "Mass media channels (e.g., radio broadcasts) are designed to be consumed immediately upon transmission, which is why they are described as:",
+    opts: ["Static", "Transient", "Permanent", "Asynchronous"],
+    ans: 1,
+    exp: "Broadcast media are transient because the message passes instantaneously."
+  },
+  {
+    tag: "Hypodermic Needle Model",
+    q: "The Hypodermic Needle Model of direct and immediate mass media effects was formulated by Harold Lasswell in which seminal book?",
+    opts: [
+      "Propaganda Technique in the World War",
+      "Process and Effects of Mass Communication",
+      "Audio-Visual Aids in Teaching",
+      "Diffusion of Innovations"
+    ],
+    ans: 0,
+    exp: "Lasswell articulated this perspective in 'Propaganda Technique in the World War'."
+  },
+  {
+    tag: "Two-Step Flow Model",
+    q: "In the Two-Step Flow of communication, messages flow sequentially in which path?",
+    opts: [
+      "Mass Media -> General Public -> Opinion Leaders",
+      "Mass Media -> Opinion Leaders -> Individuals in the social system",
+      "Extension Scientists -> Village Leaders -> Mass Media",
+      "Panchayat -> Extension Agent -> Mass Media"
+    ],
+    ans: 1,
+    exp: "Step 1: Mass Media to Opinion Leaders; Step 2: Opinion Leaders to the broader community."
+  },
+  {
+    tag: "Audience Segmentation",
+    q: "The communication strategy of breaking down a large heterophilous audience into smaller, relatively homophilous sub-audiences to deliver targeted messages was conceptualized by:",
+    opts: ["Everett M. Rogers", "Paul Leagans", "David Berlo", "Carl Hovland"],
+    ans: 0,
+    exp: "Everett M. Rogers conceptualized Audience Segmentation."
+  },
+
+  // Page 39
+  {
+    tag: "Feedback Nature",
+    q: "In human communication theory, Feedback is fundamentally:",
+    opts: ["Receiver-Oriented", "Source-Oriented", "Channel-Neutral", "Noise-Inducing"],
+    ans: 1,
+    exp: "Feedback is Source-Oriented because it provides the sender with information to adjust future messages."
+  },
+  {
+    tag: "SRF 2021 PYQ",
+    q: "A feedback situation where the audience is free to ask unrestricted, continuous questions to the speaker is called:",
+    opts: ["Visual feedback", "Fire feedback", "Real-time binary feedback", "Delayed feedback"],
+    ans: 1,
+    exp: "Fire feedback allows open, uninhibited questioning from the audience."
+  },
+  {
+    tag: "Message Treatment",
+    q: "The creative, tailor-made handling and structuring of a message to make it clear and realistic to an audience is called:",
+    opts: ["Coding", "Treatment", "Transmission", "Reception"],
+    ans: 1,
+    exp: "Treatment is the creative design and arrangement of message content."
+  },
+  {
+    tag: "Selective Exposure",
+    q: "The tendency of individuals to expose themselves only to messages compatible with their pre-existing beliefs and values was formulated by Joseph Klapper as:",
+    opts: ["Selective Exposure", "Selective Perception", "Selective Retention", "Cognitive Dissonance"],
+    ans: 0,
+    exp: "Selective Exposure describes the habit of seeking information consistent with existing views."
+  },
+
+  // Page 40
+  {
+    tag: "Selective Perception",
+    q: "When two farmers hear the exact same message about GM crops but interpret it completely differently based on prior beliefs, it illustrates:",
+    opts: ["Selective Exposure", "Selective Perception", "Selective Retention", "Channel Capacity"],
+    ans: 1,
+    exp: "Selective Perception occurs when receivers interpret identical stimuli according to personal viewpoints."
+  },
+  {
+    tag: "Selective Retention",
+    q: "The human tendency to remember only information that matches personal interests and aligns with personal values is called:",
+    opts: ["Selective Exposure", "Selective Perception", "Selective Retention", "Catharsis"],
+    ans: 2,
+    exp: "Selective Retention describes remembering information that reinforces personal preferences."
+  },
+  {
+    tag: "Grapevine Communication",
+    q: "Informal, unofficial communication that spreads rapidly throughout an organization without adhering to formal structural lines is called:",
+    opts: ["Horizontal communication", "Grapevine communication", "Downward communication", "Matrix communication"],
+    ans: 1,
+    exp: "Grapevine is informal communication carrying news and rumors across unstructured paths."
+  },
+  {
+    tag: "Types of Grapevine",
+    q: "Which of the following is NOT one of the four classic types of Grapevine communication chains?",
+    opts: ["Single strand chain", "Gossip chain", "Probability chain", "Hierarchical command chain"],
+    ans: 3,
+    exp: "The four types are: Single strand, Gossip, Probability, and Cluster chains."
+  },
+  {
+    tag: "Direction of Flow",
+    q: "Official administrative circulars, guidelines, and memos issued by a Director of Extension to field Subject Matter Specialists represent:",
+    opts: ["Upward communication", "Downward communication", "Horizontal communication", "Diagonal communication"],
+    ans: 1,
+    exp: "Communications from organizational superiors to subordinates are Downward communications."
+  },
+
+  // Page 41
+  {
+    tag: "Non-Verbal: Artifacts",
+    q: "Non-verbal messages communicated through the display, arrangement, and appearance of physical objects (e.g., jewelry, attire, office decor) are termed:",
+    opts: ["Kinesics", "Objective language (Artifacts)", "Haptics", "Chronemics"],
+    ans: 1,
+    exp: "Artifacts (or Objective language) communicate status and meaning through displayed physical objects."
+  },
+  {
+    tag: "Proxemics (Edward T. Hall)",
+    q: "The study of how humans perceive and utilize physical space in interpersonal communication is called:",
+    opts: ["Proxemics", "Kinesics", "Haptics", "Oculesics"],
+    ans: 0,
+    exp: "Proxemics, founded by Edward T. Hall, is the study of interpersonal personal space."
+  },
+  {
+    tag: "Spatial Distances: Intimate",
+    q: "According to Edward T. Hall, what is the precise distance range for 'Intimate Distance'?",
+    opts: ["0 to 3 inches", "3 inches to 18 inches", "18 inches to 4 feet", "4 feet to 8 feet"],
+    ans: 1,
+    exp: "Intimate Distance extends from 3 inches to 18 inches."
+  },
+  {
+    tag: "Spatial Distances: Personal",
+    q: "According to Edward T. Hall, 'Personal Distance' (used in conversation with associates and peers) ranges from:",
+    opts: ["18 inches to 4 feet", "4 feet to 8 feet", "8 feet to 12 feet", "Above 12 feet"],
+    ans: 0,
+    exp: "Personal Distance extends from 18 inches to 4 feet."
+  },
+  {
+    tag: "Spatial Distances: Social",
+    q: "The spatial distance reserved for business interactions, strangers, and new acquaintances (Social Distance) is:",
+    opts: ["18 inches to 4 feet", "4 feet to 8 feet", "8 feet to 100 feet", "Above 100 feet"],
+    ans: 1,
+    exp: "Social Distance ranges from 4 feet to 8 feet."
+  },
+  {
+    tag: "Non-Verbal Disciplines",
+    q: "Match the non-verbal channel with its focus:\n1. Haptics\n2. Chronemics\n3. Vocalics (Paralanguage)\n4. Kinesics",
+    opts: [
+      "1-Touch, 2-Time, 3-Voice nuances, 4-Body movements",
+      "1-Time, 2-Touch, 3-Eye gaze, 4-Space",
+      "1-Voice, 2-Touch, 3-Time, 4-Body posture",
+      "1-Touch, 2-Space, 3-Voice, 4-Eye movement"
+    ],
+    ans: 0,
+    exp: "Haptics = Touch, Chronemics = Time, Vocalics = Voice tone/inflection, Kinesics = Body motion."
+  },
+  {
+    tag: "Somatotypes",
+    q: "In non-verbal communication, how are body builds classified?\n1. Ectomorph\n2. Endomorph\n3. Mesomorph",
+    opts: [
+      "1-Thin/delicate build, 2-Short/plump build, 3-Muscular/athletic build",
+      "1-Muscular, 2-Thin, 3-Plump",
+      "1-Plump, 2-Muscular, 3-Thin",
+      "1-Tall, 2-Short, 3-Medium"
+    ],
+    ans: 0,
+    exp: "Ectomorph = Thin/delicate; Endomorph = Short/plump; Mesomorph = Muscular/athletic."
+  },
+
+  // Page 42
+  {
+    tag: "Body Language Share",
+    q: "What percentage of communication is estimated to occur through non-verbal body language?",
+    opts: ["10%", "25%", "40%", "70%"],
+    ans: 2,
+    exp: "Approximately 40% of communication is conveyed through body language."
+  },
+  {
+    tag: "Public Speaking Styles",
+    q: "A public speech delivered completely on the spot without any preparation or rehearsal is an:",
+    opts: ["Extemporaneous speech", "Impromptu speech", "Manuscript speech", "Memorized speech"],
+    ans: 1,
+    exp: "An impromptu speech is delivered on the spot without prior preparation."
+  },
+  {
+    tag: "Extemporaneous Style",
+    q: "The public speaking style that uses prepared notes or outlines for reference rather than reading word-for-word is:",
+    opts: ["Impromptu style", "Extemporaneous style", "Manuscript style", "Memorized style"],
+    ans: 1,
+    exp: "Extemporaneous speaking relies on structured outlines rather than verbatim reading."
+  },
+  {
+    tag: "Demonstrative Speaking (SRF 2020)",
+    q: "Which public speaking style is indispensable for extension workers demonstrating new technologies (e.g., drone spraying or solar fencing)?",
+    opts: ["Persuasive speaking", "Demonstrative speaking", "Ceremonial speaking", "Submissive speaking"],
+    ans: 1,
+    exp: "Demonstrative speaking blends concise explanation with real-time physical action."
+  },
+
+  // Page 43
+  {
+    tag: "Communication Networks",
+    q: "Which formal communication network provides the HIGHEST member satisfaction and is most decentralized?",
+    opts: ["Wheel Network", "Chain Network", "Star / All Channel / Free Flow Network", "Circle Network"],
+    ans: 2,
+    exp: "The Star (All-Channel) network yields the highest member satisfaction and open participation."
+  },
+  {
+    tag: "Wheel Network",
+    q: "Which communication network is centralized, features an autocratic leadership style, and records the lowest member satisfaction?",
+    opts: ["Star Network", "Wheel Network", "Circle Network", "Chain Network"],
+    ans: 1,
+    exp: "The Wheel network routes all messages through a central figure, resulting in lower member satisfaction."
+  },
+  {
+    tag: "Inverted V Network",
+    q: "In an organization, when a subordinate is permitted to communicate with their immediate superior as well as their superior's superior, the network is called an:",
+    opts: ["All-Channel network", "Inverted V network", "Circle network", "Grapevine network"],
+    ans: 1,
+    exp: "The Inverted V network allows communication with both immediate and next-level superiors."
+  },
+
+  // Page 44
+  {
+    tag: "Communication Malfunctions",
+    q: "Classifying all complex situations into strictly two opposite categories (e.g., viewing farmers as either purely progressive or backwards) exemplifies:",
+    opts: ["Fact-inference confusion", "Two-valued thinking", "The static view", "Failure to discriminate"],
+    ans: 1,
+    exp: "Two-valued thinking reduces multi-faceted realities into binary extremes."
+  },
+  {
+    tag: "Static View Malfunction",
+    q: "Treating village social dynamics and farmer attitudes as fixed and unchanging despite evolving reality causes which communication malfunction?",
+    opts: ["The static view", "Blocked mind", "Fact-inference confusion", "Dichotomy"],
+    ans: 0,
+    exp: "The Static View assumes conditions remain constant even as real-world circumstances shift."
+  },
+  {
+    tag: "Difficult Roles",
+    q: "Which response role in communication refers to an individual who constantly finds faults in others?",
+    opts: ["Placater", "Blamer", "Computer", "Distracter"],
+    ans: 1,
+    exp: "A Blamer acts as an aggressive fault-finder."
+  },
+
+  // Page 45
+  {
+    tag: "5 Cs of Communication",
+    q: "Which of the following is NOT one of the classic '5 Cs' of effective communication?",
+    opts: ["Clarity", "Completeness", "Cohesiveness", "Circumlocution"],
+    ans: 3,
+    exp: "The 5 Cs are Clarity, Cohesiveness, Completeness, Conciseness, and Concreteness."
+  },
+  {
+    tag: "Concreteness",
+    q: "In the 7 Cs of communication, 'Concreteness' means:",
+    opts: [
+      "Using long technical definitions",
+      "Using specific, clear, and unambiguous facts rather than vague abstractions",
+      "Writing exclusively in passive voice",
+      "Repeating statements multiple times"
+    ],
+    ans: 1,
+    exp: "Concreteness means using clear, specific data rather than abstract or ambiguous descriptions."
+  },
+
+  // Page 46
+  {
+    tag: "ARS NET 2019 PYQ",
+    q: "What does the colloquial communication expression 'Kill the Slag' mean?",
+    opts: [
+      "To produce harsh acoustic noise",
+      "To make someone laugh or to destroy/demolish an argument",
+      "To terminate radio transmission abruptly",
+      "To translate text into dialects"
+    ],
+    ans: 1,
+    exp: "'Kill the Slag' means to make someone laugh or to destroy something."
+  },
+  {
+    tag: "Communication Gap vs Lag",
+    q: "The difference between what an extension agent communicated and what the farmer understood is 'Communication Gap', while a delay in message delivery is called:",
+    opts: ["Communication Distortion", "Communication Lag", "Communication Entropy", "Communication Dissonance"],
+    ans: 1,
+    exp: "A transmission or reception delay is called Communication Lag."
+  },
+  {
+    tag: "Channel Capacity Formula",
+    q: "Channel Capacity in information engineering is calculated as:",
+    opts: [
+      "Channel Capacity = Bandwidth x Time",
+      "Channel Capacity = Frequency / Time",
+      "Channel Capacity = Amplitude x Distance",
+      "Channel Capacity = Noise / Fidelity"
+    ],
+    ans: 0,
+    exp: "Channel Capacity = Bandwidth x Time."
+  },
+  {
+    tag: "Entropy Concept (SRF 2020)",
+    q: "In information theory, 'Entropy' is defined as the measure of:",
+    opts: ["Purity of sound", "Degree of uncertainty, randomness, or choice in a system", "Speed of transmission", "Redundancy of words"],
+    ans: 1,
+    exp: "Entropy measures the degree of uncertainty, randomness, or unpredictability in a message system."
+  },
+  {
+    tag: "Origin of Empathy",
+    q: "The word 'Empathy' was coined in 1920 to refer to motor mimicry by American psychologist:",
+    opts: ["E. B. Titchener", "Edward Thorndike", "John Dewey", "Kurt Lewin"],
+    ans: 0,
+    exp: "E. B. Titchener introduced the word 'Empathy' in 1920."
+  },
+
+  // Page 47
+  {
+    tag: "Empathy vs Sympathy",
+    q: "While sympathy represents 'I feel for you', Empathy signifies:",
+    opts: ["'I am here to help you'", "'I feel with you' (projecting oneself into another's shoes)", "'I feel sorry for you'", "'I dismiss your concern'"],
+    ans: 1,
+    exp: "Empathy means 'I feel with you' by experiencing situations from another person's perspective."
+  },
+  {
+    tag: "Homophily vs Heterophily",
+    q: "The terms 'Homophily' and 'Heterophily' were coined by:",
+    opts: [
+      "Paul Lazarsfeld and Robert K. Merton",
+      "Everett Rogers and Shoemaker",
+      "David Berlo and Wilbur Schramm",
+      "Kurt Lewin and Hovland"
+    ],
+    ans: 0,
+    exp: "Coined by Paul Lazarsfeld and Robert K. Merton."
+  },
+  {
+    tag: "Propaganda vs Publicity",
+    q: "What is the primary difference between Publicity and Propaganda?",
+    opts: [
+      "Publicity is based on truth, whereas propaganda deliberately manipulates and often suppresses the truth",
+      "Publicity is printed; propaganda is oral",
+      "Propaganda is educational; publicity is commercial",
+      "There is no difference between them"
+    ],
+    ans: 0,
+    exp: "Publicity is rooted in factual disclosure, whereas propaganda often manipulates or suppresses facts."
+  },
+  {
+    tag: "Morpheme Defined",
+    q: "The smallest meaningful unit of speech or language is called a:",
+    opts: ["Phoneme", "Morpheme", "Syntax", "Symbol"],
+    ans: 1,
+    exp: "A Morpheme is the smallest linguistic unit that carries meaning."
+  },
+
+  // Page 48
+  {
+    tag: "Gatekeeping Origin",
+    q: "The theory of 'Gatekeeping' in communication was first conceptualized by social psychologist:",
+    opts: ["Kurt Lewin", "David Berlo", "Wilbur Schramm", "Theodore Newcomb"],
+    ans: 0,
+    exp: "Kurt Lewin formulated Gatekeeping theory."
+  },
+  {
+    tag: "The Obstinate Audience",
+    q: "The classic concept of 'The Obstinate Audience' was formulated by:",
+    opts: ["Raymond Bauer", "Wilbur Schramm", "Paul Leagans", "David Berlo"],
+    ans: 0,
+    exp: "Raymond Bauer introduced the concept of 'The Obstinate Audience'."
+  },
+  {
+    tag: "Medium is the Message",
+    q: "Who famously declared that 'The Medium is the Message'?",
+    opts: ["Marshall McLuhan", "Norbert Wiener", "Daniel Chandler", "Wilbur Schramm"],
+    ans: 0,
+    exp: "Marshall McLuhan coined the aphorism 'The Medium is the Message'."
+  },
+  {
+    tag: "Auditory Range",
+    q: "The audible sound frequency range for human hearing spans:",
+    opts: ["5 to 500 Hz", "20 to 20,000 Hz", "100 to 100,000 Hz", "500 to 50,000 Hz"],
+    ans: 1,
+    exp: "The standard human hearing frequency range is 20 Hz to 20,000 Hz."
+  },
+
+  // Page 49
+  {
+    tag: "NISCAIR Foundation",
+    q: "NISCAIR was established on September 30, 2002 by merging which two organizations?",
+    opts: [
+      "NISCOM and INSDOC",
+      "ICAR and CSIR",
+      "IIMC and MANAGE",
+      "DST and UGC"
+    ],
+    ans: 0,
+    exp: "Formed by merging NISCOM and INSDOC in New Delhi."
+  },
+  {
+    tag: "IIMC Establishment",
+    q: "The Indian Institute of Mass Communication (IIMC) was established in New Delhi on:",
+    opts: ["17 August, 1965", "2 October, 1952", "15 August, 1947", "1 January, 1971"],
+    ans: 0,
+    exp: "IIMC was established on 17 August 1965."
+  },
+  {
+    tag: "ARS NET 2018 PYQ",
+    q: "The Centre for Alternative Agricultural Media (CAAM) was launched primarily to:",
+    opts: [
+      "Promote commercial agricultural exports",
+      "Focus on farmer-friendly, need-based alternative communication systems and farmer journalism",
+      "Regulate television broadcasting licenses",
+      "Replace state KVK networks"
+    ],
+    ans: 1,
+    exp: "CAAM promotes alternative, farmer-centric media and self-help journalism."
+  },
+  {
+    tag: "SRF 2022 PYQ: Glossophobia",
+    q: "The clinical fear of public speaking (speech anxiety) is termed:",
+    opts: ["Acrophobia", "Glossophobia", "Agoraphobia", "Xenophobia"],
+    ans: 1,
+    exp: "Glossophobia is the clinical term for the fear of public speaking."
+  },
+
+  // Page 50
+  {
+    tag: "Branch of Knowledge",
+    q: "The branch of knowledge that deals with the interpretation of literary and biblical texts is termed:",
+    opts: ["Cybernetics", "Hermeneutics", "Epistemology", "Psephology"],
+    ans: 1,
+    exp: "Hermeneutics is the study of text interpretation."
+  },
+  {
+    tag: "Psephology",
+    q: "The scientific study and statistical analysis of elections and voting trends is called:",
+    opts: ["Gerontology", "Psephology", "Semiotics", "Epistemology"],
+    ans: 1,
+    exp: "Psephology is the quantitative study of elections and voting trends."
+  },
+  {
+    tag: "Epistemology",
+    q: "The branch of philosophy that investigates the nature, origin, and limits of human knowledge is:",
+    opts: ["Epistemology", "Semantics", "Hermeneutics", "Cybernetics"],
+    ans: 0,
+    exp: "Epistemology is the philosophical study of knowledge."
+  },
+  {
+    tag: "Semiotics",
+    q: "The academic discipline that analyzes signs, logos, gestures, and symbolic communication systems is:",
+    opts: ["Phonetics", "Syntax", "Semiotics", "Proxemics"],
+    ans: 2,
+    exp: "Semiotics is the study of signs and symbolic meaning."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Excellent performance! You demonstrate thorough mastery of communication models, theories, and concepts.";
+  else if (pct >= 70) assessment = "Solid performance. Review spatial distances, non-verbal terminology, and model sequences to consolidate your score.";
+  else assessment = "Recommended to revise Chapter 2 thoroughly and retake the test.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 12 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 12: Extension Programme Planning & Project Management</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 354
+  {
+    tag: "Core Definition",
+    q: "A statement of Situation, Objectives, Problems, and Solutions (SOPS) is defined as an Extension Programme by:",
+    opts: ["Kelsey and Hearne (1967)", "J. Paul Leagans", "Lawrence (1962)", "Matthews (1962)"],
+    ans: 0,
+    exp: "Kelsey and Hearne (1967) defined an Extension Programme as a statement of Situation, Objectives, Problems, and Solutions (SOPS)."
+  },
+  {
+    tag: "SRF 2020 PYQ: Leagans Definition",
+    q: "Who defined an Extension Programme as 'a set of clearly defined, consciously conceived objectives or ends, derived from an adequate analysis of the situation, to be achieved through extension teaching activity'?",
+    opts: ["J. Paul Leagans", "Kelsey and Hearne", "Lawrence", "Boyle"],
+    ans: 0,
+    exp: "J. Paul Leagans defined an extension programme based on consciously conceived objectives derived from situational analysis."
+  },
+  {
+    tag: "Lawrence's Framework",
+    q: "According to Lawrence (1962), an extension programme is the sum total of all activities including programme planning, written statement, plan of work, execution, results, and:",
+    opts: ["Evaluation", "Legislation", "Commercial marketing", "Taxation"],
+    ans: 0,
+    exp: "Lawrence included six components: planning process, written statement, plan of work, execution, results, and evaluation."
+  },
+  {
+    tag: "Nature of Programme",
+    q: "An Extension Programme is described as being relatively permanent in structure, but it requires:",
+    opts: ["Constant revision and flexibility", "Zero modification over 50 years", "Strict secret handling", "Complete statutory enforcement"],
+    ans: 0,
+    exp: "An extension programme has permanence with flexibility, requiring continuous revision to meet changing situations."
+  },
+  {
+    tag: "Aim vs Objective vs Goal",
+    q: "What is the correct hierarchical distinction among Aim, Objective, and Goal?",
+    opts: [
+      "Aim is a generalized direction; Objective is a specific directional expression of ends; Goal is a measurable distance within a time limit",
+      "Goal is broad; Objective is broad; Aim is measurable",
+      "Aim is numeric; Goal is vague; Objective is casual",
+      "They are identical synonyms without difference"
+    ],
+    ans: 0,
+    exp: "Aim is the broadest generalized direction; Objectives are specific directional ends; Goals are concrete distances in a given timeframe."
+  },
+  {
+    tag: "Situation Defined",
+    q: "A statement of affairs describing the physical, social, economic, and cultural conditions in which a group finds itself at a given time is a:",
+    opts: ["Situation", "Solution", "Problem", "Calendar of work"],
+    ans: 0,
+    exp: "A Situation is a comprehensive statement of social, physical, and economic affairs of a group at a particular time."
+  },
+  {
+    tag: "ARS NET 2015 PYQ",
+    q: "The main behavioral emphasis in Extension Programme Planning is on:",
+    opts: ["Attitude change", "Manual labor only", "Distributing chemical fertilizers", "Erecting concrete buildings"],
+    ans: 0,
+    exp: "Programme planning places its primary educational emphasis on attitudinal modification among clientele."
+  },
+  {
+    tag: "Problem Defined",
+    q: "In extension programme planning, a 'Problem' is defined as a:",
+    opts: ["Condition that people have decided to change", "Permanent divine fate", "Theoretical equation", "Statutory law"],
+    ans: 0,
+    exp: "A problem represents an unsatisfactory condition or situation that people have consciously decided to change."
+  },
+
+  // Page 355
+  {
+    tag: "Plan of Work (SRF 2016, 2017)",
+    q: "An outline of activities arranged to enable efficient execution of a programme by indicating '5W & 1H' (What, Where, Who, Whom, Why & How) is a:",
+    opts: ["Plan of Work", "Calendar of Work", "Annual Budget", "Research Synopsis"],
+    ans: 0,
+    exp: "The Plan of Work indicates 5W & 1H to guide step-by-step execution throughout the year."
+  },
+  {
+    tag: "Calendar of Work",
+    q: "A plan of activities arranged in a chronological, time-bound sequence indicating the exact operational dates is a:",
+    opts: ["Calendar of Work", "Plan of Work", "Problem Tree", "Matrix Table"],
+    ans: 0,
+    exp: "A Calendar of Work specifies activities according to their chronological time sequence."
+  },
+  {
+    tag: "Programme Phases",
+    q: "The 8 steps of Extension Programme Planning are divided into two equal operational phases of 4 steps each, namely:",
+    opts: [
+      "Programme Determination (Formulation) and Programme Implementation",
+      "Pre-planning and Post-planning",
+      "Budgeting and Auditing",
+      "Teaching and Examining"
+    ],
+    ans: 0,
+    exp: "The 8 steps are divided into Programme Determination (Steps 1-4) and Programme Implementation (Steps 5-8)."
+  },
+  {
+    tag: "Programme Determination Steps",
+    q: "Which four steps comprise the Programme Determination (Formulation) phase in correct sequence?",
+    opts: [
+      "Collection of Facts -> Analysis of Situation -> Identification of Problems -> Determination of Objectives & Goals",
+      "Determination of Goals -> Plan of Work -> Evaluation -> Reconsideration",
+      "Analysis of Situation -> Plan of Work -> Collection of Facts -> Reconsideration",
+      "Problem Identification -> Collection of Facts -> Execution -> Evaluation"
+    ],
+    ans: 0,
+    exp: "Determination: 1. Collection of Facts, 2. Analysis of Situation, 3. Identification of Problems, 4. Determination of Objectives."
+  },
+  {
+    tag: "NET 2019 PYQ: Last Step",
+    q: "What is the final, concluding step in the complete Extension Programme Planning cycle?",
+    opts: ["Reconsideration and revision of the programme", "Collection of facts", "Evaluation of progress", "Executing plan of work"],
+    ans: 0,
+    exp: "Step 8—Reconsideration and revision—is the terminal stage feeding into the next planning cycle."
+  },
+  {
+    tag: "NET 2016 PYQ: Situational Basis",
+    q: "Problem identification, selection of needs, and objective setting are fundamentally based upon:",
+    opts: ["Analysis of the situation", "Budget ceilings alone", "Political manifestos", "Printing deadlines"],
+    ans: 0,
+    exp: "Objective setting and problem diagnosis emerge directly from an objective Analysis of the Situation."
+  },
+  {
+    tag: "NET 2013 & ARS NET 2021: Evaluation",
+    q: "Measuring actual performance against pre-determined goals based on realistic empirical data is:",
+    opts: ["Evaluation", "Speculation", "Forecasting", "Simulation"],
+    ans: 0,
+    exp: "Evaluation systematically measures performance and achievements against established objectives."
+  },
+  {
+    tag: "Reconsideration Focus",
+    q: "The Reconsideration phase in extension planning is primarily concerned with identifying and eliminating:",
+    opts: ["Technical defects and administrative bottlenecks", "Trainee travel allowances", "Scientific journals", "Local languages"],
+    ans: 0,
+    exp: "Reconsideration focuses on rectifying technical defects and improving stakeholder cooperation."
+  },
+
+  // Page 356
+  {
+    tag: "SRF 2018 & 2019: Programme Projection",
+    q: "The expanded concept of extension programme planning representing 'longer-range planning' (typically 5 to 10 years) was formulated by:",
+    opts: ["Faidler Frank", "J. Paul Leagans", "Addison H. Maunder", "Robert Chambers"],
+    ans: 0,
+    exp: "Faidler Frank introduced Programme Projection as an expanded long-range extension planning concept."
+  },
+  {
+    tag: "Project vs Program Planning",
+    q: "While Project Planning deals with a single specific project over the short term, Program Planning deals with:",
+    opts: [
+      "A portfolio of projects involving long-term strategic planning",
+      "Routine typing work",
+      "Only mechanical spare parts",
+      "One individual farm visit"
+    ],
+    ans: 0,
+    exp: "Program planning covers a coordinated portfolio of multiple projects across a long-term strategic horizon."
+  },
+  {
+    tag: "Father of Need Assessment",
+    q: "Who defined a 'Need' as a measurable gap in results/outcomes and is honored as the 'Father of Need Assessment'?",
+    opts: ["Roger Kaufman", "J. Paul Leagans", "Abraham Maslow", "David McClelland"],
+    ans: 0,
+    exp: "Roger Kaufman pioneered organizational needs assessment models focused on gaps in results."
+  },
+  {
+    tag: "Need Defined",
+    q: "According to J. Paul Leagans, a 'Need' is scientifically defined as the gap between:",
+    opts: [
+      "'What is' (actual condition) and 'What ought to be' (desired standard)",
+      "Income earned and tax paid",
+      "Village population and school seats",
+      "Fertilizer produced and grain exported"
+    ],
+    ans: 0,
+    exp: "A need represents the distance or discrepancy between 'What is' and 'What ought to be'."
+  },
+  {
+    tag: "Psychological Classification of Needs",
+    q: "On psychological grounds, needs of which people are consciously aware are Felt Needs, while needs of which they are unaware are:",
+    opts: ["Unfelt / Unrecognized needs", "Normative needs", "Relative needs", "Expressed needs"],
+    ans: 0,
+    exp: "Unfelt needs represent real deficiencies that clientele have not yet recognized consciously."
+  },
+  {
+    tag: "Normative vs Relative Need",
+    q: "While Normative Need is judged against an established institutional standard or criterion, Relative Need represents the gap between:",
+    opts: [
+      "Service levels existing in one community compared to those in similar reference communities",
+      "Wholesale price and retail price",
+      "Height and weight of a child",
+      "Men and women in a Panchayat"
+    ],
+    ans: 0,
+    exp: "Relative need measures service disparities between comparable social communities."
+  },
+  {
+    tag: "NET 2012 PYQ: Kelsey & Hearne Book",
+    q: "The classic textbook 'Cooperative Extension Work' was authored by:",
+    opts: ["Lincoln D. Kelsey and C. C. Hearne", "H. C. Sanders", "A. T. Mosher", "J. Paul Leagans"],
+    ans: 0,
+    exp: "Kelsey and Hearne authored 'Cooperative Extension Work' in 1949."
+  },
+  {
+    tag: "NET 2014 PYQ: Sanders Book",
+    q: "The reference volume titled 'The Cooperative Extension Service' was authored by:",
+    opts: ["H. C. Sanders", "Kelsey and Hearne", "Addison H. Maunder", "G. L. Ray"],
+    ans: 0,
+    exp: "H. C. Sanders authored 'The Cooperative Extension Service' (1966)."
+  },
+
+  // Page 357-358
+  {
+    tag: "Number of Principles (Kelsey & Hearne)",
+    q: "According to Kelsey and Hearne, how many fundamental principles govern Extension Programme Planning?",
+    opts: ["11 principles", "5 principles", "14 principles", "7 principles"],
+    ans: 0,
+    exp: "Kelsey and Hearne articulated 11 core principles of extension programme planning."
+  },
+  {
+    tag: "Characteristics (Musgraw, 1962)",
+    q: "According to Musgraw (1962), the three core characteristics defining Extension Programme Planning are determining:",
+    opts: [
+      "What needs to be done, When it should be done, and How it should be done",
+      "Why people fail, Where money is stored, Who pays taxes",
+      "Who is the minister, When elections happen, Where to build roads",
+      "Cost, Profit, and Deficit"
+    ],
+    ans: 0,
+    exp: "Musgraw characterized planning by establishing what, when, and how activities must be executed."
+  },
+  {
+    tag: "Execution Functions",
+    q: "Conducting method demonstrations, farm visits, organizing field days, and delivering inputs fall under which step of planning?",
+    opts: [
+      "Follow-through plan of work and calendar of operations (Step 6)",
+      "Collection of facts (Step 1)",
+      "Identification of problems (Step 3)",
+      "Reconsideration (Step 8)"
+    ],
+    ans: 0,
+    exp: "Step 6 carries out the plan of work through direct teaching methods, demonstrations, and visits."
+  },
+
+  // Page 358-359
+  {
+    tag: "Theory of Planned Behavior (Ajzen, 1985)",
+    q: "Icek Ajzen's Theory of Planned Behavior (TPB) posits that behavioral intention is determined by which three independent factors?",
+    opts: [
+      "Attitude toward behavior, Subjective Norm, and Perceived Behavioral Control",
+      "Knowledge, Attitude, and Practice",
+      "Need, Drive, and Incentive",
+      "Input, Output, and Outcome"
+    ],
+    ans: 0,
+    exp: "TPB determinants of intention: Attitude, Subjective Norms (social pressure), and Perceived Behavioral Control."
+  },
+  {
+    tag: "Social Cognitive Theory (Bandura, 1986)",
+    q: "Albert Bandura's Social Cognitive Theory explains human behavior through reciprocal interaction among which three factors?",
+    opts: [
+      "Behavior, Personal factors (cognitive/biological), and Environmental events",
+      "Stimulus, Response, and Reinforcement",
+      "Id, Ego, and Superego",
+      "Class, Caste, and Power"
+    ],
+    ans: 0,
+    exp: "Bandura formulated triadic reciprocal determinism: Behavior, Personal cognitive factors, and Environmental influences."
+  },
+  {
+    tag: "Theory of Reasoned Action (TRA)",
+    q: "The Theory of Reasoned Action (TRA), preceding TPB to explain voluntary behavior from attitudes and subjective norms, was formulated in 1975 by:",
+    opts: ["Martin Fishbein and Icek Ajzen", "Albert Bandura", "Kurt Lewin", "David McClelland"],
+    ans: 0,
+    exp: "Fishbein and Ajzen (1975) formulated the Theory of Reasoned Action."
+  },
+  {
+    tag: "Ideation Theory",
+    q: "The theory explaining how new concepts spread through social interaction within culturally homogeneous communities is:",
+    opts: ["Ideation Theory", "Theory of Planned Behavior", "Classical Conditioning", "System Theory"],
+    ans: 0,
+    exp: "Ideation Theory describes the diffusion of new cognitive outlooks through localized social interaction."
+  },
+
+  // Page 359-360
+  {
+    tag: "NET 2016 PYQ: Project Approach",
+    q: "The extension approach wherein short-run, time-bound change within a specific boundary is the primary measure of success is the:",
+    opts: ["Project Approach", "General Extension Approach", "Educational Institution Approach", "Cost-Sharing Approach"],
+    ans: 0,
+    exp: "The Project Approach evaluates success by short-run accomplishments within fixed project horizons."
+  },
+  {
+    tag: "Father of Project Management",
+    q: "Who is recognized as the 'Father of Project Management' for introducing bar chart scheduling?",
+    opts: ["Henry L. Gantt", "Morgan Walker", "James Kelley", "Leon Rosenberg"],
+    ans: 0,
+    exp: "Henry Gantt is recognized as the Father of Project Management for inventing the Gantt chart."
+  },
+  {
+    tag: "Project Management Triangle",
+    q: "The classic Project Management Triangle (Triple Constraint) balances which three interrelated parameters?",
+    opts: [
+      "Time, Cost, and Scope (determining Quality)",
+      "Planning, Organizing, and Staffing",
+      "Input, Output, and Outcome",
+      "People, Government, and Bank"
+    ],
+    ans: 0,
+    exp: "The project management triangle constrains quality across Scope, Cost (budget), and Time (schedule)."
+  },
+  {
+    tag: "SRF 2018 PYQ: Social Audit",
+    q: "A participatory review of official project records by community stakeholders to narrow gaps between vision and implementation reality is a:",
+    opts: ["Social Audit", "Financial Audit", "Performance Appraisal", "Meta-Evaluation"],
+    ans: 0,
+    exp: "A Social Audit engages community beneficiaries to verify project performance records collaboratively."
+  },
+
+  // Page 360-361
+  {
+    tag: "Networking Techniques: CPM & PERT (SRF 2020)",
+    q: "Which project management techniques apply network diagrams to plan, schedule, and control complex sequential activities?",
+    opts: ["CPM and PERT", "ANOVA and Regression", "SWOT and PESTLE", "RRA and PRA"],
+    ans: 0,
+    exp: "CPM (Critical Path Method) and PERT (Program Evaluation Review Technique) are standard network analysis tools."
+  },
+  {
+    tag: "CPM Inception (1958)",
+    q: "The Critical Path Method (CPM) was developed in 1958 by Morgan R. Walker and James E. Kelley Jr. at:",
+    opts: ["DuPont and Remington Rand", "US Navy", "Lockheed Corporation", "NASA"],
+    ans: 0,
+    exp: "Walker (DuPont) and Kelley (Remington Rand) created CPM to optimize chemical plant shutdowns."
+  },
+  {
+    tag: "Critical Path Defined",
+    q: "In a project network diagram, the 'Critical Path' is defined as the:",
+    opts: [
+      "Longest continuous time pathway connecting the initial event to the terminal event, possessing Zero Slack",
+      "Shortest line between any two nodes",
+      "Path with maximum spare float",
+      "Dotted line representing dummy activities"
+    ],
+    ans: 0,
+    exp: "The Critical Path is the longest sequence of dependent activities, determining minimum project duration with zero slack."
+  },
+  {
+    tag: "Time-Cost Trade-Off in CPM",
+    q: "The Critical Path Method is primarily characterized by which analytical focus?",
+    opts: [
+      "Time-Cost trade-off (optimizing project crashing costs)",
+      "Pure three-time probabilistic estimation",
+      "Ignoring financial expenditures",
+      "Randomized trial allocations"
+    ],
+    ans: 0,
+    exp: "CPM emphasizes time-cost trade-offs to determine optimum crashing expenses."
+  },
+  {
+    tag: "ARS 2015 & NET 2017: CPM Orientation",
+    q: "The Critical Path Method (CPM) is fundamentally:",
+    opts: [
+      "Activity-oriented and Deterministic (single time estimate)",
+      "Event-oriented and Probabilistic (three time estimates)",
+      "Unstructured and Intuitive",
+      "Focused purely on psychological variables"
+    ],
+    ans: 0,
+    exp: "CPM is activity-oriented and deterministic, utilizing precise single time estimates."
+  },
+  {
+    tag: "Activity Notation",
+    q: "In a CPM/PERT network diagram, an 'Activity' (which consumes time and resources) is represented by an:",
+    opts: ["Arrow", "Circle", "Square", "Triangle"],
+    ans: 0,
+    exp: "Activities are depicted by arrows connecting sequential event milestones."
+  },
+  {
+    tag: "Event Notation",
+    q: "In a project network, an 'Event' (a point marking the start or completion of activities that consumes ZERO time) is denoted by a:",
+    opts: ["Circle (Node)", "Solid Arrow", "Dotted Line", "Bar Chart"],
+    ans: 0,
+    exp: "Events are discrete points in time that consume no resources, depicted as circular nodes."
+  },
+  {
+    tag: "Dangler in Networks",
+    q: "In network diagrams, an error known as a 'Dangler' refers to an activity that has a preceding activity (tail) but:",
+    opts: [
+      "No succeeding activity (head), leaving an open, unattached end",
+      "Three parallel lines",
+      "Zero duration",
+      "No beginning"
+    ],
+    ans: 0,
+    exp: "A dangler is an improperly terminated activity lacking a succeeding event connection."
+  },
+  {
+    tag: "Dummy Activity",
+    q: "An activity that consumes NO time, money, or resources and is used solely to depict logical precedence relationships is a:",
+    opts: ["Dummy Activity (denoted by a broken/dashed arrow)", "Critical Activity", "Burst Activity", "Float Activity"],
+    ans: 0,
+    exp: "Dummy activities use dashed arrows to preserve network logic without consuming resources."
+  },
+
+  // Page 361-362
+  {
+    tag: "Critical Activity Slack",
+    q: "What is the mathematical value of Slack (float) along the Critical Path?",
+    opts: ["Zero Slack (Slack = 0)", "10 days", "Maximum Slack", "Negative infinity"],
+    ans: 0,
+    exp: "Activities on the critical path have zero slack (EST = LST)."
+  },
+  {
+    tag: "Forward vs Backward Pass",
+    q: "While the 'Forward Pass' computes Earliest Start Times (EST) using the largest converging value, the 'Backward Pass' computes:",
+    opts: [
+      "Latest Start Times (LST) using the smallest converging value",
+      "Crashing cost per day",
+      "Total worker headcount",
+      "Material consumption rates"
+    ],
+    ans: 0,
+    exp: "The backward pass calculates Latest Start Times (LST) choosing the smallest converging value."
+  },
+  {
+    tag: "Burst vs Merge Event",
+    q: "An event from which multiple activities emerge outward is a 'Burst Event', whereas an event where multiple activities terminate is a:",
+    opts: ["Merge Event", "Critical Event", "Dangler Event", "Slack Node"],
+    ans: 0,
+    exp: "A merge event occurs when two or more converging activities lead into a single event."
+  },
+  {
+    tag: "Crashing Cost Formula",
+    q: "The cost slope for 'crashing' a project activity per unit time is calculated by:",
+    opts: [
+      "Cost to Crash = (Crash Cost - Normal Cost) / (Normal Time - Crash Time)",
+      "Cost to Crash = Total Cost / Total Time",
+      "Cost to Crash = Normal Cost x Crash Time",
+      "Cost to Crash = Expected Time / 6"
+    ],
+    ans: 0,
+    exp: "Cost slope = (Crash Cost - Normal Cost) / (Normal Time - Crash Time)."
+  },
+
+  // Page 362-363
+  {
+    tag: "PERT Inception (1957-58)",
+    q: "The Program Evaluation and Review Technique (PERT) was developed in 1957-58 by the US Navy, Booz Allen Hamilton, and Lockheed to manage the:",
+    opts: ["Polaris Nuclear Submarine Project", "Apollo Moon Landing", "Manhattan Project", "Panama Canal Expansion"],
+    ans: 0,
+    exp: "PERT was developed for the Polaris missile and nuclear submarine project."
+  },
+  {
+    tag: "NET 2016 PYQ: PERT Orientation",
+    q: "Program Evaluation and Review Technique (PERT) is classified as:",
+    opts: [
+      "Event-oriented and Probabilistic (handles non-repetitive R&D uncertainty)",
+      "Activity-oriented and Deterministic",
+      "Purely manual bookkeeping",
+      "Solely cost-focused"
+    ],
+    ans: 0,
+    exp: "PERT is an event-oriented, probabilistic network model suited for uncertain R&D projects."
+  },
+  {
+    tag: "Three Time Estimates of PERT",
+    q: "PERT accounts for task uncertainty using three time estimates: Optimistic (a), Most Likely (m), and:",
+    opts: ["Pessimistic time (b)", "Normal time", "Standard time", "Terminal time"],
+    ans: 0,
+    exp: "PERT incorporates three time estimates: Optimistic (a), Most Likely (m), and Pessimistic (b)."
+  },
+  {
+    tag: "NET 2013 PYQ: Optimistic Time",
+    q: "In PERT analysis, the shortest possible time needed to complete an activity assuming everything proceeds exceptionally well is the:",
+    opts: ["Optimistic time (a)", "Pessimistic time (b)", "Most likely time (m)", "Expected time (te)"],
+    ans: 0,
+    exp: "Optimistic time (a) represents the minimum time required under ideal conditions."
+  },
+  {
+    tag: "PERT Expected Time Formula",
+    q: "The Expected Time (te) for an activity in a PERT network is calculated using the weighted Beta distribution formula:",
+    opts: [
+      "te = (a + 4m + b) / 6",
+      "te = (a + m + b) / 3",
+      "te = (a + 2m + b) / 4",
+      "te = (b - a) / 6"
+    ],
+    ans: 0,
+    exp: "Expected time te = (a + 4m + b) / 6."
+  },
+  {
+    tag: "PERT Standard Deviation",
+    q: "The Standard Deviation (S) of a PERT activity duration is computed as:",
+    opts: [
+      "S = (b - a) / 6",
+      "S = (b - a) / 3",
+      "S = (a + 4m + b) / 6",
+      "S = (m - a) / 2"
+    ],
+    ans: 0,
+    exp: "Activity standard deviation S = (b - a) / 6."
+  },
+  {
+    tag: "Diagramming Techniques",
+    q: "While CPM commonly uses the Precedence Diagram Method (PDM), PERT historically utilizes the:",
+    opts: [
+      "Arrow Diagram Method (ADM)",
+      "Bar chart matrix",
+      "Scatter plot",
+      "Radial diagram"
+    ],
+    ans: 0,
+    exp: "PERT networks use the Arrow Diagram Method (ADM) to chart sequential dependencies."
+  },
+
+  // Page 363-364
+  {
+    tag: "SRF 2017 & 2019 PYQ: Focus Comparison",
+    q: "While CPM focuses primarily on Time-Cost trade-offs and minimizing expenses, PERT focuses primarily on:",
+    opts: [
+      "Shortening and controlling project time under uncertainty",
+      "Calculating commercial interest rates",
+      "Maximizing raw input purchases",
+      "Eliminating worker participation"
+    ],
+    ans: 0,
+    exp: "PERT is focused on controlling time schedules amidst developmental uncertainty."
+  },
+  {
+    tag: "AKIS Genesis (1980)",
+    q: "The concept of Agricultural Knowledge and Information Systems (AKIS) was formulated in 1980 at Berlin Technical University by:",
+    opts: ["Uwe Jens Nagel", "Niels Röling", "Robert Chambers", "Addison H. Maunder"],
+    ans: 0,
+    exp: "Uwe Jens Nagel formulated the AKIS framework in 1980."
+  },
+  {
+    tag: "ARS NET 2021 PYQ: Triangular Model",
+    q: "The Triangular Model of Extension Programme Planning (Quality constrained by Time, Cost, and Scope) was formulated in 1957 by:",
+    opts: ["Addison H. Maunder", "Henry Gantt", "Kelsey and Hearne", "J. Paul Leagans"],
+    ans: 0,
+    exp: "Addison H. Maunder presented the triangular programme building model in 1957."
+  },
+
+  // Page 364-365
+  {
+    tag: "Evolution of Participatory Approaches",
+    q: "Match the participatory model with its pioneer researchers:\n1. Farmer-Back-to-Farmer (FBTF, 1982)\n2. Farmer-First-and-Last (FFL, 1985)\n3. Farmer Participatory Research (FPR, 1988)\n4. On-Farm Client-Oriented Research (OFCOR, 1990)",
+    opts: [
+      "1-Rhoades and Booth; 2-Robert Chambers and Ghildyal; 3-Farrington and Sumberg; 4-Merrill-Sands and Kaimowitz",
+      "1-Chambers; 2-Rhoades; 3-Norman; 4-Pretty",
+      "1-Mellor; 2-Tripp; 3-Conway; 4-Hilderbrand",
+      "1-Scoones; 2-Thompson; 3-Booth; 4-Gantt"
+    ],
+    ans: 0,
+    exp: "FBTF: Rhoades & Booth; FFL: Chambers & Ghildyal; FPR: Farrington & Sumberg; OFCOR: Merrill-Sands & Kaimowitz."
+  },
+  {
+    tag: "Four PTD Approaches",
+    q: "Which Participatory Technology Development (PTD) approach combines analytical field tools directly with action (FPR, PRA, PTD)?",
+    opts: ["The Fourth Approach", "The First Approach", "The Second Approach", "The Third Approach"],
+    ans: 0,
+    exp: "The Fourth PTD approach equips farmers with analytical tools to lead participatory action."
+  },
+
+  // Page 365-366
+  {
+    tag: "Father of PRA",
+    q: "Who is universally celebrated as the 'Father of Participatory Rural Appraisal (PRA)'?",
+    opts: ["Dr. Robert Chambers", "Gordon Conway", "Jules Pretty", "Peter Hilderbrand"],
+    ans: 0,
+    exp: "Dr. Robert Chambers is acknowledged as the Father of PRA."
+  },
+  {
+    tag: "Father of PRA in India",
+    q: "Who is recognized as the pioneer of PRA methodologies in India?",
+    opts: ["Dr. Neela Mukherjee", "Dr. Udai Pareek", "Dr. Y. P. Singh", "Dr. K. N. Singh"],
+    ans: 0,
+    exp: "Dr. Neela Mukherjee pioneered PRA applications in India."
+  },
+  {
+    tag: "Geographic Origin of PRA",
+    q: "The term and methodology of Participatory Rural Appraisal (PRA) first originated in the late 1980s in:",
+    opts: ["Kenya", "India", "Philippines", "Guatemala"],
+    ans: 0,
+    exp: "PRA was first field-tested and named in Kenya in the late 1980s."
+  },
+  {
+    tag: "Institutional Genesis of PRA (NET 2019)",
+    q: "The conceptual foundations of PRA were developed by Robert Chambers and colleagues at the:",
+    opts: [
+      "Institute of Development Studies (IDS), University of Sussex",
+      "Oxford University",
+      "Wageningen University",
+      "Cornell University"
+    ],
+    ans: 0,
+    exp: "Chambers formulated PRA at the Institute of Development Studies (IDS), University of Sussex."
+  },
+  {
+    tag: "Core Innovation of PRA",
+    q: "While Rapid Rural Appraisal (RRA) emphasized methodological speed, the primary breakthrough innovation of PRA is in:",
+    opts: [
+      "Attitude and Behavior of outsiders (humility, respect, and listening)",
+      "High-speed computer software",
+      "Satellite GPS surveying",
+      "Printing graphical pamphlets"
+    ],
+    ans: 0,
+    exp: "The key innovation of PRA is changing outsider attitudes and behavior towards local people."
+  },
+  {
+    tag: "Outsider Role in PRA",
+    q: "In a authentic PRA exercise, the role of external extension professionals is that of a:",
+    opts: ["Facilitator / Catalyst", "Authoritarian director", "Sole investigator", "Survey enumerator"],
+    ans: 0,
+    exp: "Outside professionals act as humble facilitators while community members lead the analysis."
+  },
+  {
+    tag: "RRA vs PRA Data Collection",
+    q: "While data in RRA is gathered and owned by an external multidisciplinary team, data in PRA is generated and owned by:",
+    opts: ["Local people themselves", "Foreign donors", "University registrars", "State police officers"],
+    ans: 0,
+    exp: "In PRA, local community members generate, analyze, and retain ownership of the data."
+  },
+
+  // Page 366
+  {
+    tag: "ARS 2017 PYQ: Optimal Ignorance",
+    q: "The PRA principle of 'knowing what is not worth knowing' in order to minimize unnecessary research cost and time is:",
+    opts: ["Optimal Ignorance", "Triangulation", "Offsetting Bias", "Total Enumeration"],
+    ans: 0,
+    exp: "Optimal Ignorance avoids gathering irrelevant data, conserving time and resources."
+  },
+  {
+    tag: "SRF 2018 PYQ: Triangulation",
+    q: "Cross-checking the validity and reliability of qualitative field information by combining multiple sources, methods, and investigators is:",
+    opts: ["Triangulation", "Stratification", "Homogenization", "Regression"],
+    ans: 0,
+    exp: "Triangulation cross-verifies field data from three or more viewpoints or methods."
+  },
+  {
+    tag: "Seeking Diversity",
+    q: "PRA prioritizes 'Seeking Diversity', which means:",
+    opts: [
+      "Analyzing socio-ecological differences and outliers rather than chasing statistical averages",
+      "Interviewing only wealthy male leaders",
+      "Ensuring all respondents give identical answers",
+      "Restricting data collection to one village street"
+    ],
+    ans: 0,
+    exp: "Seeking Diversity examines variations, contradictions, and marginalized community perspectives."
+  },
+  {
+    tag: "Three Pillars of PRA",
+    q: "What are the Three Pillars that sustain genuine Participatory Rural Appraisal?",
+    opts: [
+      "Attitude and Behavior of outsiders, Participatory Methods, and Sharing of information",
+      "Money, Vehicles, and Computers",
+      "Questionnaires, Statistics, and Software",
+      "Offices, Telephones, and Radios"
+    ],
+    ans: 0,
+    exp: "The three pillars are: Outsider Attitudes & Behavior, Participatory Methods, and Open Sharing."
+  },
+  {
+    tag: "Categories of PRA Techniques",
+    q: "PRA visualization techniques are broadly grouped into which three categories?",
+    opts: [
+      "Space-related, Time-related, and Relation-related techniques",
+      "Physical, Chemical, and Biological",
+      "Primary, Secondary, and Tertiary",
+      "Micro, Meso, and Macro"
+    ],
+    ans: 0,
+    exp: "Techniques are categorized into Space-related, Time-related, and Relation-related tools."
+  },
+
+  // Page 366-367
+  {
+    tag: "Social Map",
+    q: "A space-related PRA map depicting village residential layouts, social stratification, castes, schools, and health centres is a:",
+    opts: ["Social Map", "Resource Map", "Transect Walk", "Mobility Map"],
+    ans: 0,
+    exp: "Social maps detail settlement patterns, social infrastructure, and community demographics."
+  },
+  {
+    tag: "NET 2015 & 2016: Resource Map",
+    q: "A space-related diagram depicting land use, natural water bodies, forests, pastures, and farming systems is a:",
+    opts: ["Resource Map", "Social Map", "Venn Diagram", "Mobility Map"],
+    ans: 0,
+    exp: "Resource maps illustrate natural resources, topography, and farming practices."
+  },
+  {
+    tag: "SRF 2018 & 2021: Transect Walk",
+    q: "A systematic exploratory walk across a community's territory accompanied by local guides to construct a cross-sectional profile of agro-ecological zones is a:",
+    opts: ["Transect Walk", "Social Map", "Timeline", "Seasonality Chart"],
+    ans: 0,
+    exp: "Transect walks cut across agro-ecological zones to observe soils, vegetation, and constraints."
+  },
+  {
+    tag: "Mobility Map",
+    q: "The PRA tool used to explore the spatial travel patterns, frequency, purpose, and transportation modes of community members is a:",
+    opts: ["Mobility Map", "Transect Walk", "Venn Diagram", "Trend Analysis"],
+    ans: 0,
+    exp: "Mobility maps record travel movements, distances, and interactions outside the village."
+  },
+
+  // Page 367
+  {
+    tag: "NET 2018 PYQ: Timeline",
+    q: "A time-related PRA method used to capture historical landmarks, major droughts, epidemic outbreaks, and technology introductions over decades is a:",
+    opts: ["Timeline", "Trend Analysis", "Seasonal Calendar", "Daily Routine Chart"],
+    ans: 0,
+    exp: "A Timeline documents community history and past critical events chronologically."
+  },
+  {
+    tag: "Trend Analysis",
+    q: "The PRA technique used to analyze changes in variables over time (e.g., shifts in rainfall, livestock numbers, forest cover) is:",
+    opts: ["Trend Analysis", "Social Map", "Venn Diagram", "Transect Walk"],
+    ans: 0,
+    exp: "Trend Analysis evaluates long-term changes across economic and environmental indicators."
+  },
+  {
+    tag: "Seasonal Calendar / Seasonality",
+    q: "Which PRA tool captures month-by-month cyclical variations in rainfall, labor demand, pest incidence, and food availability?",
+    opts: ["Seasonal Calendar / Seasonality Analysis", "Timeline", "Matrix Ranking", "Wealth Ranking"],
+    ans: 0,
+    exp: "Seasonal calendars depict cyclical patterns in weather, crop operations, health, and labor demands."
+  },
+  {
+    tag: "Ishikawa / Problem Tree",
+    q: "A diagrammatic tool visualizing root causes, core problems, and branching effects is a:",
+    opts: ["Cause-Effect / Ishikawa / Problem Tree Diagram", "Venn Diagram", "Mobility Map", "Transect Walk"],
+    ans: 0,
+    exp: "Problem trees map root causes (roots), central issues (trunk), and resulting effects (branches)."
+  },
+
+  // Page 368
+  {
+    tag: "Wealth / Well-Being Ranking",
+    q: "The PRA method that uncovers local community criteria for socioeconomic disparities and stratifies households into wealth categories is:",
+    opts: ["Wealth / Well-Being Ranking", "Social Mapping", "Matrix Scoring", "Trend Analysis"],
+    ans: 0,
+    exp: "Wealth ranking uses local criteria to stratify community households socioeconomically."
+  },
+  {
+    tag: "ARS NET 2017: Venn / Chapati Diagram",
+    q: "A visual technique using circular shapes to depict institutional importance and degree of interaction/influence with a community is the:",
+    opts: ["Venn Diagram (Chapati Diagram)", "Problem Tree", "Transect Walk", "Spider Web"],
+    ans: 0,
+    exp: "Venn (Chapati) diagrams show institutional relationships through circle sizes and overlaps."
+  },
+  {
+    tag: "Venn Diagram Circle Sizes",
+    q: "In a Venn Diagram, the relative size of a circle represents the institution's perceived:",
+    opts: ["Importance to the community", "Financial budget", "Building height", "Staff headcount"],
+    ans: 0,
+    exp: "Larger circles in Venn diagrams indicate greater perceived importance or influence."
+  },
+  {
+    tag: "Venn Diagram Overlap Meaning",
+    q: "In a Venn Diagram, the extent of physical overlap between two circular nodes indicates their:",
+    opts: [
+      "Degree of collaboration, contact, and interaction",
+      "Geographical distance in kilometers",
+      "Antagonism and hatred",
+      "Tax liabilities"
+    ],
+    ans: 0,
+    exp: "The overlap between circles illustrates the level of interaction and joint coordination."
+  },
+  {
+    tag: "Matrix Ranking / Scoring",
+    q: "The PRA decision-making tool where farmers evaluate and rank multiple crop varieties or technologies against chosen criteria using seed counters is:",
+    opts: ["Matrix Ranking / Preference Ranking", "Venn Diagram", "Transect Walk", "Timeline"],
+    ans: 0,
+    exp: "Matrix ranking uses grid matrices and counters to score technology options across criteria."
+  },
+
+  // Page 368-369
+  {
+    tag: "Pretty's Participation Typology: Manipulative",
+    q: "In Jules Pretty's 7-tier typology of community participation, when community representatives sit on official boards without real power, it is:",
+    opts: [
+      "Manipulative Participation (Co-option)",
+      "Passive Participation",
+      "Interactive Participation",
+      "Self-Mobilization"
+    ],
+    ans: 0,
+    exp: "Manipulative participation involves powerless, nominal community representation."
+  },
+  {
+    tag: "Passive Participation",
+    q: "When community members participate simply by being informed after unilateral decisions have already been taken by project management, it is:",
+    opts: [
+      "Passive Participation (Compliance)",
+      "Interactive Participation",
+      "Functional Participation",
+      "Self-Mobilization"
+    ],
+    ans: 0,
+    exp: "Passive participation informs communities of pre-determined choices without input."
+  },
+  {
+    tag: "Participation for Material Incentives",
+    q: "When villagers contribute labor or resources solely in exchange for material compensation (e.g., food, cash) without involvement in planning, it is:",
+    opts: [
+      "Participation for Material Incentives",
+      "Self-Mobilization",
+      "Interactive Participation",
+      "Consultative Participation"
+    ],
+    ans: 0,
+    exp: "Participation for material incentives is driven by immediate external payments or goods."
+  },
+  {
+    tag: "Functional Participation",
+    q: "Participation where external agencies form user groups to achieve predetermined project targets, conceding decision-making only after major choices are made, is:",
+    opts: [
+      "Functional Participation (Cooperation)",
+      "Interactive Participation",
+      "Self-Mobilization",
+      "Manipulative Participation"
+    ],
+    ans: 0,
+    exp: "Functional participation mobilizes groups to fulfill pre-set project goals efficiently."
+  },
+  {
+    tag: "Interactive Participation (Co-Learning)",
+    q: "When local people engage in joint analysis, interdisciplinary action planning, and institutional capacity building as a fundamental right, it is:",
+    opts: [
+      "Interactive Participation (Co-Learning)",
+      "Passive Participation",
+      "Manipulative Participation",
+      "Material Participation"
+    ],
+    ans: 0,
+    exp: "Interactive participation views community partnership in analysis and planning as a core right."
+  },
+  {
+    tag: "Self-Mobilization (Collective Action)",
+    q: "The highest form of participation, where local communities initiate independent collective action without external prompting to alter systems, is:",
+    opts: [
+      "Self-Mobilization (Collective Action)",
+      "Functional Participation",
+      "Consultative Participation",
+      "Passive Participation"
+    ],
+    ans: 0,
+    exp: "Self-mobilization occurs when communities self-organize and initiate independent transformations."
+  },
+
+  // Page 370
+  {
+    tag: "Agro-Ecosystem Analysis (Gordon Conway)",
+    q: "The Agro-Ecosystem Analysis (AEA) framework was developed in the early 1980s by Gordon Conway and applied in India's:",
+    opts: ["Institution Village Linkage Programme (IVLP)", "National Demonstration Project", "ORP", "Lab to Land"],
+    ans: 0,
+    exp: "Gordon Conway formulated AEA, which provided the operational methodology for ICAR's IVLP."
+  },
+  {
+    tag: "Properties of Agro-Ecosystems (PSSE)",
+    q: "Conway's Agro-Ecosystem Analysis assesses an agricultural system across which four system properties (PSSE)?",
+    opts: [
+      "Productivity, Stability, Sustainability, and Equitability",
+      "Planning, Scheduling, Staffing, Evaluating",
+      "Pesticides, Seeds, Soil, Energy",
+      "People, Society, State, Economy"
+    ],
+    ans: 0,
+    exp: "The four AEA system properties are Productivity, Stability, Sustainability, and Equitability (PSSE)."
+  },
+  {
+    tag: "PALM Methodology",
+    q: "Participatory Action and Learning Methods (PALM) was developed in Bangalore in 1989 by which prominent NGO?",
+    opts: ["MYRADA", "PRADAN", "BAIF", "BRAC"],
+    ans: 0,
+    exp: "MYRADA developed PALM in 1989 to apply participatory learning to development programs."
+  },
+  {
+    tag: "Participatory Action Research (PAR)",
+    q: "The participatory research approach where researchers place scientific tools directly at the disposal of local communities to pursue social action is:",
+    opts: [
+      "Participatory Action Research (PAR)",
+      "Basic Laboratory Research",
+      "Passive Survey Research",
+      "Top-Down Demonstration"
+    ],
+    ans: 0,
+    exp: "PAR places inquiry tools with communities to generate actionable social knowledge."
+  },
+
+  // Page 371
+  {
+    tag: "NET 2016 PYQ: 'Farmer First' Book",
+    q: "The influential book 'Farmer First: Farmer Innovation and Agricultural Research' (1989) was authored by:",
+    opts: ["Robert Chambers, Arnold Pacey, and Lori Ann Thrupp", "Niels Röling", "Jules Pretty", "C. C. Hearne"],
+    ans: 0,
+    exp: "Robert Chambers and co-authors published 'Farmer First' in 1989."
+  },
+  {
+    tag: "SRF 2018 PYQ: Beyond Farmer First",
+    q: "The volume 'Beyond Farmer First' (1994), addressing social differentiation, power, and politics in agricultural development, was edited by:",
+    opts: ["Ian Scoones and John Thompson", "Robert Chambers", "Gordon Conway", "Neela Mukherjee"],
+    ans: 0,
+    exp: "Ian Scoones and John Thompson edited 'Beyond Farmer First' in 1994."
+  },
+  {
+    tag: "ARS 2017 PYQ: Farmer-Back-to-Farmer Model",
+    q: "The 'Farmer-Back-to-Farmer' (FBTF) model of technology generation—asserting that research must begin and end with the farmer—was developed in 1982 by:",
+    opts: ["Robert E. Rhoades and Robert H. Booth", "Robert Chambers", "Peter Hilderbrand", "John Farrington"],
+    ans: 0,
+    exp: "Rhoades and Booth developed the Farmer-Back-to-Farmer model at CIP, Peru."
+  },
+  {
+    tag: "Sondeo Reconnaissance Method",
+    q: "The 'Sondeo' rapid multidisciplinary reconnaissance survey method was created in Guatemala in 1981 by:",
+    opts: ["Peter E. Hildebrand", "Gordon Conway", "Robert Chambers", "Norman Long"],
+    ans: 0,
+    exp: "Peter Hildebrand formulated the Sondeo multidisciplinary team survey method."
+  },
+  {
+    tag: "ARS NET 2017 & 2021: FSRE Stages",
+    q: "What is the correct sequential order of the four stages in Farming Systems Research and Extension (FSRE)?",
+    opts: [
+      "Diagnostic Stage -> Design Stage -> Testing Stage -> Dissemination Stage",
+      "Testing -> Design -> Diagnosis -> Dissemination",
+      "Dissemination -> Diagnosis -> Testing -> Design",
+      "Design -> Testing -> Diagnosis -> Implementation"
+    ],
+    ans: 0,
+    exp: "The four FSRE stages are: Diagnosis, Design, Testing, and Dissemination."
+  },
+  {
+    tag: "Technology Triangle Framework",
+    q: "The 'Technology Triangle' model (Merrill-Sands and Kaimowitz) establishes systemic operational linkages among which three key actors?",
+    opts: [
+      "Farmers, Technology Transfer Agents (Extension), and Agricultural Researchers",
+      "Banks, Politicians, and Bureaucrats",
+      "Seed Dealers, Fertilizer Importers, and Retailers",
+      "Universities, Libraries, and Book Publishers"
+    ],
+    ans: 0,
+    exp: "The Technology Triangle unites Farmers, Extensionists, and Research Scientists."
+  },
+
+  // Page 372-375
+  {
+    tag: "First Step in Participatory Methods",
+    q: "What is the mandatory first procedural step in conducting any participatory field exercise (PRA/PLA)?",
+    opts: ["Rapport Building", "Secondary data analysis", "Matrix scoring", "Transect walking"],
+    ans: 0,
+    exp: "Rapport building is the essential first step to establish community trust."
+  },
+  {
+    tag: "Project Management Matrix Review",
+    q: "Match the management technique with its primary project function:\n1. Gantt Chart\n2. Logical Framework Analysis\n3. Ishikawa Diagram\n4. Venn Diagram",
+    opts: [
+      "1-Project Scheduling; 2-Project Planning Matrix; 3-Cause and Effect Analysis; 4-Institutional Influence Mapping",
+      "1-Financial Accounting; 2-Soil Sampling; 3-Weather Forecasting; 4-Machine Repair",
+      "1-Cause & Effect; 2-Scheduling; 3-Planning; 4-Budgeting",
+      "1-Institutional Mapping; 2-Cause & Effect; 3-Scheduling; 4-Planning"
+    ],
+    ans: 0,
+    exp: "Gantt = scheduling; LFA = planning matrix; Ishikawa = cause/effect; Venn = institutional influence."
+  },
+  {
+    tag: "Counterfactual in Evaluation",
+    q: "In development program evaluation, the term 'Counterfactual' refers to:",
+    opts: [
+      "The hypothetical situation that would have prevailed among beneficiaries in the absence of the program intervention",
+      "An intentionally false accounting entry",
+      "A failed laboratory test tube",
+      "A cancelled project meeting"
+    ],
+    ans: 0,
+    exp: "The Counterfactual represents the baseline condition that would have occurred without intervention."
+  },
+  {
+    tag: "Pathway Analysis",
+    q: "Using continuous monitoring indicators to evaluate the specific causal stages that facilitate or impede an outcome in a project's Logframe is:",
+    opts: ["Pathway Analysis", "Regression Analysis", "Transect Profiling", "Brainstorming"],
+    ans: 0,
+    exp: "Pathway Analysis tracks the step-by-step causal chain moving up the Logical Framework."
+  },
+  {
+    tag: "Formative Evaluation in Planning",
+    q: "Which evaluation type gathers operational data during ongoing implementation to improve and adjust an extension programme?",
+    opts: ["Formative Evaluation", "Ex-post Evaluation", "Terminal Evaluation", "Historical Audit"],
+    ans: 0,
+    exp: "Formative evaluation gathers ongoing feedback to refine and adapt active programs."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You have mastered Extension Programme Planning, Network Techniques (CPM/PERT), and Participatory Methodologies.";
+  else if (pct >= 70) assessment = "Good effort! Revise the CPM/PERT formulas, PRA tools, and stages of participation to strengthen your score.";
+  else assessment = "Requires thorough revision of Chapter 12. Review network analysis, planning steps, and participatory tools before retaking.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

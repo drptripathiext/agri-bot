@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 3 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 3: Diffusion and Adoption of Innovations</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 51
+  {
+    tag: "Core Concept",
+    q: "A decision to make full use of an innovation as the best course of action available is defined as:",
+    opts: ["Diffusion", "Adoption", "Perception", "Re-invention"],
+    ans: 1,
+    exp: "Adoption is a decision to make full use of an innovation as the best course of action available."
+  },
+  {
+    tag: "Level of Operation",
+    q: "Adoption process is a mental decision-making process that occurs at which level, whereas Diffusion occurs at which level?",
+    opts: [
+      "Adoption at Individual level; Diffusion at Societal level",
+      "Adoption at Societal level; Diffusion at Individual level",
+      "Both occur at Individual level",
+      "Both occur at Organizational level"
+    ],
+    ans: 0,
+    exp: "Adoption occurs at the individual level (mental/decision-making process), while Diffusion is a social process operating at the societal level."
+  },
+  {
+    tag: "Four Elements of Diffusion",
+    q: "According to Everett M. Rogers, the four main elements of diffusion are:",
+    opts: [
+      "Source, Message, Channel, Receiver",
+      "Innovation, Communication channel, Time, Social system",
+      "Awareness, Interest, Evaluation, Trial",
+      "Knowledge, Attitude, Skill, Action"
+    ],
+    ans: 1,
+    exp: "Rogers identified Innovation, Communication channel, Time, and Social system as the four crucial elements of diffusion."
+  },
+  {
+    tag: "Distinguishing Element",
+    q: "What is the crucial element that explicitly distinguishes Diffusion from basic human Communication?",
+    opts: ["Channel", "Message", "Time", "Source"],
+    ans: 2,
+    exp: "Time is the distinct element that differentiates diffusion from ordinary communication."
+  },
+  {
+    tag: "Milestone Study",
+    q: "The first Ph.D. in communication study examining 'Fire house research' was conducted by:",
+    opts: ["Danielson and Deutschmann", "Ryan and Gross", "Wilkening", "Everett M. Rogers"],
+    ans: 0,
+    exp: "Danielson and Deutschmann conducted the landmark 'Fire house research' in communication."
+  },
+
+  // Page 52
+  {
+    tag: "Innovation Components",
+    q: "Innovations are composed of two distinct components. What are they?",
+    opts: [
+      "Theory component and Practice component",
+      "Object (action) component and Idea component",
+      "Hardware component and Channel component",
+      "Cost component and Benefit component"
+    ],
+    ans: 1,
+    exp: "An innovation consists of an Object/Action component (material aspect) and an Idea component (cognitive aspect)."
+  },
+  {
+    tag: "Covert vs Overt Behaviour",
+    q: "Symbolic adoption represents which type of human behavior, whereas diffusion represents which type?",
+    opts: [
+      "Symbolic adoption is Overt; Diffusion is Covert",
+      "Symbolic adoption is Covert; Diffusion is Overt",
+      "Both are Overt behaviors",
+      "Both are Covert behaviors"
+    ],
+    ans: 1,
+    exp: "Symbolic adoption (mental acceptance of the idea) is Covert, while Diffusion (visible societal spread) is Overt behavior."
+  },
+  {
+    tag: "Action Adoption Example",
+    q: "A farmer purchasing and utilizing a 'Happy Seeder' for wheat sowing and in-situ stubble incorporation exemplifies:",
+    opts: ["Symbolic adoption", "Action adoption", "Preventive adoption", "Pseudo adoption"],
+    ans: 1,
+    exp: "Adopting the physical machinery (object component) is an example of Action adoption."
+  },
+  {
+    tag: "Channel Effectiveness",
+    q: "Which communication channel is most effective in forming and changing attitudes, especially at the Persuasion stage?",
+    opts: ["Mass media channels", "Cosmopolite channels", "Interpersonal channels", "Print media"],
+    ans: 2,
+    exp: "Interpersonal channels are most effective in altering attitudes and persuading individuals."
+  },
+  {
+    tag: "Structural Components",
+    q: "The contribution made by an innovation to the way of life of the people in a social system represents its:",
+    opts: ["Form", "Function", "Meaning", "Attribute"],
+    ans: 1,
+    exp: "Form is physical appearance; Function is the contribution to lifestyle; Meaning is the subjective/unconscious perception."
+  },
+
+  // Page 53
+  {
+    tag: "Exemplary Demonstration",
+    q: "A demonstration of an already proven, worthy technology that has reached its highest level of adoption to facilitate wider spread is an:",
+    opts: ["Experimental demonstration", "Exemplary demonstration", "Method demonstration", "Minikit trial"],
+    ans: 1,
+    exp: "Exemplary demonstrations showcase proven technologies (like PB 1121 or Co-0238) to facilitate further diffusion."
+  },
+  {
+    tag: "SRF 2016 PYQ",
+    q: "The degree to which an innovation is perceived as being better than the idea it supersedes is defined as:",
+    opts: ["Compatibility", "Relative Advantage", "Observability", "Trialability"],
+    ans: 1,
+    exp: "Relative Advantage is the perception that an innovation is superior to the practice it replaces."
+  },
+  {
+    tag: "Relative Advantage Nuance",
+    q: "Multiple utility of an innovation (e.g., combine harvester or Malviya seed-cum-fertilizer drill) is a form of:",
+    opts: ["Compatibility", "Relative advantage", "Complexity", "Observability"],
+    ans: 1,
+    exp: "Multiple uses and economic savings contribute directly to Relative Advantage."
+  },
+  {
+    tag: "Mandates for Adoption",
+    q: "The mechanism through which a system exerts institutional pressure on individuals to recognize the relative advantage of an innovation is called:",
+    opts: ["System norms", "Mandates for adoption", "Interaction effect", "Turbulence"],
+    ans: 1,
+    exp: "Mandates for adoption represent system-exerted pressures to adopt beneficial innovations."
+  },
+  {
+    tag: "Compatibility Dimensions",
+    q: "Compatibility of an innovation operates across which two primary dimensions?",
+    opts: [
+      "Physical and Biological",
+      "Situational and Cultural",
+      "Economic and Financial",
+      "Temporal and Spatial"
+    ],
+    ans: 1,
+    exp: "Compatibility involves Situational compatibility (agro-climatic fit) and Cultural compatibility (values/beliefs fit)."
+  },
+
+  // Page 54
+  {
+    tag: "Complexity Relationship",
+    q: "Which perceived attribute of innovation is NEGATIVELY related to the rate of adoption?",
+    opts: ["Relative advantage", "Trialability", "Complexity", "Observability"],
+    ans: 2,
+    exp: "All perceived attributes correlate positively with adoption rate except Complexity, which has a negative relationship."
+  },
+  {
+    tag: "Risk-Reducing Attribute",
+    q: "The perceived attribute of an innovation that allows experimentation on a limited basis and reduces risk is:",
+    opts: ["Trialability", "Observability", "Compatibility", "Relative advantage"],
+    ans: 0,
+    exp: "Trialability allows small-scale testing, thereby minimizing perceived risk."
+  },
+  {
+    tag: "Observability Example",
+    q: "The prominent vegetative greening effect of nitrogenous fertilizers on crops compared to phosphate or potash illustrates which attribute?",
+    opts: ["Complexity", "Observability", "Trialability", "Predictability"],
+    ans: 1,
+    exp: "Observability is the degree to which results of an innovation are visible to others."
+  },
+  {
+    tag: "Predictability Concept",
+    q: "The degree of certainty of receiving expected benefits from the adoption of an innovation was termed 'Predictability' by:",
+    opts: ["Everett M. Rogers", "Napier", "Fliegel and Kivlin", "Chattopadhyay"],
+    ans: 1,
+    exp: "Napier defined Predictability as the degree of certainty regarding expected outcomes."
+  },
+  {
+    tag: "Preventive Innovation",
+    q: "An innovation adopted to lower the probability of an unwanted future event (such as purchasing Crop Insurance) is termed a:",
+    opts: ["Contingent innovation", "Preventive innovation", "Incremental innovation", "Disruptive innovation"],
+    ans: 1,
+    exp: "Preventive Innovations (e.g., crop insurance) are adopted to avert future risks and typically suffer from low observability."
+  },
+  {
+    tag: "Innovation Negativism",
+    q: "The condition where failure of one innovation causes a client system to reject future innovations was termed 'Innovation Negativism' by:",
+    opts: ["Arensberg and Niehoff", "Ryan and Gross", "Wilkening", "Rogers and Shoemaker"],
+    ans: 0,
+    exp: "Arensberg and Niehoff defined Innovation Negativism."
+  },
+
+  // Page 55
+  {
+    tag: "Ryan and Gross (1943)",
+    q: "Who was the first to recognize that adoption of an innovation occurs in stages through their seminal study on Hybrid Corn in Iowa?",
+    opts: ["Bryce Ryan and Neal Gross", "Eugene Wilkening", "Herbert Lionberger", "Everett Rogers"],
+    ans: 0,
+    exp: "Ryan and Gross (1943) demonstrated the stage-wise adoption process in their hybrid seed corn study."
+  },
+  {
+    tag: "Ryan & Gross Model",
+    q: "What were the three stages in the adoption process identified by Ryan and Gross (1943)?",
+    opts: [
+      "ACA: Awareness, Conviction, Acceptance",
+      "ADA: Awareness, Decision-making, Action",
+      "AIETA: Awareness, Interest, Evaluation, Trial, Adoption",
+      "KPDIC: Knowledge, Persuasion, Decision, Implementation, Confirmation"
+    ],
+    ans: 0,
+    exp: "Ryan and Gross formulated the 3-stage ACA model: Awareness, Conviction, Acceptance."
+  },
+  {
+    tag: "Wilkening's Breakthrough (1953)",
+    q: "Who was the first researcher to explicitly report that the adoption process is fundamentally a decision-making process involving 3 stages (ADA)?",
+    opts: ["Eugene Wilkening", "Bryce Ryan", "Y. P. Singh", "C. M. Rahim"],
+    ans: 0,
+    exp: "Wilkening (1953) identified adoption as a decision process comprising Awareness, Decision-Making, and Action."
+  },
+  {
+    tag: "NCRSS 5 Stages (1955)",
+    q: "The North Central Rural Sociology Subcommittee (NCRSS, 1955) popularized the 5-stage adoption model known by the acronym:",
+    opts: ["AIETA", "AITEA", "ACTA", "NAIDTEA"],
+    ans: 0,
+    exp: "NCRSS formulated AIETA: Awareness, Interest, Evaluation, Trial, and Adoption."
+  },
+  {
+    tag: "Evaluation Stage Focus",
+    q: "At which stage of the AIETA model does an individual mentally apply the new idea to their present and future situation and decide whether to try it?",
+    opts: ["Awareness", "Interest", "Evaluation", "Trial"],
+    ans: 2,
+    exp: "Mental application of an idea to judge its worth takes place during the Evaluation stage."
+  },
+  {
+    tag: "Trial Stage Characteristics",
+    q: "Practical evaluation on a small scale, high associated psychological risk, and gathering first-hand evidence happen at the:",
+    opts: ["Interest stage", "Evaluation stage", "Trial stage", "Adoption stage"],
+    ans: 2,
+    exp: "The Trial stage involves physical small-scale application and carries perceived risk."
+  },
+
+  // Page 56
+  {
+    tag: "AITEA Model",
+    q: "The 5-stage adoption model that ordered stages as Awareness, Interest, Trial, Evaluation, and Adoption (AITEA) was proposed by:",
+    opts: ["Bose and Dasgupta", "Singh and Pareek", "Pederson", "Rahim"],
+    ans: 0,
+    exp: "Bose and Dasgupta proposed placing Trial before Evaluation in their AITEA model."
+  },
+  {
+    tag: "Seven-Stage Model",
+    q: "The 7-stage adoption model (NAIDTEA), which was the first to incorporate 'Need' as the initial stage, was developed by:",
+    opts: ["Y. P. Singh and Udai Pareek", "K. N. Singh", "Adivi Reddy", "G. L. Ray"],
+    ans: 0,
+    exp: "Singh and Pareek (1967) formulated the 7-stage NAIDTEA model, placing 'Need' at the starting point."
+  },
+  {
+    tag: "Need Stage Defined",
+    q: "The stage where an individual expresses dissatisfaction with existing practices and desires change is the:",
+    opts: ["Need stage", "Awareness stage", "Deliberation stage", "Interest stage"],
+    ans: 0,
+    exp: "The Need stage begins when dissatisfaction with current conditions triggers a search for change."
+  },
+  {
+    tag: "Rahim's 4-Stage Model",
+    q: "In Rahim's 4-stage adoption model (AITA), which two stages of the classic NCRSS model were combined into an 'Information stage'?",
+    opts: ["Awareness + Interest", "Interest + Evaluation", "Trial + Evaluation", "Evaluation + Adoption"],
+    ans: 1,
+    exp: "Rahim consolidated Interest and Evaluation into a combined information stage."
+  },
+  {
+    tag: "Adoption Period",
+    q: "The time span that elapses from an individual's initial awareness of an innovation to its final adoption is termed the:",
+    opts: ["Adoption period", "Diffusion period", "Lapse time", "Tipping span"],
+    ans: 0,
+    exp: "The duration from awareness to adoption is designated as the Adoption Period."
+  },
+
+  // Page 57
+  {
+    tag: "KPDIC Model Origin",
+    q: "The term 'Innovation-Decision Process' (KPDIC model) was introduced by:",
+    opts: ["Everett M. Rogers and F. Floyd Shoemaker", "David Berlo", "Paul Leagans", "Wilbur Schramm"],
+    ans: 0,
+    exp: "Rogers and Shoemaker introduced the KPDIC model to describe the innovation-decision process."
+  },
+  {
+    tag: "Knowledge Stage Types",
+    q: "Which three types of knowledge are associated with the Knowledge stage of the Innovation-Decision process?",
+    opts: [
+      "Awareness-knowledge, How-to knowledge, Principles-knowledge",
+      "Scientific knowledge, Indigenous knowledge, Technical knowledge",
+      "Formal knowledge, Non-formal knowledge, Informal knowledge",
+      "Verbal knowledge, Motor knowledge, Spatial knowledge"
+    ],
+    ans: 0,
+    exp: "The three types are Awareness-knowledge (existence), How-to knowledge (usage), and Principles-knowledge (underlying functioning)."
+  },
+  {
+    tag: "Principles-Knowledge Value",
+    q: "When a farmer encounters unexpected operational failure while applying an innovation, which type of knowledge is essential to troubleshoot and solve it?",
+    opts: ["Awareness-knowledge", "How-to knowledge", "Principles-knowledge", "Symbolic knowledge"],
+    ans: 2,
+    exp: "Understanding the underlying functional theory (Principles-knowledge) is essential for effective problem-solving."
+  },
+  {
+    tag: "NET 2020 PYQ",
+    q: "Perceived attributes of an innovation (relative advantage, compatibility, complexity, etc.) play their most crucial role at which stage of the Innovation-Decision process?",
+    opts: ["Knowledge stage", "Persuasion stage", "Decision stage", "Implementation stage"],
+    ans: 1,
+    exp: "Perceptions are formed and attitudes are developed primarily during the Persuasion stage."
+  },
+  {
+    tag: "Affective Stage",
+    q: "While the Knowledge stage is primarily cognitive (knowing), the Persuasion stage is primarily:",
+    opts: ["Psychomotor", "Affective (feeling)", "Static", "Administrative"],
+    ans: 1,
+    exp: "The Persuasion stage involves emotional involvement and attitude formation, making it affective."
+  },
+
+  // Page 58
+  {
+    tag: "KAP Gap",
+    q: "The discrepancy observed between having a favorable attitude toward an innovation and actual field adoption is known as the:",
+    opts: ["KAP gap (attitude-use discrepancy)", "Information gap", "Digital divide", "Technological lag"],
+    ans: 0,
+    exp: "The gap between Knowledge-Attitude and final Practice is termed the KAP gap."
+  },
+  {
+    tag: "Cue-to-Action",
+    q: "An external event occurring at a critical time that crystallizes a favorable attitude into overt behavioral action is termed a:",
+    opts: ["Catalyst", "Cue-to-action", "Tipping event", "Shock event"],
+    ans: 1,
+    exp: "A Cue-to-action triggers immediate overt behavioral change."
+  },
+  {
+    tag: "Rejection Timing",
+    q: "At which stage of the Innovation-Decision process does the formal decision to Adopt or Reject take place?",
+    opts: ["Persuasion stage", "Decision stage", "Implementation stage", "Confirmation stage"],
+    ans: 1,
+    exp: "The actual choice to adopt or reject occurs in the Decision stage."
+  },
+  {
+    tag: "Re-invention Stage",
+    q: "Re-invention (modifying or changing an innovation by the user during its adoption) occurs at which stage?",
+    opts: ["Knowledge stage", "Persuasion stage", "Decision stage", "Implementation stage"],
+    ans: 3,
+    exp: "Re-invention occurs when an innovation is put to practical use during the Implementation stage."
+  },
+  {
+    tag: "Origin of Re-invention",
+    q: "The concept of 'Re-invention' in diffusion studies was first introduced by:",
+    opts: ["Charters and Pellegrin", "Everett M. Rogers", "Eric von Hippel", "George Simmel"],
+    ans: 0,
+    exp: "Charters and Pellegrin originated the concept of Re-invention."
+  },
+
+  // Page 59
+  {
+    tag: "Confirmation Stage Goal",
+    q: "Throughout the Confirmation stage of the Innovation-Decision process, an individual actively seeks to avoid a state of:",
+    opts: ["Equilibrium", "Dissonance", "Satisfaction", "Reinforcement"],
+    ans: 1,
+    exp: "In the Confirmation stage, the adopter seeks supportive messages to avoid cognitive dissonance."
+  },
+  {
+    tag: "Channel-Stage Alignment",
+    q: "Match the Innovation-Decision stage with its most effective communication channel:\n1. Knowledge stage\n2. Persuasion stage\n3. Implementation stage",
+    opts: [
+      "1-Mass media/Cosmopolite; 2-Interpersonal/Localite; 3-Demonstrations/Change agents",
+      "1-Interpersonal; 2-Mass media; 3-Print bulletins",
+      "1-Demonstrations; 2-Television; 3-Radio",
+      "1-Cosmopolite; 2-Demonstrations; 3-Mass media"
+    ],
+    ans: 0,
+    exp: "Knowledge relies on Mass media/Cosmopolite channels, Persuasion depends on Interpersonal channels, and Implementation benefits from Demonstrations and direct contact."
+  },
+  {
+    tag: "ARS NET 2017 PYQ",
+    q: "The concept of 'Cognitive Dissonance' (internal psychological disequilibrium) was developed by:",
+    opts: ["Leon Festinger", "Kurt Lewin", "David Berlo", "Wilbur Schramm"],
+    ans: 0,
+    exp: "Leon Festinger developed the theory of Cognitive Dissonance."
+  },
+  {
+    tag: "Active vs Passive Rejection",
+    q: "Considering the adoption of an innovation (even trying it on a trial basis) and then deciding not to adopt it is termed:",
+    opts: ["Passive rejection", "Active rejection", "Discontinuance", "Non-adoption"],
+    ans: 1,
+    exp: "Active rejection involves considering and testing the idea before rejecting it; Passive rejection is never considering it at all."
+  },
+  {
+    tag: "Types of Discontinuance",
+    q: "Rejecting an innovation in order to adopt an advanced technology that supersedes it (e.g., replacing Non-Bt cotton with Bt cotton) is termed:",
+    opts: [
+      "Disenchantment discontinuance",
+      "Replacement discontinuance",
+      "Forced discontinuance",
+      "Active rejection"
+    ],
+    ans: 1,
+    exp: "Replacing an idea with a superior alternative represents Replacement discontinuance."
+  },
+  {
+    tag: "Disenchantment Discontinuance",
+    q: "A farmer's decision to discontinue a technology due to dissatisfaction with its actual performance or economic unviability is termed:",
+    opts: [
+      "Replacement discontinuance",
+      "Disenchantment discontinuance",
+      "Passive discontinuance",
+      "Re-invention"
+    ],
+    ans: 1,
+    exp: "Abandoning an innovation due to dissatisfaction represents Disenchantment discontinuance."
+  },
+
+  // Page 60
+  {
+    tag: "ARS 2013 PYQ",
+    q: "Normal rate of adoption typically requires how many years from the initial introduction of an innovation to widespread adoption across a community?",
+    opts: ["1-2 years", "3-5 years", "6-10 years", "15-20 years"],
+    ans: 2,
+    exp: "Research shows that the normal adoption trajectory spans 6 to 10 years."
+  },
+  {
+    tag: "SRF 2020 PYQ",
+    q: "The phenomenon where individuals continue to adopt a technology excessively when experts advise against it (e.g., excessive tubewell sinking or fertilizer use) is termed:",
+    opts: ["Over-adoption", "Discontinuance", "Symbolic adoption", "Pseudo-diffusion"],
+    ans: 0,
+    exp: "Over-adoption occurs when adoption continues beyond rational or recommended limits."
+  },
+  {
+    tag: "Locus of Traits",
+    q: "Rate of Adoption operates at which level, whereas Innovativeness operates at which level?",
+    opts: [
+      "Rate of Adoption at Social system; Innovativeness at Individual level",
+      "Rate of Adoption at Individual level; Innovativeness at Social system",
+      "Both at Individual level",
+      "Both at Social system level"
+    ],
+    ans: 0,
+    exp: "Rate of adoption is a system property, while Innovativeness is an individual attribute."
+  },
+  {
+    tag: "SRF/NET 2015, 2017 PYQ",
+    q: "The 'take-off' point in diffusion where enough individuals adopt an innovation for its continued spread to become self-sustaining (Critical Mass) occurs at what percentage of adoption?",
+    opts: ["2.5%", "5-10%", "10-20%", "50%"],
+    ans: 2,
+    exp: "The critical mass take-off occurs once 10% to 20% adoption is achieved."
+  },
+  {
+    tag: "Leadership Patterns",
+    q: "An individual acting as an opinion leader across multiple, diverse agricultural domains exhibits which leadership pattern?",
+    opts: ["Monomorphic leadership", "Polymorphic leadership", "Authoritarian leadership", "Bureaucratic leadership"],
+    ans: 1,
+    exp: "Polymorphic leadership covers multiple topics; Monomorphic leadership is restricted to a single specialized topic."
+  },
+  {
+    tag: "Empty Vessels Fallacy",
+    q: "The mistaken assumption by change agents that potential adopters are blank slates devoid of prior experience is known as the:",
+    opts: ["Pro-innovation bias", "Empty vessels fallacy", "System blame bias", "Recall fallacy"],
+    ans: 1,
+    exp: "The Empty Vessels Fallacy assumes clients lack valid pre-existing experiences and knowledge."
+  },
+
+  // Page 61
+  {
+    tag: "Optional Decision",
+    q: "A choice to adopt or reject an innovation made by an individual independently of other system members (e.g., adopting mulching or drip irrigation) is an:",
+    opts: ["Optional Innovation-Decision", "Collective Innovation-Decision", "Authority Innovation-Decision", "Contingent Innovation-Decision"],
+    ans: 0,
+    exp: "Optional decisions are made by individuals independently, bearing complete personal responsibility."
+  },
+  {
+    tag: "Authority Decision",
+    q: "Decisions made by a few individuals in power or by regulatory bodies (e.g., GEAC approval for GM crops or mandatory neem-coated urea) are classified as:",
+    opts: ["Optional decisions", "Collective decisions", "Authority Innovation-Decisions", "Contingent decisions"],
+    ans: 2,
+    exp: "Authority decisions are enforced top-down by designated authorities, typically yielding faster adoption rates."
+  },
+  {
+    tag: "Unit Comparison",
+    q: "In which type of innovation-decision are the 'Unit of Decision-Making' and the 'Unit of Adoption' identical?",
+    opts: ["Authority decision", "Optional decision", "Mandated decision", "Directive decision"],
+    ans: 1,
+    exp: "In optional decisions, the individual decides and adopts personally."
+  },
+  {
+    tag: "Contingent Decisions",
+    q: "A choice to adopt an innovation that can only be made after a prior innovation-decision has already been executed (e.g., deploying drone sprayers during a locust outbreak) is a:",
+    opts: ["Optional decision", "Contingent Innovation-Decision", "Collective decision", "Autonomous decision"],
+    ans: 1,
+    exp: "Contingent decisions depend sequentially on prior adoption choices."
+  },
+
+  // Page 62
+  {
+    tag: "Collective Decision Stages",
+    q: "What is the correct opening stage in the process of Collective Innovation-Decision making?",
+    opts: ["Initiators", "Stimulators", "Legitimizers", "Decision makers"],
+    ans: 1,
+    exp: "Collective decision-making begins with Stimulators, followed by Initiators and Legitimizers."
+  },
+  {
+    tag: "Diffusion Effect",
+    q: "The cumulatively increasing pressure from interpersonal networks that compels an individual to adopt or reject an innovation as adoption spreads is the:",
+    opts: ["Systems effect", "Diffusion effect", "Interaction effect", "Ceiling effect"],
+    ans: 1,
+    exp: "The Diffusion Effect represents interpersonal network pressure that mounts as adoption grows."
+  },
+  {
+    tag: "Interaction Effect",
+    q: "When adopting one innovation directly mandates or requires the prior adoption of another innovation (e.g., HYVs requiring INM/IPM practices), it demonstrates the:",
+    opts: ["Diffusion effect", "Systems effect", "Interaction effect", "Ripple effect"],
+    ans: 2,
+    exp: "The Interaction Effect occurs when the utility of one technology depends on complementary adoptions."
+  },
+
+  // Page 63
+  {
+    tag: "Adopter Categorization Basis",
+    q: "The scientific classification of members of a social system into standard adopter categories is based on:",
+    opts: ["Income level", "Farm size", "Innovativeness", "Educational attainment"],
+    ans: 2,
+    exp: "Adopter categories are defined using Innovativeness (relative earliness in adoption)."
+  },
+  {
+    tag: "Adoption Curves",
+    q: "When plotting frequency of adopters over time it forms a Bell-shaped curve, whereas Cumulative frequency over time follows an:",
+    opts: ["Inverted U-curve", "S-shaped (Sigmoid) curve", "Exponential J-curve", "Linear vertical line"],
+    ans: 1,
+    exp: "Cumulative adoption plotted over time yields a characteristic S-shaped curve."
+  },
+  {
+    tag: "Gabriel Tarde's Contribution",
+    q: "The mathematical concept of the 'S'-shaped rate of adoption curve was originally formulated by:",
+    opts: ["Gabriel Tarde", "Everett M. Rogers", "Neal Gross", "Herbert Spencer"],
+    ans: 0,
+    exp: "Gabriel Tarde first identified the S-shaped curve in his early sociology studies."
+  },
+  {
+    tag: "Statistical Tool for Categorization",
+    q: "Rogers divided the adopter distribution into five categories using which statistical parameters across the normal curve?",
+    opts: ["Median and Range", "Mean and Standard Deviation", "Quartiles and Deciles", "Mode and Skewness"],
+    ans: 1,
+    exp: "Adopter categories are partitioned using the Mean and Standard Deviation of the normal distribution."
+  },
+
+  // Page 64
+  {
+    tag: "Innovators Cut-Off",
+    q: "What percentage of the population do 'Innovators' comprise, and what is their statistical cut-off on the normal distribution?",
+    opts: [
+      "2.5%; up to Mean minus Two Standard Deviations (X - 2sd)",
+      "13.5%; between Mean - 2sd and Mean - 1sd",
+      "34%; between Mean - 1sd and Mean",
+      "5%; up to Mean - 3sd"
+    ],
+    ans: 0,
+    exp: "Innovators represent the first 2.5% of adopters, falling beyond (X - 2sd)."
+  },
+  {
+    tag: "Innovators Core Salience",
+    q: "What is the defining socio-psychological characteristic of Innovators?",
+    opts: ["Respectful", "Venturesome", "Deliberate", "Skeptical"],
+    ans: 1,
+    exp: "Venturesomeness is the primary personality trait of Innovators."
+  },
+  {
+    tag: "SRF 2022 PYQ",
+    q: "Which adopter category serves as the crucial 'Gatekeeper' introducing new ideas from outside into the social system?",
+    opts: ["Innovators", "Early Adopters", "Early Majority", "Opinion Leaders"],
+    ans: 0,
+    exp: "Innovators act as external gatekeepers bringing external ideas into local networks."
+  },
+  {
+    tag: "Early Adopters Cut-Off",
+    q: "What percentage of the population do 'Early Adopters' comprise, and what is their statistical boundary?",
+    opts: [
+      "2.5%; up to Mean - 2sd",
+      "13.5%; from Mean - 2sd to Mean - 1sd",
+      "34%; from Mean - 1sd to Mean",
+      "16%; beyond Mean + 1sd"
+    ],
+    ans: 1,
+    exp: "Early Adopters make up 13.5% of the social system, situated between (X - 2sd) and (X - 1sd)."
+  },
+  {
+    tag: "Early Adopters Core Salience",
+    q: "What is the core defining characteristic of Early Adopters, who are considered the primary local Opinion Leaders?",
+    opts: ["Venturesome", "Respectful", "Skeptical", "Traditional"],
+    ans: 1,
+    exp: "Early Adopters are designated as 'Respectful' role models with high opinion leadership."
+  },
+
+  // Page 65
+  {
+    tag: "Early Majority Traits",
+    q: "Representing 34% of the population from (Mean - 1sd) to the Mean, the defining characteristic of the 'Early Majority' is being:",
+    opts: ["Venturesome", "Deliberate", "Traditional", "Parochial"],
+    ans: 1,
+    exp: "The Early Majority are 'Deliberate', adopting just before the average system member."
+  },
+  {
+    tag: "Late Majority Traits",
+    q: "Representing 34% of the population from Mean to (Mean + 1sd), the 'Late Majority' adopt primarily due to peer pressure and are characterized as:",
+    opts: ["Deliberate", "Skeptical and Cautious", "Venturesome", "Respectful"],
+    ans: 1,
+    exp: "The Late Majority are Skeptical and Cautious, adopting only after the average member."
+  },
+  {
+    tag: "Laggards Characteristics",
+    q: "What percentage do 'Laggards' constitute, what is their reference point, and what is their core personality trait?",
+    opts: [
+      "16%; point of reference is the Past; Traditional with High Dogmatism",
+      "34%; point of reference is Peers; Skeptical",
+      "13.5%; point of reference is Modernity; Cosmopolite",
+      "2.5%; point of reference is Science; Experimental"
+    ],
+    ans: 0,
+    exp: "Laggards comprise the final 16% (beyond X + 1sd), possess high dogmatism, and look to the past."
+  },
+  {
+    tag: "Adopter Synonyms",
+    q: "Match the adopter category with its recognized synonyms:\n1. Innovators\n2. Early Adopters\n3. Laggards",
+    opts: [
+      "1-Light houses/Advance scouts; 2-Legitimizers/Role models; 3-Drones/Diehards",
+      "1-Drones; 2-Light houses; 3-Friends and neighbors",
+      "1-Friends; 2-Advance scouts; 3-Legitimizers",
+      "1-Skeptics; 2-Diehards; 3-Light houses"
+    ],
+    ans: 0,
+    exp: "Innovators = Light houses/Advance scouts; Early Adopters = Legitimizers/Role models; Laggards = Drones/Diehards."
+  },
+  {
+    tag: "Adoption Index (Bose)",
+    q: "The 'Adoption Index' developed by Bose (1965) evaluates adoption by calculating:",
+    opts: [
+      "The ratio of farm size to modern implements",
+      "The sum of years for which recommended practices have been adopted",
+      "The speed of travel to research stations",
+      "The percentage of yield increment"
+    ],
+    ans: 1,
+    exp: "Bose's Adoption Index sums the number of adopted practices multiplied by the years of sustained adoption."
+  },
+
+  // Page 66
+  {
+    tag: "Adoption Quotient (Chattopadhyay)",
+    q: "The 'Adoption Quotient' developed by Somnath Chattopadhyay (1963) is designed as which type of mathematical scale?",
+    opts: ["Nominal scale", "Ordinal scale", "Interval scale", "Ratio scale"],
+    ans: 3,
+    exp: "Chattopadhyay's Adoption Quotient is constructed as a standard Ratio Scale."
+  },
+  {
+    tag: "Over-Adoption Quotient",
+    q: "An Adoption Quotient score exceeding 100% signifies which phenomenon?",
+    opts: ["Rapid diffusion", "Over-adoption (e.g., excessive chemical input use)", "High discontinuance", "Symbolic adoption"],
+    ans: 1,
+    exp: "An Adoption Quotient greater than 100% indicates over-adoption."
+  },
+  {
+    tag: "Invisible College",
+    q: "An informal network of researchers who coalesce around an intellectual paradigm to advance a common subject area is an:",
+    opts: ["Invisible college", "Skunkworks", "Cliques", "Action set"],
+    ans: 0,
+    exp: "An Invisible College is an informal network of scholars sharing research paradigms."
+  },
+  {
+    tag: "Skunkworks Concept",
+    q: "Small, autonomous, and often unorthodox units within large organizations dedicated to rapid technology development outside bureaucratic red tape are called:",
+    opts: ["Brain trusts", "Skunkworks", "Liaison cells", "Advisory rings"],
+    ans: 1,
+    exp: "Skunkworks are innovative development groups operating with organizational autonomy."
+  },
+  {
+    tag: "Tipping Point",
+    q: "A small change in an individual or system that triggers a large-scale, self-sustaining transformation through communication networks is a:",
+    opts: ["Saturation point", "Tipping point", "Gestation point", "Terminal point"],
+    ans: 1,
+    exp: "A Tipping Point is the critical threshold where small shifts trigger dramatic macro change."
+  },
+  {
+    tag: "Technology Components",
+    q: "Technology consists of Hardware and Software. The Software component represents:",
+    opts: [
+      "The physical tool as a material object",
+      "The information and knowledge base required to use the tool",
+      "The computer programs controlling retail billing",
+      "The administrative service manual"
+    ],
+    ans: 1,
+    exp: "Hardware is the physical object; Software is the knowledge base that operates the tool."
+  },
+  {
+    tag: "Technological Determinism",
+    q: "The belief that technology is the sole primary driver causing fundamental transformations in social structures is termed:",
+    opts: ["Social determinism", "Technological determinism", "Cultural relativism", "Systemic fatalism"],
+    ans: 1,
+    exp: "Technological Determinism views technological change as the primary cause of societal shifts."
+  },
+  {
+    tag: "Serendipity",
+    q: "The accidental discovery of a valuable innovation (such as penicillin, warfarin, or Post-it notes) is known as:",
+    opts: ["Re-invention", "Serendipity", "Lead user innovation", "Incidental adoption"],
+    ans: 1,
+    exp: "Serendipity refers to making beneficial scientific discoveries by accident."
+  },
+
+  // Page 67
+  {
+    tag: "Strength of Weak Ties",
+    q: "The celebrated sociological theory 'The Strength of Weak Ties' in information diffusion was formulated by:",
+    opts: ["Mark S. Granovetter", "Everett M. Rogers", "Albert Bandura", "George Simmel"],
+    ans: 0,
+    exp: "Mark S. Granovetter formulated 'The Strength of Weak Ties'."
+  },
+  {
+    tag: "Stranger Concept (Simmel)",
+    q: "An individual who belongs to a social system but is not deeply integrated into its traditional cliques, often acting as an innovator, was conceptualized as the 'Stranger' by:",
+    opts: ["George Simmel", "Gabriel Tarde", "Kurt Lewin", "Robert Merton"],
+    ans: 0,
+    exp: "Sociologist Georg Simmel introduced the concept of the 'Stranger'."
+  },
+  {
+    tag: "Bass Forecasting Model",
+    q: "The mathematical forecasting model widely utilized in marketing to predict the diffusion trajectory of new products was formulated by:",
+    opts: ["Frank Bass", "William McGuire", "Eric von Hippel", "Gerald Zaltman"],
+    ans: 0,
+    exp: "Frank Bass developed the Bass Diffusion Model for sales forecasting."
+  },
+  {
+    tag: "Research Traditions",
+    q: "In the history of diffusion inquiries, which is the OLDEST research tradition and which is the LARGEST?",
+    opts: [
+      "Oldest: Anthropology; Largest: Rural Sociology",
+      "Oldest: Rural Sociology; Largest: Marketing",
+      "Oldest: Education; Largest: Public Health",
+      "Oldest: Economics; Largest: Agricultural Extension"
+    ],
+    ans: 0,
+    exp: "Anthropology is the oldest diffusion tradition (begun in the 1920s), while Rural Sociology is the largest."
+  },
+  {
+    tag: "Hierarchy of Effects (AKLPCP)",
+    q: "Lavidge and Steiner's Hierarchy of Effects model comprises six sequential consumer adoption steps abbreviated as:",
+    opts: [
+      "AKLPCP: Awareness -> Knowledge -> Liking -> Preference -> Conviction -> Purchase",
+      "AIETA: Awareness -> Interest -> Evaluation -> Trial -> Adoption",
+      "KPDIC: Knowledge -> Persuasion -> Decision -> Implementation -> Confirmation",
+      "SMCRE: Source -> Message -> Channel -> Receiver -> Effects"
+    ],
+    ans: 0,
+    exp: "AKLPCP stands for Awareness, Knowledge, Liking, Preference, Conviction, and Purchase."
+  },
+  {
+    tag: "Lead User Concept",
+    q: "The 'Lead User' concept (innovations developed by advanced end-users before manufacturers produce them) was introduced by:",
+    opts: ["Eric von Hippel", "Everett Rogers", "Joseph Schumpeter", "Richard Carlson"],
+    ans: 0,
+    exp: "Eric von Hippel pioneered the Lead User methodology."
+  },
+  {
+    tag: "Social Learning Theory",
+    q: "Social Learning Theory, establishing that individuals learn new behaviors through observational modeling of peers, was propounded by:",
+    opts: ["Albert Bandura", "B. F. Skinner", "Edward Thorndike", "Jean Piaget"],
+    ans: 0,
+    exp: "Albert Bandura formulated Social Learning Theory."
+  },
+
+  // Page 68
+  {
+    tag: "Criticisms of Diffusion",
+    q: "Fliegel and Kivlin highlighted four primary criticisms of classical diffusion research. Which of the following is NOT one of them?",
+    opts: [
+      "Pro-innovation bias",
+      "Individual-blame bias",
+      "Recall problem and Issue of equality",
+      "Excessive mathematical formalization"
+    ],
+    ans: 3,
+    exp: "The four criticisms are Pro-innovation bias, Individual-blame bias, Recall problems, and Widening socio-economic inequality."
+  },
+  {
+    tag: "Pro-Innovation Bias",
+    q: "The researcher's implicit assumption that an innovation should be diffused and adopted by all members without negative consequences is the:",
+    opts: ["Pro-innovation bias", "Confirmation bias", "System blame bias", "Hindsight bias"],
+    ans: 0,
+    exp: "Pro-innovation bias assumes an innovation is universally beneficial and should be adopted without modification."
+  },
+  {
+    tag: "Individual Blame Bias",
+    q: "Holding an individual farmer responsible for non-adoption rather than examining structural faults in the system is termed:",
+    opts: ["Individual-blame bias", "System-blame bias", "Recall error", "Pro-innovation bias"],
+    ans: 0,
+    exp: "Individual-blame bias attributes failure to personal deficiencies rather than systemic constraints."
+  },
+  {
+    tag: "Re-invention and Sustainability",
+    q: "What impact does a high degree of Re-invention typically have on the diffusion and longevity of an innovation?",
+    opts: [
+      "Causes immediate rejection and system collapse",
+      "Leads to a faster rate of adoption and higher sustainability",
+      "Reduces trialability to zero",
+      "Restricts the innovation to innovators only"
+    ],
+    ans: 1,
+    exp: "Re-invention tailors an innovation to local contexts, accelerating adoption and enhancing sustainability."
+  },
+  {
+    tag: "Gestation Periods",
+    q: "Which adopter category exhibits the shortest innovation-decision gestation period (0.40 years), and which has the longest (4.65 years)?",
+    opts: [
+      "Shortest: Innovators; Longest: Laggards",
+      "Shortest: Early Adopters; Longest: Late Majority",
+      "Shortest: Early Majority; Longest: Laggards",
+      "All categories have identical gestation periods"
+    ],
+    ans: 0,
+    exp: "Gestation period increases across categories: Innovators (0.40 yrs) to Laggards (4.65 yrs)."
+  },
+  {
+    tag: "Attribute Variance Contribution",
+    q: "Perceived attributes of an innovation account for approximately what proportion of the variance in its rate of adoption?",
+    opts: ["10-25%", "49-87%", "90-100%", "Less than 5%"],
+    ans: 1,
+    exp: "Perceived attributes explain between 49% and 87% of the variance in adoption rates."
+  },
+  {
+    tag: "Fatalism Defined",
+    q: "The degree to which an individual perceives a complete lack of personal ability to control their future is termed:",
+    opts: ["Dogmatism", "Fatalism", "Empathy", "Rationality"],
+    ans: 1,
+    exp: "Fatalism is the belief that events are pre-determined by fate, impeding proactive problem-solving."
+  },
+
+  // Page 69
+  {
+    tag: "Unintended Consequence Example",
+    q: "Workers developing severe allergic skin reactions while picking and handling Bt cotton in ginning mills is an example of an:",
+    opts: [
+      "Anticipated desirable consequence",
+      "Unanticipated undesirable consequence",
+      "Direct intended consequence",
+      "Indirect desirable consequence"
+    ],
+    ans: 1,
+    exp: "Unexpected adverse side effects represent unanticipated undesirable consequences."
+  },
+  {
+    tag: "Direct vs Indirect Consequences",
+    q: "In pest management, mass trapping of male moths by pheromone traps is a Direct consequence; the resulting reduction in synthetic pesticide sprays and lower residues is an:",
+    opts: ["Indirect consequence", "Anticipated error", "Secondary failure", "Latent defect"],
+    ans: 0,
+    exp: "Secondary outcomes stemming from primary direct results are Indirect consequences."
+  },
+
+  // Page 70
+  {
+    tag: "Organizational Innovation Process",
+    q: "The Innovation Process in Organizations comprises 5 stages. What are the two initiation stages before implementation begins?",
+    opts: [
+      "Agenda Setting and Matching",
+      "Restructuring and Clarifying",
+      "Clarifying and Routinizing",
+      "Matching and Restructuring"
+    ],
+    ans: 0,
+    exp: "The initiation phase consists of Agenda Setting (identifying organizational problems) and Matching (aligning an innovation to the problem)."
+  },
+  {
+    tag: "Routinizing Stage",
+    q: "The organizational stage where an innovation loses its separate identity and becomes an everyday ongoing element of operations is:",
+    opts: ["Clarifying", "Restructuring", "Routinizing", "Agenda setting"],
+    ans: 2,
+    exp: "Routinizing occurs when an innovation is fully institutionalized into standard practice."
+  },
+  {
+    tag: "Diffusion Networks",
+    q: "Interpersonal diffusion network links in traditional villages are predominantly Homophilous, whereas in progressive villages they are:",
+    opts: ["Heterophilous", "Isolated", "Hierarchical", "Random"],
+    ans: 0,
+    exp: "Diffusion links in modern, progressive villages are characterized by Heterophily."
+  },
+
+  // Page 71
+  {
+    tag: "Network Analysis Terms",
+    q: "Match the Network Analysis concept with its definition:\n1. Clique\n2. Bridge Link\n3. Radial Personal Network",
+    opts: [
+      "1-Subsystem whose elements interact; 2-Individual linking two cliques; 3-Set of individuals linked to a focal person who do not interact with each other",
+      "1-Individual linking cliques; 2-Subsystem of elements; 3-Dense interlocking cluster",
+      "1-Overlapping networks; 2-Isolated member; 3-Formal organization",
+      "1-Dyadic bond; 2-System gatekeeper; 3-External agency"
+    ],
+    ans: 0,
+    exp: "A Clique is an interconnected subsystem; a Bridge links separate cliques; a Radial network connects peripheral individuals without mutual interaction."
+  },
+  {
+    tag: "Tragedy of the Commons",
+    q: "The socioeconomic dilemma where individuals pursuing rational self-interest deplete a shared resource (e.g., groundwater depletion in Punjab) was conceptualized by:",
+    opts: ["Garrett Hardin", "Barry Wellman", "Everett Rogers", "Albert Bandura"],
+    ans: 0,
+    exp: "Garrett Hardin formulated 'The Tragedy of the Commons'."
+  },
+  {
+    tag: "Turbocharger Effect",
+    q: "The additional variance in a dependent variable explained by network analysis beyond individual-level variables alone is the:",
+    opts: ["Turbocharger effect", "Multiplier effect", "Ripple effect", "Cascade effect"],
+    ans: 0,
+    exp: "Barry Wellman coined the term 'Turbocharger Effect' in network analysis."
+  },
+  {
+    tag: "Credibility Components",
+    q: "A communication source perceived as expert and knowledgeable possesses 'Competence Credibility', while being perceived as trustworthy reflects:",
+    opts: ["Safety Credibility", "Social Credibility", "Physical Credibility", "Dynamic Credibility"],
+    ans: 0,
+    exp: "Trustworthiness reflects Safety Credibility; expertise reflects Competence Credibility."
+  },
+  {
+    tag: "Inauthentic Professionalism",
+    q: "The process where a local paraprofessional aide mimics the dress, vocabulary, and mannerisms of professional change agents, reducing rapport with clients, is termed:",
+    opts: ["Inauthentic professionalism", "Homophily bias", "Cosmopolite drift", "Cognitive dissonance"],
+    ans: 0,
+    exp: "Inauthentic professionalism occurs when aides mimic formal professionals, creating social distance from local peers."
+  },
+
+  // Page 72
+  {
+    tag: "Classic Diffusion Studies",
+    q: "Match the landmark diffusion inquiry with its author:\n1. Hard Tomatoes and Hard Times\n2. Unsafe at Any Speed\n3. Columbia University Drug Study",
+    opts: [
+      "1-Jim Hightower; 2-Ralph Nader; 3-James S. Coleman",
+      "1-Ralph Nader; 2-Jim Hightower; 3-Richard Carlson",
+      "1-Gerald Zaltman; 2-James S. Coleman; 3-Ralph Nader",
+      "1-Jim Hightower; 2-Friedrich Froebel; 3-Kurt Lewin"
+    ],
+    ans: 0,
+    exp: "Hightower authored 'Hard Tomatoes and Hard Times'; Nader wrote 'Unsafe at Any Speed'; Coleman conducted the Medical Innovation study."
+  },
+  {
+    tag: "Water Boiling in Los Molinas",
+    q: "The classic public health diffusion failure study examining water boiling resistance in the Peruvian village of Los Molinas was conducted by:",
+    opts: ["Edward Wellin", "Christopher Latham", "Gerald Zaltman", "Kurt Lewin"],
+    ans: 0,
+    exp: "Edward Wellin documented the water boiling diffusion campaign in Los Molinas."
+  },
+  {
+    tag: "Organizational Slack",
+    q: "In organizational innovativeness, the degree to which uncommitted financial and material resources are available to explore new ideas is termed:",
+    opts: ["Centralization", "Formalization", "Organizational Slack", "Complexity"],
+    ans: 2,
+    exp: "Organizational Slack refers to surplus, unallocated resources that buffer the risk of trying innovations."
+  },
+
+  // Page 73
+  {
+    tag: "Change Agent Roles",
+    q: "What is the final, ultimate role of a professional Change Agent in the planned change sequence?",
+    opts: [
+      "To establish an information relationship",
+      "To translate intent into action",
+      "To achieve a terminal relationship (self-reliance)",
+      "To enforce commercial input quotas"
+    ],
+    ans: 2,
+    exp: "The final change agent role is achieving a terminal relationship where clients operate autonomously."
+  },
+  {
+    tag: "Immanent vs Directed Change",
+    q: "Social change where an innovation originates internally from within the system and the need for change is recognized internally is termed:",
+    opts: ["Directed change", "Immanent change", "Planned change", "Coercive change"],
+    ans: 1,
+    exp: "Immanent change occurs organically from internal ideas and needs; Directed change is introduced externally."
+  },
+  {
+    tag: "Adopter Typology (Nityashree)",
+    q: "Who classified agricultural adopters into: Pioneers, Professionals, Imitators, and Skeptics?",
+    opts: ["Nityashree and Siddaramaiah", "Everett M. Rogers", "Bose and Dasgupta", "Singh and Pareek"],
+    ans: 0,
+    exp: "Nityashree and Siddaramaiah proposed this 4-category classification."
+  },
+  {
+    tag: "Serendipity: Warfarin (ARS 2017)",
+    q: "The serendipitous discovery of the anticoagulant rodenticide Warfarin from spoiled sweet clover was made by:",
+    opts: ["Karl Paul Gerhard Link", "Alexander Fleming", "Paul Müller", "Norman Borlaug"],
+    ans: 0,
+    exp: "Karl Paul Gerhard Link discovered Warfarin through serendipitous biochemical research."
+  },
+  {
+    tag: "Zero Diffusion Condition",
+    q: "When a communication source and receiver possess identical technical understanding and information regarding an innovation, what occurs?",
+    opts: [
+      "Maximum exponential diffusion",
+      "No diffusion occurs (information transfer is redundant)",
+      "Instantaneous adoption",
+      "Severe cognitive dissonance"
+    ],
+    ans: 1,
+    exp: "Diffusion requires an information imbalance; when source and receiver possess identical knowledge, no diffusion takes place."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You demonstrate exceptional mastery of Diffusion and Adoption principles.";
+  else if (pct >= 70) assessment = "Solid performance. Review statistical cut-offs and classical diffusion studies to solidify your score.";
+  else assessment = "Requires thorough revision of Chapter 3. Re-read the adoption stages and re-attempt.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

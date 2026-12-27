@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) Mock Test 2</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 650px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/75</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Quiz 2 Completed</h2>
+    <p style="color:var(--subtext); margin-top:6px;">ASRB NET (Agricultural Extension) - Part 2</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Quiz 2</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  {
+    tag: "General Extension System",
+    q: "In India, which entity is directly responsible for the General Extension System (GES) at Regional, District, and Block levels?",
+    opts: [
+      "ICAR Division of Agricultural Extension",
+      "Department of Extension, Ministry of Agriculture & Farmers Welfare, GoI",
+      "MANAGE, Hyderabad",
+      "Directorate of Extension Education of SAUs"
+    ],
+    ans: 1,
+    exp: "The Department of Extension, Ministry of Agriculture & Farmers Welfare is the primary General Extension System (GES) operating nationwide."
+  },
+  {
+    tag: "Basic Unit of Extension",
+    q: "The basic and primary operational unit of Extension work is:",
+    opts: ["Gram Panchayat", "Family", "Individual Farmer", "Community Development Block"],
+    ans: 1,
+    exp: "The family is the foundational unit of all extension work."
+  },
+  {
+    tag: "Administrative Responsibility",
+    q: "The primary constitutional responsibility for agricultural extension work in India lies with the:",
+    opts: ["Central Government (ICAR)", "State Government (State Department of Agriculture)", "Ministry of Panchayati Raj", "Commodity Boards"],
+    ans: 1,
+    exp: "Since agriculture is a state subject, the primary responsibility for extension work rests with the State Department of Agriculture."
+  },
+  {
+    tag: "Functions: Skill Change",
+    q: "Nipping the top portion of paddy seedlings to control stem borer oviposition or operating a drum seeder exemplifies which function of extension?",
+    opts: ["Change in Knowledge", "Change in Skill", "Change in Attitude", "Change in Understanding"],
+    ans: 1,
+    exp: "Modifying the physical performance or technique of execution represents a Change in Skill."
+  },
+  {
+    tag: "Functions: Attitude Change",
+    q: "Transforming the negative outlook of villagers towards mushroom production or tomato processing into an enthusiastic outlook is:",
+    opts: ["Change in Knowledge", "Change in Attitude", "Change in Action", "Change in Confidence"],
+    ans: 1,
+    exp: "Altering emotional reactions and favorable dispositions toward an innovation represents a Change in Attitude."
+  },
+  {
+    tag: "Definition of Principle",
+    q: "A 'Principle' is scientifically defined as a:",
+    opts: [
+      "Legally enforceable statutory rule",
+      "Statement of policy to guide decision and action in a consistent manner",
+      "Empirical hypothesis waiting for statistical proof",
+      "Procedural guideline issued by project heads"
+    ],
+    ans: 1,
+    exp: "A principle is defined as a 'statement of policy to guide decision and action in a consistent manner'."
+  },
+  {
+    tag: "Principle of Self-Activity",
+    q: "Which fundamental learning principle implies 'Learning by Doing' and makes learning effective and permanent through direct experience?",
+    opts: ["Principle of Association", "Principle of Dissociation", "Principle of Self-activity", "Principle of Readiness"],
+    ans: 2,
+    exp: "The Principle of Self-activity denotes 'Learning by Doing', ensuring effective and permanent learning through direct experience."
+  },
+  {
+    tag: "Principle of Association",
+    q: "Connecting new learning with previous successful and satisfying learning (e.g., using balanced fertilizers based on past urea success) exemplifies the:",
+    opts: ["Principle of Association", "Principle of Dissociation", "Principle of Transfer", "Principle of Timing"],
+    ans: 0,
+    exp: "The Principle of Association establishes that new learning builds upon past successful experiences."
+  },
+  {
+    tag: "Principle of Dissociation",
+    q: "Discouraging flood irrigation and broadcasting by advocating drip irrigation and line sowing exemplifies the:",
+    opts: ["Principle of Readiness", "Principle of Dissociation", "Principle of Exercise", "Principle of Motivation"],
+    ans: 1,
+    exp: "Eliminating obsolete practices by substituting them with advantageous modern methods represents the Principle of Dissociation."
+  },
+  {
+    tag: "Principle of Transfer",
+    q: "When a farmer learns sticky trap installation in cotton and applies the exact same technique in vegetable crops, it demonstrates the:",
+    opts: ["Principle of Readiness", "Principle of Association", "Principle of Transfer", "Principle of Satisfaction"],
+    ans: 2,
+    exp: "The Principle of Transfer states that acquired skills should be applicable to analogous situations."
+  },
+  {
+    tag: "Principle of Readiness",
+    q: "Voluntary participation of farmers in training or coming forward to register an FPO illustrates which learning principle?",
+    opts: ["Principle of Readiness", "Principle of Set", "Principle of Practice", "Principle of Timing"],
+    ans: 0,
+    exp: "Learning occurs most effectively when the learner demonstrates voluntary willingness and readiness."
+  },
+  {
+    tag: "Principle of Set or Attitude",
+    q: "Why do 'Laggards' generally refuse to adopt an innovation until it becomes an inescapable matter of economic survival?",
+    opts: [
+      "Lack of cognitive ability",
+      "Unfavorable attitude/set retarding learning and adoption",
+      "Physical absence of land",
+      "Restrictions imposed by local leaders"
+    ],
+    ans: 1,
+    exp: "An unfavorable mindset or psychological set inhibits learning and postpones innovation adoption."
+  },
+  {
+    tag: "Principle of Timing",
+    q: "Teaching farmers about plant protection and chemical dosages exactly when pest incidence begins in their crop applies the:",
+    opts: ["Principle of Association", "Principle of Timing", "Principle of Practice", "Principle of Dissociation"],
+    ans: 1,
+    exp: "The Principle of Timing requires introducing knowledge and skills at the exact moment they can be practically applied."
+  },
+  {
+    tag: "Principle of Practice",
+    q: "Under the Principle of Practice/Exercise, what critical precaution must always be observed?",
+    opts: [
+      "Practice must be monetarily paid",
+      "Practice must be correct, otherwise wrong learning will occur",
+      "Practice must be performed solely in laboratories",
+      "Practice should be theoretical"
+    ],
+    ans: 1,
+    exp: "Practice must be systematically correct; faulty repetition reinforces incorrect skills."
+  },
+  {
+    tag: "Principle of Satisfaction",
+    q: "Cultivating a biofortified rice variety (DRR Dhan 42) yielding high produce and nutrition brings joy, reinforcing further learning. This proves the:",
+    opts: ["Principle of Satisfaction", "Principle of Dissociation", "Principle of Readiness", "Principle of Transfer"],
+    ans: 0,
+    exp: "Satisfying results reinforce learning and inspire learners to acquire advanced technologies."
+  },
+  {
+    tag: "Interests and Needs",
+    q: "What is universally considered the mandatory 'starting point' of all effective agricultural extension work?",
+    opts: ["Government target quotas", "People's interests and felt needs", "Research publications of scientists", "Commercial market mandates"],
+    ans: 1,
+    exp: "Effective extension programs must start from the authentic interests and felt needs of the local community."
+  },
+  {
+    tag: "Grass-Roots Principle",
+    q: "Starting extension work from where people are, with what they have, through local institutions like 3-tier Panchayati Raj reflects the:",
+    opts: ["Adaptability principle", "Grass-roots principle", "Democratic approach principle", "Whole family principle"],
+    ans: 1,
+    exp: "The Grass-roots principle dictates beginning with local situations, local groups, and local resources."
+  },
+  {
+    tag: "Cultural Compatibility",
+    q: "Recommending commercial pig rearing in an orthodox Muslim village is bound to be rejected outright because it violates the:",
+    opts: ["Situational compatibility", "Cultural compatibility principle", "Applied science principle", "Grass-roots principle"],
+    ans: 1,
+    exp: "The Principle of Cultural Compatibility requires recommendations to respect religious beliefs and community traditions."
+  },
+  {
+    tag: "ITK Principle",
+    q: "Treating seeds with cow urine and dung ash mixed with modern fungicides before sowing represents:",
+    opts: [
+      "Adoption of unverified folklore",
+      "Judicious blending of Indigenous Technical Knowledge (ITK) with modern scientific methods",
+      "Violation of scientific extension principles",
+      "Failure of frontline advisory services"
+    ],
+    ans: 1,
+    exp: "Judicious utilization and integration of indigenous technical knowledge (ITK) with modern science is a key extension principle."
+  },
+  {
+    tag: "Cooperation & Participation",
+    q: "The success of the 'AMUL' cooperative brand in India is the finest practical manifestation of which extension principle?",
+    opts: ["Principle of Coercion", "Principle of Cooperation and Participation", "Principle of Central Command", "Principle of Dissociation"],
+    ans: 1,
+    exp: "The cooperative success of AMUL is rooted in widespread community cooperation and participation."
+  },
+  {
+    tag: "Method Demonstration",
+    q: "Method Demonstration functions strictly on which psychological premise and changes which behavioral domain most effectively?",
+    opts: [
+      "Seeing is believing; changes Attitude",
+      "Learning by doing; changes Skill",
+      "Hearing is retaining; changes Knowledge",
+      "Group pressure; changes Action"
+    ],
+    ans: 1,
+    exp: "Method Demonstration operates on 'Learning by doing' and is designed to impart procedural skills."
+  },
+  {
+    tag: "Result Demonstration",
+    q: "Result Demonstration is based on which fundamental premise and is most potent in altering which behavioral aspect?",
+    opts: [
+      "Learning by doing; changes Skill",
+      "Seeing is believing; changes Attitude",
+      "Repetition; changes Reflexes",
+      "Logical reasoning; changes Literacy"
+    ],
+    ans: 1,
+    exp: "Result Demonstration operates on 'Seeing is believing' and excels at convincing farmers and changing attitudes."
+  },
+  {
+    tag: "Principle of Leadership",
+    q: "'Never do anything that you can get someone else to do for you' is an administrative maxim representing the:",
+    opts: ["Principle of Indolence", "Principle of Leadership", "Principle of Applied Science", "Principle of Cultural Difference"],
+    ans: 1,
+    exp: "The Principle of Leadership stresses identifying, training, and working through local opinion leaders."
+  },
+  {
+    tag: "Applied Science Principle",
+    q: "'How potato grows' is basic science; 'how to grow potato' is applied science. Translating basic findings into field application embodies the:",
+    opts: ["Principle of Pure Research", "Principle of Applied Science", "Principle of Evaluation", "Principle of Satisfaction"],
+    ans: 1,
+    exp: "The Principle of Applied Science requires translating theoretical research into practical field technologies."
+  },
+  {
+    tag: "Adaptability Principle",
+    q: "Using a mix of Field Days, Method Demonstrations, and Smartphone messaging according to local literacy and infrastructure represents the:",
+    opts: ["Principle of Uniformity", "Principle of Adaptability", "Principle of Rigidity", "Principle of Association"],
+    ans: 1,
+    exp: "The Principle of Adaptability asserts that extension methods must be flexible and tailored to local circumstances."
+  },
+  {
+    tag: "Whole Family Principle",
+    q: "Targeting the farm family as a collective unit (including farm women and rural youth) embodies the:",
+    opts: ["Progressive Farmer Principle", "Whole Family Principle", "Individualistic Principle", "Stratified Extension Principle"],
+    ans: 1,
+    exp: "The Whole Family Principle treats the household as an organic economic unit."
+  },
+  {
+    tag: "Evaluation Principle",
+    q: "In agricultural extension administration, the systematic process of Evaluation is critical primarily because:",
+    opts: [
+      "It determines annual staff promotions",
+      "It prevents Stagnation and highlights gaps relative to fixed objectives",
+      "It replaces the need for local leadership",
+      "It fulfills audit accounting requirements only"
+    ],
+    ans: 1,
+    exp: "Evaluation prevents programmatic stagnation and identifies gaps between current outcomes and established goals."
+  },
+  {
+    tag: "Learning Curve Shape",
+    q: "In extension teaching and educational psychology, the Learning Curve characteristically follows which geometric shape?",
+    opts: ["Linear straight line", "'S'-shape (Sigmoid curve)", "Inverted U-shape", "J-shape exponential curve"],
+    ans: 1,
+    exp: "Learning progression follows a characteristic S-shaped (sigmoid) curve."
+  },
+  {
+    tag: "Commercial Salesmanship",
+    q: "Extension teaching is frequently compared to 'Commercial Salesmanship' because an extension worker is fundamentally engaged in:",
+    opts: [
+      "Selling commercial fertilizer bags directly",
+      "Selling ideas to bring about behavioral change",
+      "Promoting corporate contracts in rural markets",
+      "Collecting commissions on agrochemical sales"
+    ],
+    ans: 1,
+    exp: "Extension workers are primarily engaged in 'selling ideas' to inspire behavioral transformation."
+  },
+  {
+    tag: "Learning Experience Defined",
+    q: "A 'Learning Experience' in educational terminology is defined by Leagans as:",
+    opts: [
+      "The physical classroom and furniture provided to learners",
+      "The mental and physical reaction to seeing, hearing, or doing through which one gains meaning and understanding",
+      "The printed textbook provided by the university",
+      "The passing mark received in an evaluation test"
+    ],
+    ans: 1,
+    exp: "A learning experience is the mental and physical reaction through which a learner acquires meaning and insight."
+  },
+  {
+    tag: "ARS NET 2021 PYQ",
+    q: "Which type of learning involves self-diagnosing learning needs, identifying resources, selecting strategies, and evaluating outcomes?",
+    opts: ["Self-directed learning", "Scenario-based learning", "Game-based learning", "Peer-to-peer instruction"],
+    ans: 0,
+    exp: "Self-directed learning involves independently analyzing needs, choosing strategies, and assessing learning outcomes."
+  },
+  {
+    tag: "Central Element in Learning",
+    q: "Who occupies the supreme, central position in an effective learning situation, towards whom all resources and teaching aids are directed?",
+    opts: ["The Extension Teacher", "The Subject Matter Specialist", "The Learners (Farmers, farm women, youth)", "The Physical Facilities"],
+    ans: 2,
+    exp: "Learners occupy the central position in every instructional learning situation."
+  },
+  {
+    tag: "Five Elements of Learning Situation",
+    q: "According to J. P. Leagans, an effective learning situation comprises which 5 interrelated essential elements?",
+    opts: [
+      "Learner, Teacher, Subject Matter, Teaching Materials, and Physical Facilities",
+      "Situation, Objectives, Plan of Work, Evaluation, and Reconsideration",
+      "Attention, Interest, Desire, Conviction, and Action",
+      "Source, Message, Channel, Treatment, and Receiver"
+    ],
+    ans: 0,
+    exp: "The five elements are: Learners, Teachers, Subject Matter, Teaching Materials, and Physical Facilities."
+  },
+  {
+    tag: "SQ3R Reading Strategy",
+    q: "The standard reading comprehension strategy formula 'SQ3R' expands to:",
+    opts: [
+      "Survey, Question, Read, Recite, Review",
+      "Select, Query, Read, Re-read, Remember",
+      "Study, Question, Read, Repeat, Revise",
+      "Search, Quantify, Read, Retain, Report"
+    ],
+    ans: 0,
+    exp: "SQ3R stands for: Survey, Question, Read, Recite, and Review."
+  },
+  {
+    tag: "Wilson & Gallup (1955)",
+    q: "Wilson and Gallup (1955) organized the steps in extension teaching into which famous acronym?",
+    opts: ["POSDCORB", "SOTER", "AIDCAS", "SMART"],
+    ans: 2,
+    exp: "AIDCAS: Attention, Interest, Desire, Conviction, Action, Satisfaction."
+  },
+  {
+    tag: "AIDCAS: First Step",
+    q: "In the AIDCAS sequence of teaching, which step represents the starting point of change by creating awareness about an innovation?",
+    opts: ["Attention", "Interest", "Desire", "Conviction"],
+    ans: 0,
+    exp: "Attention is the initial step that makes clientele aware of the existence of an innovation."
+  },
+  {
+    tag: "Teaching Methods: Attention",
+    q: "Which extension teaching methods are most widely and effectively employed at the 'Attention' stage of teaching?",
+    opts: [
+      "Personal farm and home visits",
+      "Mass media (Radio, TV, Exhibitions)",
+      "Hands-on method demonstrations",
+      "Individual farm credit counseling"
+    ],
+    ans: 1,
+    exp: "Mass media channels (Radio, TV, Exhibitions) are most efficient at attracting initial attention."
+  },
+  {
+    tag: "AIDCAS: Conviction Stage",
+    q: "The stage of 'strong persuasion' where people are fully convinced that an innovation is beneficial and applicable to their situation is:",
+    opts: ["Desire", "Conviction", "Action", "Interest"],
+    ans: 1,
+    exp: "Conviction is the stage of strong conviction and persuasion regarding an innovation's practical utility."
+  },
+  {
+    tag: "AIDCAS: Action Stage",
+    q: "At the 'Action' stage, what critical operational support must the extension agency ensure to convert conviction into practice?",
+    opts: [
+      "Broadcasting repeated radio messages",
+      "Timely supply of critical inputs and essential services",
+      "Distributing printed certificates",
+      "Conducting theoretical examinations"
+    ],
+    ans: 1,
+    exp: "Providing critical inputs and essential services is necessary to turn conviction into actual field adoption."
+  },
+  {
+    tag: "Axinn's 8 Approaches (1988)",
+    q: "George Axinn propounded eight alternative extension approaches in 1988 in his authoritative publication titled:",
+    opts: [
+      "Extension Education Manual",
+      "Guide on Alternative Extension Approaches",
+      "Audio-Visual Aids in Teaching",
+      "Challenging the Professions"
+    ],
+    ans: 1,
+    exp: "Published in George Axinn's FAO document: 'Guide on Alternative Extension Approaches' (1988)."
+  },
+  {
+    tag: "General Ag. Extension Approach",
+    q: "In the 'General Agricultural Extension Approach', success is primarily measured by:",
+    opts: [
+      "The rate of take-up of recommendations and increases in national production",
+      "The number of participatory meetings organized per month",
+      "The amount of service fees recovered from commercial farmers",
+      "The number of research papers published in journals"
+    ],
+    ans: 0,
+    exp: "The General approach gauges success by national production increases and adoption rates of recommendations."
+  },
+  {
+    tag: "Commodity Specialized Approach",
+    q: "The Commodity Specialized Approach is best represented in India by which bodies where success is measured by total output of that specific crop?",
+    opts: [
+      "Krishi Vigyan Kendras",
+      "Commodity Boards (Coffee Board, Tea Board, Rubber Board, Tobacco Board)",
+      "Panchayat Samitis",
+      "All India Radio Stations"
+    ],
+    ans: 1,
+    exp: "Commodity Boards evaluate success strictly on the total output of their assigned crop."
+  },
+  {
+    tag: "ARS NET 2016 PYQ",
+    q: "The extension approach wherein 'Short-run change' within a specified timeframe and project site is the measure of success is the:",
+    opts: [
+      "Commodity specialized approach",
+      "Project approach (e.g., NATP, NAIP, NAHEP)",
+      "Educational institution approach",
+      "Cost sharing approach"
+    ],
+    ans: 1,
+    exp: "In the Project Approach, short-run change within a fixed timeframe is the core measure of success."
+  },
+  {
+    tag: "Cost Sharing Approach",
+    q: "Under the Cost Sharing Approach (fee-based extension popular in Western Europe), success is measured by:",
+    opts: [
+      "Farm people's willingness and ability to share some of the cost",
+      "Total state budget disbursed in subsidies",
+      "The volume of free seed packets distributed",
+      "Attendance in television broadcast viewing"
+    ],
+    ans: 0,
+    exp: "Success is measured by farm people's willingness and financial ability to share extension costs."
+  },
+  {
+    tag: "Prescription Norms",
+    q: "Agricultural Extension approach in India has historically followed the norms of:",
+    opts: ["Coercion", "Prescription", "Laissez-faire", "Litigation"],
+    ans: 1,
+    exp: "Public agricultural extension in India has largely adhered to prescriptive recommendations."
+  },
+  {
+    tag: "Area Approach in Insurance",
+    q: "The structural approach followed in insuring agricultural crops against yield losses in India (e.g., PMFBY) is the:",
+    opts: ["Individual field approach", "Area Approach", "Progressive farmer approach", "Contract farming approach"],
+    ans: 1,
+    exp: "Crop insurance schemes in India function on a defined geographic 'Area Approach'."
+  },
+  {
+    tag: "Rural Vacuum Theory",
+    q: "The 'Rural Vacuum Theory' (identifying what is needed and doing it with local resources), included in Mosher's approaches, was propounded by:",
+    opts: ["Robert Chambers", "A. T. Mosher", "Daniel Benor", "Paulo Freire"],
+    ans: 0,
+    exp: "The Rural Vacuum Theory was originally formulated by Robert Chambers."
+  },
+  {
+    tag: "Alfred Vivian (SRF 2020)",
+    q: "Who formulated the celebrated 'A Dozen Attributes of an Ideal Extension Worker'?",
+    opts: ["Alfred Vivian", "J. Paul Leagans", "Kelsey & Hearne", "Seaman A. Knapp"],
+    ans: 0,
+    exp: "Alfred Vivian authored 'A Dozen Attributes of an Ideal Extension Worker'."
+  },
+  {
+    tag: "Cone of Experience Genesis",
+    q: "Edgar Dale described his famous 'Cone of Experience' in 1965 in which authoritative book?",
+    opts: [
+      "Audio-Visual Aids in Teaching",
+      "Extension Education Process",
+      "Diffusion of Innovations",
+      "Pedagogy of the Oppressed"
+    ],
+    ans: 0,
+    exp: "Published in Edgar Dale's seminal 1965 book 'Audio-Visual Aids in Teaching'."
+  },
+  {
+    tag: "COIK Fallacy",
+    q: "What does Edgar Dale's term 'COIK Fallacy' with reference to audio-visual aids expand to?",
+    opts: [
+      "Clear Only If Known",
+      "Concept Originated In Knowledge",
+      "Communication Output In Kinetics",
+      "Cognitive Order In Knowing"
+    ],
+    ans: 0,
+    exp: "COIK Fallacy expands to 'Clear Only If Known'."
+  },
+  {
+    tag: "LAP Linkage in Cone",
+    q: "Edgar Dale's Cone of Experience explicitly provides a direct conceptual linkage between:",
+    opts: [
+      "Land, Agriculture, and Productivity (LAP)",
+      "Learning, Activity, and Participant Involvement (LAP)",
+      "Leadership, Administration, and Planning (LAP)",
+      "Literacy, Attitude, and Performance (LAP)"
+    ],
+    ans: 1,
+    exp: "Dale's Cone establishes a structural link between Learning, Activity, and Participant Involvement (LAP)."
+  },
+  {
+    tag: "ARS NET 2015 PYQ",
+    q: "Edgar Dale's Cone of Experience was modified in the year 1989 by:",
+    opts: ["Sheal", "Bloom", "Thorndike", "Malcolm Knowles"],
+    ans: 0,
+    exp: "Edgar Dale's Cone of Experience was modified by Sheal in 1989."
+  },
+  {
+    tag: "Retention: Say and Write",
+    q: "According to Dale's retention hierarchy, people generally remember what percentage of what they 'Say and Write' (e.g., participating in hands-on workshops)?",
+    opts: ["10%", "30%", "50%", "70%"],
+    ans: 3,
+    exp: "Adult learners retain approximately 70% of what they say and write."
+  },
+  {
+    tag: "Retention: Real Doing",
+    q: "According to Dale, the highest retention rate (90%) occurs through which learning activity?",
+    opts: [
+      "Reading textbooks",
+      "Watching television broadcasts",
+      "Attending exhibitions and fairs",
+      "Contrived experience / Simulating / 'Doing the real thing'"
+    ],
+    ans: 3,
+    exp: "Direct purposeful experiences and 'doing the real thing' yield a 90% retention rate."
+  },
+  {
+    tag: "Three Tiers of Experience",
+    q: "Match Dale's learning experiences with their percentage tiers on the cone:\n1. Symbolic Experience\n2. Iconic Experience\n3. Enactive Experience",
+    opts: [
+      "1-(10-20%), 2-(30-50%), 3-(90%)",
+      "1-(90%), 2-(30-50%), 3-(10-20%)",
+      "1-(30-50%), 2-(10-20%), 3-(90%)",
+      "1-(10-20%), 2-(90%), 3-(30-50%)"
+    ],
+    ans: 0,
+    exp: "Symbolic: 10-20% (read/hear); Iconic: 30-50% (see/hear); Enactive: 90% (doing the real thing)."
+  },
+  {
+    tag: "Pinnacle vs Base of Cone",
+    q: "At the pinnacle (top) and the base (bottom) of Edgar Dale's cone lie which experiences respectively?",
+    opts: [
+      "Top: Verbal Receiving (Reading/Hearing); Bottom: Direct purposeful doing",
+      "Top: Direct doing; Bottom: Verbal symbols",
+      "Top: Visual exhibits; Bottom: Radio broadcasts",
+      "Top: Role play; Bottom: Book reading"
+    ],
+    ans: 0,
+    exp: "Verbal receiving sits at the pinnacle, whereas direct purposeful doing forms the broad base of the cone."
+  },
+  {
+    tag: "Father of Extension in India",
+    q: "Who is reverently regarded as the 'Father of Extension Education in India'?",
+    opts: ["Dr. M. S. Swaminathan", "Dr. K. N. Singh", "Dr. D. Ensminger", "F. L. Brayne"],
+    ans: 1,
+    exp: "Dr. K. N. Singh is honored as the Father of Extension Education in India."
+  },
+  {
+    tag: "Father of Learning",
+    q: "Who is honored as the 'Father of Learning' (associated with Connectionism and the Bond Theory of learning)?",
+    opts: ["Edward L. Thorndike", "John Dewey", "Paulo Freire", "Malcolm Knowles"],
+    ans: 0,
+    exp: "Edward L. Thorndike is known as the Father of Learning."
+  },
+  {
+    tag: "Father of Pedagogy",
+    q: "Who is known as the 'Father of Pedagogy' and authored the classic 'Pedagogy of the Oppressed'?",
+    opts: ["Paulo Freire", "John Dewey", "A. T. Mosher", "Niels Röling"],
+    ans: 0,
+    exp: "Paulo Freire authored 'Pedagogy of the Oppressed' and is recognized as the Father of Pedagogy."
+  },
+  {
+    tag: "Book: Extension Science",
+    q: "The book 'Extension Science: Information Systems in Agricultural Development' was written by:",
+    opts: ["A. W. van den Ban", "Niels Röling", "G. L. Ray", "Maunder Addison H."],
+    ans: 1,
+    exp: "Niels Röling authored 'Extension Science: Information Systems in Agricultural Development'."
+  },
+  {
+    tag: "Books: Robert Chambers",
+    q: "'Farmer First' and 'Challenging the Professions' are celebrated books authored by:",
+    opts: ["Robert Chambers", "George Axinn", "Burton E. Swanson", "A. T. Mosher"],
+    ans: 0,
+    exp: "Both seminal texts were authored by Robert Chambers."
+  },
+  {
+    tag: "Book: G. L. Ray",
+    q: "The classic textbook 'Extension Communication and Management' widely used in Indian universities was authored by:",
+    opts: ["O. P. Dahama", "Adivi Reddy", "G. L. Ray", "Waghmare"],
+    ans: 2,
+    exp: "Authored by Dr. G. L. Ray."
+  },
+  {
+    tag: "Reference Manual Authors",
+    q: "The reference manual 'Improving Agricultural Extension: A Reference Manual' was authored by:",
+    opts: [
+      "Burton E. Swanson, Robert P. Bentz & Andrew Sofranko",
+      "Van den Ban and Hawkins",
+      "Paul Leagans and Ensminger",
+      "Kelsey and Hearne"
+    ],
+    ans: 0,
+    exp: "Authored by Burton E. Swanson, Robert P. Bentz, and Andrew Sofranko."
+  },
+  {
+    tag: "Book: John Dewey",
+    q: "The landmark educational philosophy text 'How We Think' (1933/1935) was written by:",
+    opts: ["John Dewey", "Edward Thorndike", "Malcolm Knowles", "Alfred Vivian"],
+    ans: 0,
+    exp: "Authored by John Dewey."
+  },
+  {
+    tag: "Concept: Bio-Village",
+    q: "The modern ecological concept of 'Bio-village' in Indian agriculture is associated with:",
+    opts: ["Dr. M. S. Swaminathan", "Dr. K. N. Singh", "Dr. Verghese Kurien", "Dr. Norman Borlaug"],
+    ans: 0,
+    exp: "Prof. M. S. Swaminathan pioneered the Bio-village paradigm."
+  },
+  {
+    tag: "Satellite Model of Extension",
+    q: "The 'Satellite Model of Extension' was conceptualized and propounded by:",
+    opts: ["G. Perumal", "Malcolm Knowles", "Adam Smith", "Paul Leagans"],
+    ans: 0,
+    exp: "Propounded by Dr. G. Perumal."
+  },
+  {
+    tag: "Adult Learning (Andragogy)",
+    q: "The specialized principles of Adult Learning (Andragogy) are fundamentally associated with:",
+    opts: ["Malcolm Knowles", "Edward Thorndike", "John Dewey", "George Axinn"],
+    ans: 0,
+    exp: "Malcolm Knowles developed the principles of Adult Learning (Andragogy)."
+  },
+  {
+    tag: "ARS NET 2014 PYQ",
+    q: "What does the abbreviation 'CAGA' stand for, which was developed by Dr. K. Abdul Kareem to tackle coconut mite in Kerala?",
+    opts: [
+      "Compact Area Group Approach",
+      "Community Agricultural Guidance Action",
+      "Centrally Aided Group Agriculture",
+      "Crop Agronomy Global Alliance"
+    ],
+    ans: 0,
+    exp: "CAGA stands for Compact Area Group Approach."
+  },
+  {
+    tag: "ARS NET 2015 PYQ",
+    q: "In Bennett's hierarchy of extension evaluation, the acronym 'KASA' represents:",
+    opts: [
+      "Knowledge, Attitude, Skills, Aspirations",
+      "Kinship, Adaptation, System, Action",
+      "Knowledge, Action, Service, Ability",
+      "Key, Agronomy, Soil, Assessment"
+    ],
+    ans: 0,
+    exp: "KASA stands for Knowledge, Attitude, Skills, Aspirations."
+  },
+  {
+    tag: "ARS NET 2016 PYQ",
+    q: "The communication design acronym 'KISS' originating from the US Navy stands for:",
+    opts: [
+      "Keep It Simple & Stupid",
+      "Key Information System Standard",
+      "Keep Innovations Strictly Scientific",
+      "Knowledge In Social Structure"
+    ],
+    ans: 0,
+    exp: "KISS stands for 'Keep It Simple & Stupid' (or Keep It Short & Simple in learning)."
+  },
+  {
+    tag: "4S Formula in Letters",
+    q: "The '4S Formula' for drafting effective personal letters in extension communication comprises:",
+    opts: [
+      "Shortness, Simplicity, Sincerity, Strength",
+      "Structure, Scope, Style, Speed",
+      "Service, Sympathy, Subject, Soundness",
+      "Source, Signal, Standard, System"
+    ],
+    ans: 0,
+    exp: "Shortness, Simplicity, Sincerity, and Strength."
+  },
+  {
+    tag: "ARS NET 2016 PYQ",
+    q: "The abbreviation 'SEAGA' developed by FAO to evaluate socioeconomic and gender roles in rural projects stands for:",
+    opts: [
+      "Socio-Economic and Gender Analysis",
+      "Sustainable Ecological and Green Agriculture",
+      "System of Extension and Agronomic Guidance",
+      "Social Equity and Gender Advancement"
+    ],
+    ans: 0,
+    exp: "SEAGA stands for Socio-Economic and Gender Analysis."
+  },
+  {
+    tag: "ARS NET 2014 PYQ",
+    q: "The participatory extension methodology 'SEC' pioneered by FAO expands to:",
+    opts: [
+      "Strategic Extension Campaign",
+      "Social Extension Committee",
+      "Sustainable Ecological Community",
+      "Standard Evaluation Criteria"
+    ],
+    ans: 0,
+    exp: "SEC stands for Strategic Extension Campaign."
+  },
+  {
+    tag: "TRIM Acronym",
+    q: "In extension communication planning, the acronym 'TRIM' represents:",
+    opts: [
+      "Target, Receiver, Impact, Method",
+      "Teaching, Research, Instruction, Media",
+      "Timing, Resource, Information, Monitoring",
+      "Technology, Reliability, Innovation, Motivation"
+    ],
+    ans: 0,
+    exp: "TRIM stands for Target, Receiver, Impact, Method."
+  },
+  {
+    tag: "Directorate of Extension",
+    q: "The Directorate of Extension (DOEE) under the Ministry of Agriculture, Govt. of India was established in the year:",
+    opts: ["1952", "1958", "1964", "1971"],
+    ans: 1,
+    exp: "The Directorate of Extension was established in 1958."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Quiz" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Excellent! You have solid mastery of advanced extension models, acronyms, and institutional frameworks.";
+  else if (pct >= 70) assessment = "Commendable score! Review the retention percentages of Dale's Cone and key abbreviations.";
+  else assessment = "Requires focused revision of Pages 15 to 27. Retake the test after review.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapters 15 & 16 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapters 15 & 16: Rural Development Programmes & Central Flagship Schemes</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 440
+  {
+    tag: "Legislative Genesis",
+    q: "Under which historic act did Agriculture officially become a State (transferred) subject in India?",
+    opts: [
+      "Government of India Act, 1919",
+      "Government of India Act, 1935",
+      "Indian Councils Act, 1909",
+      "Charter Act of 1853"
+    ],
+    ans: 0,
+    exp: "Agriculture became a provincial/state subject under the Government of India Act, 1919."
+  },
+  {
+    tag: "Department Establishment",
+    q: "The Department of Rural Development was established by the Government of India in the year:",
+    opts: ["1935", "1952", "1947", "1928"],
+    ans: 0,
+    exp: "Rural development work and the Department of Rural Development were initiated in India in 1935."
+  },
+  {
+    tag: "Operational Unit",
+    q: "What is recognized as the basic operational administrative unit for planning and implementing rural development programmes in India?",
+    opts: ["Block", "District", "Village", "Panchayat Ward"],
+    ans: 0,
+    exp: "The Community Development Block serves as the primary operational unit for rural development administration."
+  },
+  {
+    tag: "DFI Committee Extension Density",
+    q: "According to the Doubling Farmers' Income (DFI) Committee Report, what is the recommended ratio of Agricultural Extension Officers to farmers in Rainfed areas?",
+    opts: ["1:1000", "1:400", "1:750", "1:2000"],
+    ans: 0,
+    exp: "The DFI Committee recommended an AEO-to-farmer ratio of 1:1000 in rainfed areas (1:400 in hilly; 1:750 in irrigated areas)."
+  },
+  {
+    tag: "Centrally Sponsored vs Central Sector",
+    q: "While Central Sector Schemes are 100% funded and implemented by the Central Government, Centrally Sponsored Schemes (CSS) are:",
+    opts: [
+      "Funded with cost-sharing between Centre and States (e.g., 60:40 or 90:10) and implemented by State Governments",
+      "Funded 100% by State Governments",
+      "Funded entirely by the World Bank",
+      "Implemented solely by municipal corporations"
+    ],
+    ans: 0,
+    exp: "CSS schemes feature shared financial contributions between Centre and States and are executed through State machinery."
+  },
+
+  // Page 441
+  {
+    tag: "Famine Commission-I (1866)",
+    q: "The appointment of the First Famine Commission in 1866 by British India was triggered by which catastrophic crisis?",
+    opts: ["Bengal Famine of 1861", "Orissa Famine of 1866", "Deccan Riots of 1875", "Madras Famine of 1877"],
+    ans: 0,
+    exp: "The devastating famine in Bengal and Orissa led to the appointment of the First Famine Commission in 1866."
+  },
+  {
+    tag: "Department Creation (1871 & 1881)",
+    q: "Following famine commission recommendations, the Department of Agriculture, Revenue and Commerce was created in 1871, while a dedicated Department of Agriculture began functioning in provinces in:",
+    opts: ["1882", "1905", "1929", "1899"],
+    ans: 0,
+    exp: "The Department of Agriculture was separated from Commerce and began operations in provinces in 1882."
+  },
+  {
+    tag: "Famine Commission-III (1901)",
+    q: "Famine Commission-III (1901), appointed under Lord Curzon, led directly to the establishment of IARI at Pusa (Bihar) in 1905 and agricultural colleges at six locations, EXCLUDING:",
+    opts: ["Pantnagar", "Coimbatore", "Pune", "Nagpur"],
+    ans: 0,
+    exp: "Six colleges were set up at Coimbatore, Pune, Kanpur, Lyallpur, Sabour, and Nagpur. Pantnagar was founded in 1960."
+  },
+  {
+    tag: "Royal Commission on Agriculture (1926)",
+    q: "The Royal Commission on Agriculture (RCA) was appointed in 1926 under Lord Linlithgow and submitted its landmark report in 1928 recommending the creation of:",
+    opts: [
+      "Imperial Council of Agricultural Research (ICAR)",
+      "National Bank for Agriculture and Rural Development (NABARD)",
+      "Food Corporation of India (FCI)",
+      "Commission for Agricultural Costs and Prices (CACP)"
+    ],
+    ans: 0,
+    exp: "RCA (1926-28) recommended the creation of ICAR, which was established on 16 July 1929."
+  },
+  {
+    tag: "GMFC Enquiry Committee (1952)",
+    q: "The Grow More Food Campaign Enquiry Committee, which recommended setting up a nationwide extension organization, was headed by:",
+    opts: ["V. T. Krishnamachari", "Thakurdas", "Balwant Rai Mehta", "Dr. S. Radhakrishnan"],
+    ans: 0,
+    exp: "V. T. Krishnamachari headed the GMF Enquiry Committee (1952), recommending a nationwide Community Development administration."
+  },
+
+  // Page 442
+  {
+    tag: "Radhakrishnan Commission (1948-49)",
+    q: "The University Education Commission (1948-49), chaired by Dr. S. Radhakrishnan, recommended the establishment of:",
+    opts: [
+      "Rural Universities in India",
+      "Agricultural Polytechnics",
+      "Central Commodity Research Boards",
+      "District Industries Centres"
+    ],
+    ans: 0,
+    exp: "The Radhakrishnan Commission recommended establishing 'Rural Universities' modeled on Land-Grant systems."
+  },
+  {
+    tag: "Balwant Rai Mehta Committee (1957)",
+    q: "The Balwant Rai Mehta Committee (1957), appointed to evaluate CDP and NES, recommended the establishment of:",
+    opts: [
+      "Three-tier Panchayati Raj Institutions (Democratic Decentralization)",
+      "Two-tier Panchayati Raj Institutions",
+      "Direct central rule in rural districts",
+      "Privatized corporate extension"
+    ],
+    ans: 0,
+    exp: "B.R. Mehta Committee recommended a 3-tier Panchayati Raj system (Gram Panchayat, Panchayat Samiti, Zilla Parishad)."
+  },
+  {
+    tag: "First State in Panchayati Raj",
+    q: "Which state and district became the first in India to inaugurate the three-tier Panchayati Raj system on 2 October 1959?",
+    opts: [
+      "Nagaur district, Rajasthan",
+      "Belgaum district, Karnataka",
+      "Medak district, Andhra Pradesh",
+      "Ludhiana district, Punjab"
+    ],
+    ans: 0,
+    exp: "Jawaharlal Nehru inaugurated the 3-tier Panchayati Raj in Nagaur, Rajasthan on October 2, 1959."
+  },
+  {
+    tag: "First Agricultural University in India",
+    q: "Based on the Ralph W. Cummings Committee blueprint on the Land-Grant model, India's first Agricultural University was established in 1960 at:",
+    opts: [
+      "Pantnagar (GBPUAT)",
+      "Ludhiana (PAU)",
+      "Coimbatore (TNAU)",
+      "Hisar (HAU)"
+    ],
+    ans: 0,
+    exp: "Govind Ballabh Pant University of Agriculture and Technology (GBPUAT) was founded at Pantnagar in 1960."
+  },
+  {
+    tag: "ARS NET 2015: Kothari Commission (1966)",
+    q: "The Education Commission (1964-66) headed by Dr. D. S. Kothari recommended establishing which institutions to impart vocational farm training to youth?",
+    opts: [
+      "Agricultural Polytechnics",
+      "Rural Universities",
+      "District Rural Development Agencies",
+      "State Commodity Directorates"
+    ],
+    ans: 0,
+    exp: "The Kothari Commission recommended 'Agricultural Polytechnics', which laid the conceptual basis for KVKs."
+  },
+  {
+    tag: "Hanumantha Rao Committee",
+    q: "The C. H. Hanumantha Rao Committee (1969) was instrumental in recommending which development strategy?",
+    opts: [
+      "Target Area Approach (DPAP and DDP)",
+      "Small Farmer Credit Agency",
+      "Panchayat Samiti two-tier system",
+      "Export subsidy schemes"
+    ],
+    ans: 0,
+    exp: "Hanumantha Rao Committee recommended area-specific planning including DPAP and DDP."
+  },
+
+  // Page 443
+  {
+    tag: "Venkatappaiah Committee (1969)",
+    q: "The All India Rural Credit Review Committee chaired by B. Venkatappaiah recommended establishing:",
+    opts: [
+      "SFDA (Small Farmers Development Agency) and MFAL",
+      "Regional Rural Banks",
+      "National Dairy Development Board",
+      "ICAR Agricultural Application Research Institutes"
+    ],
+    ans: 0,
+    exp: "Venkatappaiah Committee recommended SFDA and MFAL targeting marginal and smallholders."
+  },
+  {
+    tag: "Gajendragadkar Committee (1973)",
+    q: "Which committee recommended setting up the Agricultural Scientists Recruitment Board (ASRB) in 1973?",
+    opts: [
+      "Gajendragadkar Committee",
+      "Mohan Singh Mehta Committee",
+      "Nalagarh Committee",
+      "Dantwala Committee"
+    ],
+    ans: 0,
+    exp: "The Gajendragadkar Committee recommended establishing ASRB as an independent recruitment body."
+  },
+  {
+    tag: "Mohan Singh Mehta Committee (1974)",
+    q: "The establishment of Krishi Vigyan Kendras (KVKs / Farm Science Centres) in India was recommended in 1974 by the:",
+    opts: [
+      "Mohan Singh Mehta Committee",
+      "Balwant Rai Mehta Committee",
+      "Ashok Mehta Committee",
+      "G.V.K. Rao Committee"
+    ],
+    ans: 0,
+    exp: "The M.S. Mehta Committee appointed by ICAR in 1973 formulated the institutional framework for KVKs."
+  },
+  {
+    tag: "Ashok Mehta Committee (1977-78)",
+    q: "The Ashok Mehta Committee appointed by the Janata Government recommended replacing the 3-tier PRI structure with a:",
+    opts: [
+      "Two-tier Panchayati Raj system (Mandal Panchayat and Zilla Parishad)",
+      "Single village council system",
+      "Four-tier bureaucratic committee",
+      "Direct central governor control"
+    ],
+    ans: 0,
+    exp: "Ashok Mehta Committee recommended a 2-tier system (Mandal Panchayat and Zilla Parishad), first adopted by Karnataka."
+  },
+  {
+    tag: "SRF & JRF 2018: NCA (1976)",
+    q: "The National Commission on Agriculture (NCA, 1976) chaired by Dr. M. S. Randhawa first coined which term in India?",
+    opts: [
+      "Social Forestry",
+      "Agro-ecosystem Analysis",
+      "Cyber Extension",
+      "Frontline Demonstration"
+    ],
+    ans: 0,
+    exp: "The term 'Social Forestry' was first formally utilized in India in the NCA 1976 report."
+  },
+  {
+    tag: "RAWE Programme Origin",
+    q: "The Rural Agricultural Work Experience Programme (RAWEP) for final-year undergraduate agricultural students was recommended by:",
+    opts: [
+      "Dr. M. S. Randhawa Committee",
+      "Kothari Commission",
+      "Radhakrishnan Commission",
+      "Swaminathan Commission"
+    ],
+    ans: 0,
+    exp: "The Randhawa Committee recommended RAWEP to integrate students with practical rural farming."
+  },
+
+  // Page 444
+  {
+    tag: "Daniel Hamilton Experiment (1903)",
+    q: "Sir Daniel Hamilton established a pioneer rural reconstruction model village based on cooperative principles in 1903 at:",
+    opts: ["Sundarbans, West Bengal", "Gurgaon, Punjab", "Wardha, Maharashtra", "Marthandam, Travancore"],
+    ans: 0,
+    exp: "Sir Daniel Hamilton founded cooperative model villages and a rural institute at Gosaba, Sundarbans."
+  },
+  {
+    tag: "ARS NET 2014: Sriniketan Experiment (1921)",
+    q: "Rabindranath Tagore established the Sriniketan Rural Reconstruction Institute in 1921 with the assistance of British economist:",
+    opts: ["Leonard K. Elmhirst", "F. L. Brayne", "Spencer Hatch", "Albert Mayer"],
+    ans: 0,
+    exp: "Leonard Elmhirst collaborated with Rabindranath Tagore to organize Sriniketan in Birbhum district."
+  },
+  {
+    tag: "Youth Work in Sriniketan",
+    q: "Which pioneer rural experiment first mobilized rural youth movements designated as 'Brati Balika' and 'Vratachari'?",
+    opts: ["Sriniketan Experiment", "Marthandam Experiment", "Gurgaon Experiment", "Nilokheri Experiment"],
+    ans: 0,
+    exp: "Sriniketan pioneered organized rural youth scouting through Brati Balika and Vratachari."
+  },
+  {
+    tag: "Gurgaon Experiment (1920)",
+    q: "The concept of appointing a 'Village Guide' to act as a two-way channel between government departments and villagers evolved from the:",
+    opts: [
+      "Gurgaon Experiment (F. L. Brayne)",
+      "Sriniketan Experiment",
+      "Marthandam Experiment",
+      "Firka Development Scheme"
+    ],
+    ans: 0,
+    exp: "F. L. Brayne appointed a 'Village Guide' in each village during his Gurgaon experiment in 1920."
+  },
+  {
+    tag: "Marthandam Experiment (1921)",
+    q: "Dr. Spencer Hatch organized the Marthandam Experiment in Travancore (1921) under the auspices of the YMCA, focusing on:",
+    opts: [
+      "'Self-help with intimate expert counsel' along a five-sided developmental programme",
+      "Coercive land consolidation",
+      "Heavy industrial manufacturing",
+      "Centralized state seed farms"
+    ],
+    ans: 0,
+    exp: "Marthandam emphasized a 5-sided program (spiritual, mental, physical, social, economic) based on self-help."
+  },
+
+  // Page 445
+  {
+    tag: "Sevagram Experiment",
+    q: "Mahatma Gandhi established the All India Village Industries Association in 1933 at Wardha, introducing which basic education concept?",
+    opts: ["Nai Talim (Basic Education)", "Shiksha Satra", "Vratachari", "Shramdan"],
+    ans: 0,
+    exp: "Mahatma Gandhi formulated 'Nai Talim' (basic education through craft-based learning) at Sevagram, Wardha."
+  },
+  {
+    tag: "NET 2014 PYQ: Firka Development Project",
+    q: "The Firka Development Scheme was launched in 1946 by T. Prakasam in Madras Presidency to achieve Gandhian 'Gram Swaraj' at the:",
+    opts: ["Firka / District level", "National level", "State secretariat level", "International level"],
+    ans: 0,
+    exp: "Firka Development operated at the Firka level (group of 5 to 10 villages) in Madras Presidency."
+  },
+  {
+    tag: "Indian Village Service (1945)",
+    q: "The Indian Village Service (IVS) was established in 1945 in Uttar Pradesh by B. N. Gupta and:",
+    opts: ["A. T. Mosher", "Albert Mayer", "Spencer Hatch", "Daniel Benor"],
+    ans: 0,
+    exp: "A. T. Mosher and B. N. Gupta organized the Indian Village Service in Etah and Lucknow districts."
+  },
+
+  // Page 446
+  {
+    tag: "Nilokheri Experiment (1948)",
+    q: "The Nilokheri Experiment was launched in 1948 by S. K. Dey to rehabilitate 7,000 partition refugees under the project name:",
+    opts: ["Mazdoor Manzil", "Gram Swaraj", "Antyodaya", "Shramik Kendra"],
+    ans: 0,
+    exp: "S. K. Dey established the Nilokheri agro-industrial township, christened 'Mazdoor Manzil'."
+  },
+  {
+    tag: "Etawah Pilot Project (1948)",
+    q: "The Etawah Pilot Project, organized in Mahewa (UP) by Albert Mayer, is regarded as the forerunner of CDP because it originated the concept of the:",
+    opts: [
+      "Multipurpose Village Level Worker (MVLW)",
+      "Subject Matter Specialist (SMS)",
+      "Project Director (ATMA)",
+      "Contact Farmer"
+    ],
+    ans: 0,
+    exp: "Albert Mayer pioneered the Multipurpose Village Level Worker (VLW) in the Etawah Pilot Project."
+  },
+
+  // Page 447-448
+  {
+    tag: "CDP Launch Date & Assistance",
+    q: "The Community Development Programme (CDP) was inaugurated in India on 2 October 1952 with financial assistance from the:",
+    opts: ["Ford Foundation", "Rockefeller Foundation", "World Bank", "IMF"],
+    ans: 0,
+    exp: "CDP was launched on October 2, 1952 across 55 projects with financial backing from the Ford Foundation."
+  },
+  {
+    tag: "CDP Administrative Coverage",
+    q: "A single Community Development Project launched in 1952 typically covered 300 villages with approximately 2 lakh population and was divided into:",
+    opts: [
+      "3 Development Blocks (each covering 100 villages and ~65,000 population)",
+      "10 Tehsils",
+      "5 Mandals",
+      "50 Panchayats"
+    ],
+    ans: 0,
+    exp: "Each CD project comprised 3 Blocks, each block housing roughly 100 villages and 65,000 people."
+  },
+  {
+    tag: "CDP Core Philosophy",
+    q: "What was the fundamental guiding philosophy and principle behind the Community Development Programme?",
+    opts: [
+      "Programme based on 'Felt Needs' of the people leading to self-help",
+      "Imposition of state industrial directives",
+      "Mandatory crop procurement quotas",
+      "Elimination of all elected bodies"
+    ],
+    ans: 0,
+    exp: "CDP was rooted in addressing the self-identified 'felt needs' of rural communities through self-help."
+  },
+  {
+    tag: "NES Launch (1953)",
+    q: "The National Extension Service (NES) was inaugurated on 2 October 1953 primarily to:",
+    opts: [
+      "Provide wider territorial coverage at less cost with greater people's participation",
+      "Abolish all CD blocks",
+      "Recruit military personnel into villages",
+      "Centralize input distribution in New Delhi"
+    ],
+    ans: 0,
+    exp: "NES expanded extension machinery nationwide at lower capital intensity compared to intensive CD blocks."
+  },
+
+  // Page 449
+  {
+    tag: "CD vs Extension Education (Cornell 1958)",
+    q: "In the comparative framework outlined by Cornell University (1958), while Extension Education concentrates on individual development and is a Means, Community Development:",
+    opts: [
+      "Concentrates on community needs, group decision-making, and is an End in itself",
+      "Focuses only on factory labor",
+      "Deals strictly with soil fertility",
+      "Is an informal student hobby"
+    ],
+    ans: 0,
+    exp: "Community Development focuses on collective social organization (End), whereas Extension Education develops individual capacities (Means)."
+  },
+
+  // Page 450-451
+  {
+    tag: "73rd Amendment Exemptions",
+    q: "The 73rd Constitutional Amendment Act (1992) does NOT apply to which group of northeastern states due to existing customary tribal councils?",
+    opts: [
+      "Nagaland, Meghalaya, and Mizoram",
+      "Assam, Tripura, and Manipur",
+      "Sikkim, Arunachal Pradesh, and Himachal Pradesh",
+      "Goa, Kerala, and Tamil Nadu"
+    ],
+    ans: 0,
+    exp: "Article 243M exempts Nagaland, Meghalaya, and Mizoram from Part IX provisions."
+  },
+  {
+    tag: "National Panchayati Raj Day",
+    q: "National Panchayati Raj Day is celebrated across India annually on which date, commemorating the enforcement of the 73rd Amendment in 1993?",
+    opts: ["April 24", "October 2", "January 26", "August 15"],
+    ans: 0,
+    exp: "April 24 commemorates the date the Constitution (73rd Amendment) Act, 1992 took effect in 1993."
+  },
+  {
+    tag: "SVAMITVA Scheme Launch",
+    q: "The central scheme 'SVAMITVA' launched on National Panchayati Raj Day 2020 uses which technology to map rural inhabited abadi lands?",
+    opts: ["Drones", "Satellite radar", "Manual chains", "Helicopters"],
+    ans: 0,
+    exp: "SVAMITVA maps rural residential properties using drone survey technology to issue property cards."
+  },
+  {
+    tag: "IADP (Package Programme, 1960)",
+    q: "The Intensive Agricultural District Programme (IADP, 1960), known as the 'Package Programme', was formulated on the motto:",
+    opts: [
+      "'Betting on the Strong Horse' (Concentration Principle)",
+      "'Reaching the Poorest First'",
+      "'Universal Subsidy for All'",
+      "'One Village, One Product'"
+    ],
+    ans: 0,
+    exp: "IADP concentrated inputs, extension staff, and credit in high-potential irrigated districts ('betting on the strong horse')."
+  },
+  {
+    tag: "SRF 2015 PYQ: IADP Districts",
+    q: "IADP was initially piloted across seven selected districts in 1960. Which of the following was NOT one of the original seven districts?",
+    opts: ["Karnal (Haryana)", "West Godavari (AP)", "Thanjavur (Tamil Nadu)", "Ludhiana (Punjab)"],
+    ans: 0,
+    exp: "The original 7 districts were West Godavari, Shahabad, Thanjavur, Raipur, Ludhiana, Pali, and Aligarh."
+  },
+
+  // Page 452
+  {
+    tag: "IAAP (1964)",
+    q: "The Intensive Agricultural Area Programme (IAAP) was launched in 1964 during the Rabi season to:",
+    opts: [
+      "Cover 20-25% of cultivated land across 150 districts with less staff intensity than IADP",
+      "Replace all chemical fertilizers with manure",
+      "Abolish irrigation canal boards",
+      "Distribute free tractors to large farmers"
+    ],
+    ans: 0,
+    exp: "IAAP scaled package approaches across 150 districts at lower administrative cost than intensive IADP."
+  },
+  {
+    tag: "SFDA & MFALA Coverage",
+    q: "Under the Small Farmers Development Agency (SFDA, 1970-71), capital subsidies for approved agricultural schemes were fixed at:",
+    opts: [
+      "25% for Small Farmers and 33.3% for Marginal Farmers / Agricultural Laborers",
+      "50% for all farmers uniformly",
+      "10% only",
+      "100% full grant"
+    ],
+    ans: 0,
+    exp: "SFDA provided 25% subsidies for small farmers (1-2 ha) and 33.33% for marginal farmers (<1 ha)."
+  },
+  {
+    tag: "Drought Prone Area Programme (DPAP)",
+    q: "The Drought Prone Area Programme (DPAP) launched in 1974 was originally known as the:",
+    opts: [
+      "Rural Works Programme",
+      "National Fodder Scheme",
+      "Desert Greening Mission",
+      "Dryland Canal Project"
+    ],
+    ans: 0,
+    exp: "DPAP evolved directly out of the Rural Works Programme initiated in 1970-71."
+  },
+
+  // Page 453-454
+  {
+    tag: "Training and Visit (T&V) Origin",
+    q: "The Training and Visit (T&V) extension management system was designed by Daniel Benor and first field-piloted in 1973 in:",
+    opts: ["Turkey (Seyhan Project)", "Israel", "India", "Philippines"],
+    ans: 0,
+    exp: "Daniel Benor piloted the T&V system in the Seyhan irrigation project in Turkey in 1973."
+  },
+  {
+    tag: "T&V Pilot in India",
+    q: "The T&V system was first introduced in India in 1974 in which project command area?",
+    opts: [
+      "Rajasthan Canal Command Area and Chambal Command (MP)",
+      "Bhakra Nangal Command",
+      "Damodar Valley",
+      "Cauvery Delta"
+    ],
+    ans: 0,
+    exp: "T&V was first introduced in India in Rajasthan Canal and Madhya Pradesh Chambal command areas."
+  },
+  {
+    tag: "T&V System Features",
+    q: "Which of the following is a cardinal operational feature of Daniel Benor's T&V System?",
+    opts: [
+      "Single line of command, fortnightly training, and transfer via Contact Farmers",
+      "Multipurpose duties covering sanitation and tax collection",
+      "No contact with research scientists",
+      "Irregular casual farm visits"
+    ],
+    ans: 0,
+    exp: "T&V enforces an exclusive single line of command, time-bound visits, fortnightly training, and contact farmers."
+  },
+  {
+    tag: "T&V Training Schedule",
+    q: "In the T&V system, Monthly Zonal Workshops were conducted for Subject Matter Specialists (SMS), while Fortnightly Training was given to:",
+    opts: [
+      "Village Extension Workers (VEWs) and Agricultural Extension Officers (AEOs)",
+      "District Collectors",
+      "Input Retailers",
+      "Panchayat Sarpanches"
+    ],
+    ans: 0,
+    exp: "SMSs trained VEWs and AEOs in full-day fortnightly sessions on immediate crop recommendations."
+  },
+  {
+    tag: "JRF 2019 PYQ: Contact Farmer",
+    q: "In the T&V system, each Village Extension Worker covered 8 groups of roughly 100 farmers and concentrated extension effort on what percentage of Contact Farmers?",
+    opts: ["10% (approximately 10 contact farmers per group)", "50%", "1%", "100% all farmers"],
+    ans: 0,
+    exp: "VEWs focused on 10 contact farmers (10%) per group, who in turn shared practices with neighboring peers."
+  },
+
+  // Page 454-455
+  {
+    tag: "IRDP Launch & Unit (1978)",
+    q: "The Integrated Rural Development Programme (IRDP) was launched nationwide in 1978-80. What is the fundamental unit of development under IRDP?",
+    opts: ["Family (Household)", "Village", "Panchayat", "Block"],
+    ans: 0,
+    exp: "The family is the basic planning and assistance unit under IRDP to lift households above the poverty line."
+  },
+  {
+    tag: "IRDP Implementing Agency",
+    q: "At the district level, the nodal agency established in 1980 to implement IRDP and anti-poverty programs was the:",
+    opts: [
+      "District Rural Development Agency (DRDA)",
+      "District Industries Centre (DIC)",
+      "Zilla Parishad Works Committee",
+      "District Marketing Board"
+    ],
+    ans: 0,
+    exp: "DRDA was created at the district level, headed by the District Collector, to manage IRDP."
+  },
+  {
+    tag: "TRYSEM Scheme (1979)",
+    q: "The Training of Rural Youth for Self Employment (TRYSEM) scheme was launched on 15 August 1979 targeting rural BPL youth of which age group?",
+    opts: ["18 to 35 years", "10 to 18 years", "25 to 50 years", "Above 45 years"],
+    ans: 0,
+    exp: "TRYSEM provided vocational technical training to rural BPL youth aged 18-35."
+  },
+  {
+    tag: "JRF 2018 PYQ: NREP",
+    q: "The National Rural Employment Programme (NREP), launched as a wage-employment sub-scheme of IRDP, was inaugurated on:",
+    opts: ["2 October 1980", "15 August 1979", "1 April 1989", "26 January 1983"],
+    ans: 0,
+    exp: "NREP was launched on October 2, 1980 to generate wage employment and durable community assets."
+  },
+
+  // Page 455-456
+  {
+    tag: "DWCRA Launch (1982)",
+    q: "The Development of Women and Children in Rural Areas (DWCRA) scheme was launched in 1982 with international financial assistance from:",
+    opts: ["UNICEF", "UNESCO", "UNDP", "WHO"],
+    ans: 0,
+    exp: "UNICEF provided financial and organizational assistance to launch DWCRA in 1982."
+  },
+  {
+    tag: "Jawahar Rozgar Yojana (JRY, 1989)",
+    q: "Jawahar Rozgar Yojana (JRY) was launched on 1 April 1989 by merging which two existing wage employment schemes?",
+    opts: [
+      "NREP (1980) and RLEGP (1983)",
+      "IRDP and TRYSEM",
+      "DWCRA and SITRA",
+      "EAS and SGRY"
+    ],
+    ans: 0,
+    exp: "JRY was created on April 1, 1989 by merging NREP and RLEGP with an 80:20 Centre-State funding split."
+  },
+  {
+    tag: "Swarnajayanti Gram Swarojgar Yojana (SGSY, 1999)",
+    q: "On 1 April 1999, SGSY was launched as a holistic self-employment scheme by merging six programs: IRDP, TRYSEM, DWCRA, SITRA, GKY, and:",
+    opts: [
+      "Million Wells Programme (MWP)",
+      "NREP",
+      "RLEGP",
+      "EAS"
+    ],
+    ans: 0,
+    exp: "SGSY consolidated IRDP, TRYSEM, DWCRA, SITRA, MWP, and Ganga Kalyan Yojana (GKY)."
+  },
+
+  // Page 457
+  {
+    tag: "Antyodaya Anna Yojana (AAY, 2000)",
+    q: "The Antyodaya Anna Yojana (AAY) was launched in December 2000 to provide food security to the poorest BPL families at subsidized rates of:",
+    opts: [
+      "Rs. 2 per kg wheat and Rs. 3 per kg rice (35 kg per family per month)",
+      "Rs. 10 per kg wheat and Rs. 15 per kg rice",
+      "Free food grains without ceiling",
+      "Rs. 5 per kg across all cereals"
+    ],
+    ans: 0,
+    exp: "AAY supplied 35 kg of food grains per household per month at Rs. 2/kg for wheat and Rs. 3/kg for rice."
+  },
+  {
+    tag: "SRF 2020 PYQ: IVLP Principle",
+    q: "The Institution Village Linkage Programme (IVLP, 1995), based on Agro-Ecosystem Analysis (AEA), was grounded in which extension principle?",
+    opts: [
+      "Principle of Adaptability",
+      "Principle of Coercion",
+      "Principle of Mono-cropping",
+      "Principle of Uniform Package"
+    ],
+    ans: 0,
+    exp: "IVLP operated on the Principle of Adaptability, assessing and refining technologies for varied agro-ecological niches."
+  },
+  {
+    tag: "Technology Assessment and Refinement (TAR)",
+    q: "The institutional concept of 'Technology Assessment and Refinement' (TAR) in Indian agricultural extension originated from:",
+    opts: ["IVLP (1995)", "National Demonstrations", "Gurgaon Project", "Grow More Food Campaign"],
+    ans: 0,
+    exp: "The TAR paradigm was conceptualized and tested through the IVLP pilot project."
+  },
+  {
+    tag: "PURA Concept (2004)",
+    q: "The concept of 'Providing Urban Amenities in Rural Areas' (PURA), formulated by Dr. A.P.J. Abdul Kalam, comprised four connectivities:",
+    opts: [
+      "Physical, Electronic, Knowledge, and Economic connectivity",
+      "Road, Rail, Sea, and Air connectivity",
+      "Telephone, Television, Radio, and Post",
+      "Land, Water, Seed, and Fertilizer"
+    ],
+    ans: 0,
+    exp: "PURA bridged the rural-urban divide through Physical, Electronic, Knowledge, and Economic connectivities."
+  },
+
+  // Page 458
+  {
+    tag: "DAY-NRLM (Aajeevika, 2011)",
+    q: "Deendayal Antyodaya Yojana - National Rural Livelihoods Mission (DAY-NRLM) was launched in June 2011 by replacing:",
+    opts: ["SGSY (Swarnajayanti Gram Swarojgar Yojana)", "IRDP", "DWCRA", "TRYSEM"],
+    ans: 0,
+    exp: "DAY-NRLM replaced SGSY to mobilize rural poor women into SHG federations and diversify livelihoods."
+  },
+  {
+    tag: "JRF 2019 PYQ: MGNREGA Radius",
+    q: "Under the MGNREGA Act, employment must be provided within what radius from an applicant's residence?",
+    opts: ["Within 5 km", "Within 15 km", "Within 25 km", "Within 50 km"],
+    ans: 0,
+    exp: "Employment must be provided within a 5 km radius; work provided beyond 5 km entitles the laborer to 10% extra wages."
+  },
+  {
+    tag: "MGNREGA Guarantee",
+    q: "MGNREGA legally guarantees how many days of wage employment in a financial year to every rural household volunteering for unskilled manual labor?",
+    opts: ["At least 100 days", "365 days", "60 days", "180 days"],
+    ans: 0,
+    exp: "MGNREGA provides a legal guarantee of at least 100 days of unskilled manual wage work annually per household."
+  },
+
+  // Page 459
+  {
+    tag: "RKVY Launch (2007)",
+    q: "Rashtriya Krishi Vikas Yojana (RKVY) was launched in 2007 by the National Development Council with the primary objective to:",
+    opts: [
+      "Incentivize States to increase agricultural budgetary allocations and achieve a 4% annual growth rate",
+      "Abolish state agricultural departments",
+      "Enforce mandatory cooperative farming",
+      "Import all grain requirements"
+    ],
+    ans: 0,
+    exp: "RKVY incentivized states to boost agricultural funding to achieve a 4% sectoral growth rate."
+  },
+  {
+    tag: "RKVY-RAFTAAR Funding Ratio",
+    q: "Under RKVY-RAFTAAR, the financial cost-sharing ratio between the Centre and general States is 60:40, while for North Eastern and Himalayan States it is:",
+    opts: ["90:10", "100:0", "75:25", "50:50"],
+    ans: 0,
+    exp: "RKVY-RAFTAAR provides a 90:10 funding pattern for Himalayan and North Eastern states."
+  },
+  {
+    tag: "RKVY-RAFTAAR Incubation Grants",
+    q: "Under the RKVY-RAFTAAR agribusiness incubation scheme, what is the maximum grant-in-aid provided to Agripreneurship Orientation (AOP) vs Startup Incubation (SABIP)?",
+    opts: [
+      "AOP: Rs. 5 Lakhs (Idea stage); SABIP: Rs. 25 Lakhs (Seed stage)",
+      "AOP: Rs. 1 Lakh; SABIP: Rs. 5 Lakhs",
+      "AOP: Rs. 50 Lakhs; SABIP: Rs. 1 Crore",
+      "AOP: Zero grant; SABIP: Rs. 10 Lakhs"
+    ],
+    ans: 0,
+    exp: "RKVY-RAFTAAR grants up to Rs. 5 Lakhs for AOP pre-seed ideas and up to Rs. 25 Lakhs for SABIP seed-stage startups."
+  },
+
+  // Page 460
+  {
+    tag: "National Demonstrations Project (1964-65)",
+    q: "The All India Coordinated Project on National Demonstrations (NDP) was launched on food crops in 1964-65 with the unique design feature that:",
+    opts: [
+      "There was no separate control plot; the entire living memory and surrounding block served as the control",
+      "Demonstrations were conducted in research labs only",
+      "Farmers were barred from entering plots",
+      "Inputs were sold at commercial auctions"
+    ],
+    ans: 0,
+    exp: "National Demonstrations featured no paired control plot; the farmers' living yield memory served as control."
+  },
+  {
+    tag: "NDP Plot Size",
+    q: "What was the standard physical plot size prescribed for single-crop demonstrations under the National Demonstrations Project?",
+    opts: ["0.4 ha to 0.8 ha (1 to 2 acres)", "5 hectares", "10 square meters", "10 hectares"],
+    ans: 0,
+    exp: "National Demonstration single-crop plots measured between 0.4 and 0.8 hectares."
+  },
+  {
+    tag: "Frontline Demonstrations (1971)",
+    q: "Frontline Demonstrations (FLDs) differ from conventional state demonstrations because they are:",
+    opts: [
+      "Conducted directly on farmers' fields under the close supervision of agricultural scientists of NARES",
+      "Conducted solely by private pesticide dealers",
+      "Organized on university experiment stations without farmers",
+      "Broadcast on radio without field plots"
+    ],
+    ans: 0,
+    exp: "FLDs are planned and monitored directly by scientists to generate first-hand feedback before mass TOT."
+  },
+  {
+    tag: "Operational Research Project (ORP, 1974)",
+    q: "The Operational Research Project (ORP) was launched by ICAR in 1974-75 to test technology modules at the operational field scale across:",
+    opts: [
+      "A cluster of 3 to 4 villages in a watershed or target-group area",
+      "A single pot in a greenhouse",
+      "An entire state uniformly",
+      "Agricultural export processing zones"
+    ],
+    ans: 0,
+    exp: "ORP tested agricultural technologies across village clusters in defined watershed or problem areas."
+  },
+
+  // Page 461
+  {
+    tag: "Lab to Land Programme (1979)",
+    q: "The Lab to Land Programme (LLP) was launched by ICAR on 16 July 1979 to benefit 50,000 small/marginal and landless families to commemorate ICAR's:",
+    opts: ["Golden Jubilee Celebration", "Silver Jubilee", "Diamond Jubilee", "Centenary"],
+    ans: 0,
+    exp: "ICAR launched the Lab to Land Programme in 1979 during its Golden Jubilee celebrations."
+  },
+  {
+    tag: "First KVK in India (1974)",
+    q: "India's first Krishi Vigyan Kendra (KVK) was established in 1974 at Pondicherry under the administrative control of:",
+    opts: ["Tamil Nadu Agricultural University (TNAU)", "PAU Ludhiana", "IARI New Delhi", "UAS Bangalore"],
+    ans: 0,
+    exp: "The first KVK was established in 1974 at Pondicherry under TNAU, Coimbatore."
+  },
+  {
+    tag: "KVK Principles",
+    q: "The three fundamental principles governing Krishi Vigyan Kendras (KVKs) are: Agricultural production is the prime goal; Priority is on weaker sections; and:",
+    opts: [
+      "Work-experience is the main method of imparting training (Learning by Doing)",
+      "Strict theoretical classroom lecture examinations",
+      "Commercial marketing monopoly",
+      "Distribution of free cash allowances"
+    ],
+    ans: 0,
+    exp: "KVKs operate on learning through work experience and practical doing."
+  },
+
+  // Page 462
+  {
+    tag: "KVK Current Mandate (TADA-CD)",
+    q: "The revised official mandate of Krishi Vigyan Kendras is summarized by the acronym 'TADA-CD', which expands to:",
+    opts: [
+      "Technology Assessment and Demonstration for its Application & Capacity Development",
+      "Target Area Development and Agricultural Credit Delivery",
+      "Technical Assistance and Demonstration of Agro-Chemicals",
+      "Town and Agrarian Development Administration"
+    ],
+    ans: 0,
+    exp: "KVK's current mandate is Technology Assessment and Demonstration for its Application and Capacity Development."
+  },
+  {
+    tag: "Scientific Advisory Committee (SAC)",
+    q: "The institutional governing body that reviews annual progress and approves the action plan of a KVK is the:",
+    opts: [
+      "Scientific Advisory Committee (SAC)",
+      "Zilla Parishad Finance Board",
+      "District Planning Council",
+      "Block Development Directorate"
+    ],
+    ans: 0,
+    exp: "The Scientific Advisory Committee (SAC) provides technical guidance and reviews KVK activities annually."
+  },
+
+  // Page 463
+  {
+    tag: "ICAR SRF 2022: OFT Classification",
+    q: "The On-Farm Trials (OFTs) conducted by KVKs to assess location specificity are methodologically classified under:",
+    opts: ["Adaptive Research", "Basic Pure Research", "Laboratory Synthesis", "Historical Archival Survey"],
+    ans: 0,
+    exp: "OFTs represent adaptive on-farm research to assess and fine-tune technology under local conditions."
+  },
+  {
+    tag: "Types of OFT",
+    q: "In KVK methodology, an On-Farm Trial designed and managed by the research system with extension assistance is classified as:",
+    opts: ["Type 1 (Research-driven)", "Type 2 (Extension-driven)", "Type 3 (Farmer-driven)", "Type 4 (Market-driven)"],
+    ans: 0,
+    exp: "Type 1 is research-driven; Type 2 is extension-driven; Type 3 is farmer-driven."
+  },
+  {
+    tag: "Five Steps of OFT",
+    q: "What is the correct sequential order of the 5 steps involved in conducting an On-Farm Trial?",
+    opts: [
+      "Diagnosis -> Planning -> Conducting -> Assessment -> Extrapolation/Diffusion",
+      "Planning -> Conducting -> Diagnosis -> Diffusion -> Assessment",
+      "Conducting -> Assessment -> Planning -> Diagnosis -> Reporting",
+      "Diagnosis -> Assessment -> Extrapolation -> Conducting -> Planning"
+    ],
+    ans: 0,
+    exp: "OFT steps follow: 1. Diagnosis, 2. Planning, 3. Conducting, 4. Assessment, and 5. Extrapolation/Diffusion."
+  },
+
+  // Page 464
+  {
+    tag: "OFT vs FLD Purpose",
+    q: "While an On-Farm Trial (OFT) assesses and refines a technology in farmers' fields across 2-3 years, a Front Line Demonstration (FLD):",
+    opts: [
+      "Showcases the proven production potential of a technology under farmer conditions to facilitate popularization",
+      "Conducts basic genetics cross-breeding",
+      "Sells agrochemical inputs on retail profit",
+      "Tests unproven molecules for the first time"
+    ],
+    ans: 0,
+    exp: "FLDs demonstrate the proven yield potential of tested technologies to stimulate widespread adoption."
+  },
+  {
+    tag: "FLD Experimental Treatments",
+    q: "A Frontline Demonstration (FLD) compares which two primary treatments on the field?",
+    opts: [
+      "T1 (Demonstrated Technology) vs FP (Farmer's Practice / Local Check)",
+      "TO1 vs TO2 vs TO3 without farmer check",
+      "Imported seed vs Lab chemical",
+      "Five different chemical dosages"
+    ],
+    ans: 0,
+    exp: "FLDs evaluate the demonstrated package (T1) directly against prevailing farmer practice (FP)."
+  },
+
+  // Page 465
+  {
+    tag: "ATARI Zones of ICAR",
+    q: "For administrative coordination and monitoring, all KVKs across India are organized under how many ATARI (Agricultural Technology Application Research Institute) Zones?",
+    opts: ["11 ATARI Zones", "8 Zones", "15 Zones", "28 Zones"],
+    ans: 0,
+    exp: "KVKs are grouped under 11 zonal ATARI directorates."
+  },
+  {
+    tag: "KVK Land Requirement",
+    q: "Each Krishi Vigyan Kendra is mandated to maintain how much instructional farm land for seed production and demonstrations?",
+    opts: ["20 hectares (50 acres)", "5 hectares", "100 hectares", "1 hectare"],
+    ans: 0,
+    exp: "A standard KVK requires 20 hectares (approx. 50 acres) of instructional farm land."
+  },
+  {
+    tag: "KVK Schemes: NARI",
+    q: "Under the specialized KVK initiatives (2018-19), the 'NARI' project aims to promote:",
+    opts: [
+      "Nutri-Sensitive Agricultural Resources and Innovations (nutri-smart villages and biofortified crops)",
+      "National Animal Reproduction Index",
+      "Network for Automated Rural Irrigation",
+      "New Agrarian Reform Initiatives"
+    ],
+    ans: 0,
+    exp: "NARI promotes Nutri-Sensitive Agricultural Resources and Innovations to combat rural malnutrition."
+  },
+  {
+    tag: "KVK Schemes: KSHAMTA",
+    q: "The KVK scheme 'KSHAMTA' focuses on developing:",
+    opts: [
+      "Knowledge Systems and Homestead Agriculture Management in Tribal Areas",
+      "Irrigation canals in dry tracts",
+      "Chemical fertilizer distribution",
+      "Tractor subsidies for wealthy farmers"
+    ],
+    ans: 0,
+    exp: "KSHAMTA establishes homestead agricultural management models in tribal belts."
+  },
+
+  // Page 466
+  {
+    tag: "NATP Funding & Launch (1998)",
+    q: "The National Agricultural Technology Project (NATP) was launched in 1998 by ICAR with financial assistance from the World Bank under which component to reform extension?",
+    opts: [
+      "Innovation in Technology Dissemination (ITD)",
+      "Accelerated Fodder Mission",
+      "Direct Cash Transfers",
+      "Green Revolution Subsidy"
+    ],
+    ans: 0,
+    exp: "NATP piloted extension decentralization under its Innovation in Technology Dissemination (ITD) component."
+  },
+  {
+    tag: "ATIC Launch & Philosophy",
+    q: "Agricultural Technology Information Centres (ATICs), established in 1998 under NATP at ICAR institutes and SAU headquarters, function on the philosophy of a:",
+    opts: [
+      "'Single Window System' for delivery of diagnostic services, seeds, and technological advice",
+      "Grain export dock",
+      "Commercial tractor dealership",
+      "Pesticide manufacturing factory"
+    ],
+    ans: 0,
+    exp: "ATIC operates as a single-window interface connecting farmers with university/ICAR technologies."
+  },
+  {
+    tag: "ATMA Pilot States (1998-2005)",
+    q: "The Agricultural Technology Management Agency (ATMA) model was originally pilot-tested under NATP in how many districts and states?",
+    opts: [
+      "28 districts in 7 states",
+      "100 districts in 15 states",
+      "All districts nationwide",
+      "5 districts in 1 state"
+    ],
+    ans: 0,
+    exp: "ATMA was piloted from 1998 to 2005 across 28 districts in 7 states before nationwide rollout in 2005-06."
+  },
+  {
+    tag: "ATMA District Status",
+    q: "The Agricultural Technology Management Agency (ATMA) is established at the district level as an:",
+    opts: [
+      "Autonomous registered society integrating research and extension line departments",
+      "Informal student club",
+      "Branch of the state police department",
+      "Commercial retail shop"
+    ],
+    ans: 0,
+    exp: "ATMA is registered as an autonomous society under the Societies Registration Act at the district level."
+  },
+
+  // Page 467-468
+  {
+    tag: "ATMA Governing Board Leadership",
+    q: "The ATMA Governing Board (the apex policy-setting and SREP-approving body at the district level) is chaired by the:",
+    opts: ["District Collector / District Magistrate", "Project Director, ATMA", "Senior Scientist, KVK", "Chief Minister"],
+    ans: 0,
+    exp: "The District Collector/DM chairs the ATMA Governing Board."
+  },
+  {
+    tag: "ATMA Management Committee Leadership",
+    q: "The ATMA Management Committee (responsible for day-to-day execution and SREP drafting) is chaired by the:",
+    opts: ["Project Director, ATMA", "District Collector", "Block Development Officer", "Farmer Friend"],
+    ans: 0,
+    exp: "The Project Director, ATMA leads the ATMA Management Committee (AMC)."
+  },
+  {
+    tag: "Strategic Research and Extension Plan (SREP)",
+    q: "Under ATMA, the fundamental planning document diagnosing farming systems and prioritizing research-extension gaps in a district is the SREP, prepared for a period of:",
+    opts: ["5 years", "1 year", "10 years", "20 years"],
+    ans: 0,
+    exp: "The SREP is prepared through participatory appraisals for a 5-year perspective."
+  },
+  {
+    tag: "SRF 2020 PYQ: Farmer Friend Coverage",
+    q: "Under the ATMA operational framework, a 'Farmer Friend' operates at the village level representing a localite, informal link covering how many villages?",
+    opts: ["2 villages", "10 villages", "50 villages", "1 village only"],
+    ans: 0,
+    exp: "A Farmer Friend serves as a localite liaison supporting extension across 2 villages."
+  },
+  {
+    tag: "Block Level ATMA Setup (FIAC)",
+    q: "At the Block level, the Farm Information and Advisory Centre (FIAC) is operationalized through which two complementary bodies?",
+    opts: [
+      "Block Technology Team (BTT) and Block Farmers Advisory Committee (BFAC)",
+      "Gram Panchayat and Police Station",
+      "Primary School and Hospital",
+      "Mandi Board and Private Dealers"
+    ],
+    ans: 0,
+    exp: "The FIAC houses the multidisciplinary BTT (technical arm) and the farmer-representative BFAC."
+  },
+  {
+    tag: "Block Technology Team (BTT)",
+    q: "The planning and operational technical arm of ATMA at the block level, comprising technical officers from agriculture and allied sectors, is the:",
+    opts: ["Block Technology Team (BTT)", "Block Advisory Council", "Zilla Parishad Cell", "Kisan Call Unit"],
+    ans: 0,
+    exp: "The BTT integrates line department officers at the block level under the Block Technology Manager (BTM)."
+  },
+
+  // Page 469
+  {
+    tag: "CAPART Inception (1986)",
+    q: "The Council for Advancement of People's Action and Rural Technology (CAPART) was established on 1 September 1986 under the:",
+    opts: ["Ministry of Rural Development", "Ministry of Agriculture", "Ministry of Science & Technology", "Planning Commission"],
+    ans: 0,
+    exp: "CAPART functions under the Ministry of Rural Development to finance voluntary NGO initiatives in rural technology."
+  },
+  {
+    tag: "Key Village Scheme (1952)",
+    q: "The first systematic national program to improve the breeding and productivity of cattle and buffaloes, introducing Artificial Insemination, was the:",
+    opts: ["Key Village Scheme (August 1952)", "Intensive Cattle Development Project", "Operation Flood", "Rashtriya Gokul Mission"],
+    ans: 0,
+    exp: "The Key Village Scheme (1952) introduced artificial insemination in cattle across designated village blocks."
+  },
+  {
+    tag: "NDDB Establishment (1965)",
+    q: "The National Dairy Development Board (NDDB) was established in 1965 to replicate the Anand pattern of dairy cooperatives, headquartered at:",
+    opts: ["Anand, Gujarat", "Karnal, Haryana", "Pune, Maharashtra", "New Delhi"],
+    ans: 0,
+    exp: "NDDB was founded in 1965 under Dr. Verghese Kurien in Anand, Gujarat."
+  },
+
+  // Page 470
+  {
+    tag: "Operation Flood (1970-1996)",
+    q: "Operation Flood—the world's largest dairy development program, turning India into the top milk producer—was executed in how many phases?",
+    opts: [
+      "3 Phases (Phase-I: 1970-79; Phase-II: 1979-85; Phase-III: 1985-96)",
+      "2 Phases",
+      "5 Phases",
+      "Single 20-year phase"
+    ],
+    ans: 0,
+    exp: "Operation Flood was implemented across three phases from 1970 to 1996."
+  },
+  {
+    tag: "Rinderpest Eradication Milestone",
+    q: "India was formally declared free from the dreaded viral disease 'Rinderpest' (Cattle Plague) in the year:",
+    opts: ["2004", "1995", "2014", "1988"],
+    ans: 0,
+    exp: "India was declared free from Rinderpest infection in 2004 following a national eradication campaign."
+  },
+  {
+    tag: "National Fisheries Development Board (NFDB)",
+    q: "The National Fisheries Development Board (NFDB) was established in July 2006 with its headquarters located at:",
+    opts: ["Hyderabad, Telangana", "Kochi, Kerala", "Chennai, Tamil Nadu", "Visakhapatnam, Andhra Pradesh"],
+    ans: 0,
+    exp: "NFDB was established in 2006 and is headquartered in Hyderabad."
+  },
+
+  // Page 471
+  {
+    tag: "Rashtriya Gokul Mission (RGM, 2014)",
+    q: "The Rashtriya Gokul Mission was launched in December 2014 with the dedicated objective of:",
+    opts: [
+      "Development and conservation of indigenous bovine breeds in a focused and scientific manner",
+      "Importing exotic Jersey cattle exclusively",
+      "Subsidizing commercial broiler units",
+      "Banning milk processing cooperatives"
+    ],
+    ans: 0,
+    exp: "RGM focuses on conserving, upgrading, and developing indigenous cow and buffalo breeds."
+  },
+  {
+    tag: "Dairy Processing Infrastructure Fund (DIDF)",
+    q: "The Dairy Processing and Infrastructure Development Fund (DIDF, 2017) was established with financial loan assistance through:",
+    opts: ["NABARD", "World Bank", "Asian Development Bank", "State Bank of India"],
+    ans: 0,
+    exp: "DIDF was set up with a corpus funded through NABARD to modernize dairy cooperative infrastructure."
+  },
+  {
+    tag: "National Animal Disease Control Programme (NADCP)",
+    q: "The National Animal Disease Control Programme (NADCP) was launched from Mathura (UP) in September 2019 to vaccinate cattle and eradicate which two diseases?",
+    opts: [
+      "Foot and Mouth Disease (FMD) and Brucellosis",
+      "Anthrax and Rabies",
+      "Bird Flu and Swine Fever",
+      "Rinderpest and Black Quarter"
+    ],
+    ans: 0,
+    exp: "NADCP aims to vaccinate cattle, buffaloes, sheep, and goats against FMD and Brucellosis."
+  },
+
+  // Page 472
+  {
+    tag: "Ministry of Cooperation Mandate",
+    q: "The new Union Ministry of Cooperation created in July 2021 operates under the vision statement:",
+    opts: ["'Sahakar Se Samriddhi'", "'Jai Kisan'", "'One Nation, One Mandi'", "'Vocal for Local'"],
+    ans: 0,
+    exp: "The Ministry of Cooperation works under the mandate of 'Sahakar Se Samriddhi' (Prosperity through Cooperation)."
+  },
+  {
+    tag: "National Cooperative Organics Limited (NCOL)",
+    q: "The National Cooperative Organics Limited (NCOL) was established in 2023 under the Ministry of Cooperation with its headquarters at:",
+    opts: ["Anand, Gujarat", "New Delhi", "Pune, Maharashtra", "Bhopal, MP"],
+    ans: 0,
+    exp: "NCOL is headquartered in Anand, Gujarat, promoted jointly by NDDB, GCMMF, NAFED, NCDC, and NCCF."
+  },
+  {
+    tag: "National Commission on Farmers (2004)",
+    q: "The National Commission on Farmers was set up in February 2004 initially under Sompal Singh, and reconstituted in November 2004 under the chairmanship of:",
+    opts: ["Prof. M. S. Swaminathan", "Dr. Verghese Kurien", "Dr. C. H. Hanumantha Rao", "Dr. Y. K. Alagh"],
+    ans: 0,
+    exp: "Prof. M. S. Swaminathan chaired the reconstituted NCF, submitting five landmark reports on farm reforms."
+  },
+  {
+    tag: "NMAET Sub-Missions (2010)",
+    q: "The National Mission on Agricultural Extension and Technology (NMAET) integrates extension with technology across how many Sub-Missions?",
+    opts: [
+      "4 Sub-Missions (SMAE, SMSP, SMAM, SMPPQ)",
+      "2 Sub-Missions",
+      "10 Sub-Missions",
+      "6 Sub-Missions"
+    ],
+    ans: 0,
+    exp: "NMAET consists of Sub-Missions on Agricultural Extension, Seed & Planting Material, Agricultural Mechanization, and Plant Protection."
+  },
+
+  // Page 473-475 (New Budgetary Schemes 2022-24)
+  {
+    tag: "PM PRANAM Scheme (2023)",
+    q: "The 'PM Programme for Restoration, Awareness, Nourishment and Amelioration of Mother Earth' (PM PRANAM) incentivizes States to:",
+    opts: [
+      "Promote alternative fertilizers and balanced use of chemical fertilizers",
+      "Subsidize imported chemical urea",
+      "Construct solar thermal plants",
+      "Dredge national river basins"
+    ],
+    ans: 0,
+    exp: "PM PRANAM incentivizes states to reduce chemical fertilizer consumption and adopt bio/organic alternatives."
+  },
+  {
+    tag: "MISHTI Scheme (2023)",
+    q: "The 'MISHTI' scheme announced in Budget 2023 focuses on developing mangrove plantations along the coastline by converging CAMPA funds with:",
+    opts: ["MGNREGS", "PM-KISAN", "RKVY", "NRLM"],
+    ans: 0,
+    exp: "MISHTI (Mangrove Initiative for Shoreline Habitats & Tangible Incomes) converges MGNREGS and CAMPA funds."
+  },
+  {
+    tag: "Amrit Dharohar (2023)",
+    q: "The 'Amrit Dharohar' scheme launched in 2023 promotes conservation, eco-tourism, and biodiversity across designated:",
+    opts: ["Ramsar Wetland sites", "High-altitude glaciers", "Desert sand dunes", "Deep-sea trenches"],
+    ans: 0,
+    exp: "Amrit Dharohar promotes sustainable utilization and biodiversity conservation of Ramsar wetlands."
+  },
+  {
+    tag: "Kisan Drones Financial Support",
+    q: "Under revised guidelines to promote Kisan Drones, what percentage of grant funding (up to Rs. 10 Lakhs) is provided to ICAR institutions, KVKs, and SAUs for drone purchase?",
+    opts: ["100% grant funding", "50% grant", "75% grant", "25% grant"],
+    ans: 0,
+    exp: "ICAR institutes, KVKs, SAUs, and FMTTIs receive 100% grant assistance (up to Rs. 10 Lakhs) to purchase agricultural drones."
+  },
+  {
+    tag: "PM-POSHAN Scheme (2021)",
+    q: "The PM-POSHAN (Pradhan Mantri Poshan Shakti Nirman) scheme was launched in 2021 by renaming and restructuring the existing:",
+    opts: [
+      "Mid-Day Meal Scheme (providing hot cooked meals to school children)",
+      "Integrated Child Development Scheme",
+      "Public Distribution System",
+      "Antyodaya Anna Yojana"
+    ],
+    ans: 0,
+    exp: "PM-POSHAN revamped the national Mid-Day Meal scheme for government and aided primary schools."
+  },
+
+  // Page 476-478
+  {
+    tag: "Kisan Rail (2020)",
+    q: "The first multi-commodity refrigerated 'Kisan Rail' to transport perishable farm produce (milk, meat, fish, fruits) was flagged off on:",
+    opts: ["7 August 2020 (Devlali to Danapur)", "1 January 2021", "2 October 2019", "15 August 2022"],
+    ans: 0,
+    exp: "Kisan Rail was launched on August 7, 2020 between Devlali (Maharashtra) and Danapur (Bihar)."
+  },
+  {
+    tag: "Krishi Udaan Scheme (2020)",
+    q: "The 'Krishi Udaan' scheme was launched by the Ministry of Civil Aviation primarily to:",
+    opts: [
+      "Assist farmers in transporting perishable agri-produce by air, especially from northeastern and tribal regions",
+      "Train farmers as airline pilots",
+      "Provide free helicopter joyrides",
+      "Import foreign seeds via cargo"
+    ],
+    ans: 0,
+    exp: "Krishi Udaan assists in transporting perishable produce by air freight from remote and northeastern regions."
+  },
+  {
+    tag: "Atmanirbhar Bharat Pillars (ARS 2021)",
+    q: "The Atmanirbhar Bharat economic package rests upon 5 foundational pillars: Economy, Infrastructure, System (Tech-driven), Demand, and:",
+    opts: ["Vibrant Demography", "Foreign Borrowings", "Strict Bureaucracy", "Manual Labor"],
+    ans: 0,
+    exp: "The 5 pillars are: Economy, Infrastructure, Technology-driven System, Vibrant Demography, and Demand."
+  },
+  {
+    tag: "Agriculture Infrastructure Fund (AIF, 2020)",
+    q: "The Agriculture Infrastructure Fund (AIF) provides medium-to-long term debt financing with a 3% interest subvention for post-harvest assets with a total corpus of:",
+    opts: ["Rs. 1 Lakh Crore", "Rs. 10,000 Crore", "Rs. 50,000 Crore", "Rs. 5 Lakh Crore"],
+    ans: 0,
+    exp: "AIF provides a financing facility of Rs. 1 Lakh Crore with interest subvention up to Rs. 2 Crore."
+  },
+  {
+    tag: "Operation Greens Expansion",
+    q: "Under the Atmanirbhar Bharat package, the 'Operation Greens' scheme was expanded from TOP (Tomato, Onion, Potato) to:",
+    opts: [
+      "TOTAL (All 22 perishable fruits and vegetables)",
+      "Food grains only",
+      "Spices and condiments",
+      "Timber plantations"
+    ],
+    ans: 0,
+    exp: "Operation Greens was widened from TOP to TOTAL, covering all major perishable horticultural crops."
+  },
+  {
+    tag: "10,000 FPOs Scheme",
+    q: "The Central Sector Scheme for the 'Formation and Promotion of 10,000 FPOs' operates on which strategic value-chain approach?",
+    opts: [
+      "'One District One Product' (ODOP) cluster approach",
+      "Random village allocation",
+      "Subsidy distribution without registration",
+      "Sole corporate management"
+    ],
+    ans: 0,
+    exp: "The 10,000 FPOs scheme aligns FPO promotion with the One District One Product (ODOP) cluster model."
+  },
+
+  // Page 479-482
+  {
+    tag: "PM-KISAN Launch & Benefits",
+    q: "Under the Pradhan Mantri Kisan Samman Nidhi (PM-KISAN) scheme launched on 24 February 2019 from Gorakhpur, landholding farm families receive:",
+    opts: [
+      "Rs. 6,000 per year in three equal four-monthly installments of Rs. 2,000 directly into their bank accounts",
+      "Rs. 10,000 per month",
+      "Free fertilizer bags annually",
+      "Free tractor vouchers"
+    ],
+    ans: 0,
+    exp: "PM-KISAN provides Rs. 6,000 annually in three 4-monthly installments of Rs. 2,000 as direct income support."
+  },
+  {
+    tag: "PM Kisan Maan-Dhan Yojana (PM-KMY)",
+    q: "Under PM Kisan Maan-Dhan Yojana, small and marginal farmers enrolled between ages 18 to 40 receive an assured monthly pension of:",
+    opts: [
+      "Rs. 3,000 per month upon attaining 60 years of age",
+      "Rs. 1,000 per month",
+      "Rs. 5,000 per month",
+      "Rs. 10,000 per month"
+    ],
+    ans: 0,
+    exp: "PM-KMY guarantees an assured minimum monthly pension of Rs. 3,000 after age 60."
+  },
+  {
+    tag: "PM-AASHA Scheme Components (2018)",
+    q: "Pradhan Mantri Annadata Aay Sanrakshan Abhiyan (PM-AASHA) protects farmers' crop prices through three sub-schemes: Price Support Scheme (PSS), Pilot Private Procurement (PPPS), and:",
+    opts: [
+      "Price Deficiency Payment Scheme (PDPS)",
+      "Direct Cash Subsidy",
+      "Buffer Stock Scheme",
+      "Export Reimbursement"
+    ],
+    ans: 0,
+    exp: "PM-AASHA comprises PSS, PDPS (compensating price gaps on oilseeds), and pilot PPPS."
+  },
+  {
+    tag: "PM-KUSUM Components",
+    q: "The PM-KUSUM scheme, formulated by the Ministry of New and Renewable Energy, provides financial support to farmers for:",
+    opts: [
+      "Installing stand-alone solar water pumps and solarising grid-connected agricultural pumps",
+      "Constructing diesel generators",
+      "Purchasing coal tractors",
+      "Building nuclear reactors"
+    ],
+    ans: 0,
+    exp: "PM-KUSUM supports the installation of solar irrigation pumps and solarization of grid pump sets."
+  },
+  {
+    tag: "PM Fasal Bima Yojana (PMFBY, 2016)",
+    q: "Under the Pradhan Mantri Fasal Bima Yojana (PMFBY), what are the uniform premium rates payable by farmers for Kharif, Rabi, and Annual Commercial/Horticultural crops respectively?",
+    opts: [
+      "2.0% for Kharif, 1.5% for Rabi, and 5.0% for Commercial/Horticultural crops",
+      "5% for all crops uniformly",
+      "10% for Kharif, 5% for Rabi",
+      "1% for all crops"
+    ],
+    ans: 0,
+    exp: "PMFBY standardizes farmer premiums at 2% for Kharif, 1.5% for Rabi, and 5% for commercial/horticultural crops."
+  },
+  {
+    tag: "e-NAM Portal Integration",
+    q: "The national electronic trading portal e-NAM was launched on 14 April 2016, with which autonomous agency acting as its lead implementing promoter?",
+    opts: [
+      "Small Farmers' Agribusiness Consortium (SFAC)",
+      "NAFED",
+      "FCI",
+      "APEDA"
+    ],
+    ans: 0,
+    exp: "SFAC leads the operational rollout and management of the e-NAM platform."
+  },
+
+  // Page 483-485
+  {
+    tag: "Soil Health Card Scheme (2015)",
+    q: "The Soil Health Card scheme was launched on 19 February 2015 at Suratgarh (Rajasthan) with the operational motto:",
+    opts: [
+      "'Swasth Dhara, Khet Hara'",
+      "'Har Khet Ko Pani'",
+      "'Per Drop More Crop'",
+      "'Doubling Farm Income'"
+    ],
+    ans: 0,
+    exp: "The Soil Health Card Scheme was flagged off with the theme: 'Swasth Dhara, Khet Hara' (Healthy Earth, Green Field)."
+  },
+  {
+    tag: "PM Krishi Sinchayee Yojana (PMKSY, 2015)",
+    q: "Pradhan Mantri Krishi Sinchayee Yojana (PMKSY) was launched on 1 July 2015, amalgamating AIBP, IWMP, and On-Farm Water Management under the banner of:",
+    opts: [
+      "'Har Khet Ko Pani' and 'Per Drop More Crop'",
+      "'Water for All Cities'",
+      "'Clean Ganga Mission'",
+      "'Industrial Canal Network'"
+    ],
+    ans: 0,
+    exp: "PMKSY pursues end-to-end irrigation solutions under 'Har Khet Ko Pani' and micro-irrigation 'Per Drop More Crop'."
+  },
+  {
+    tag: "Paramparagat Krishi Vikas Yojana (PKVY, 2015)",
+    q: "Paramparagat Krishi Vikas Yojana (PKVY) promotes chemical-free organic farming through which operational field model?",
+    opts: [
+      "Cluster Approach using Participatory Guarantee System (PGS) certification",
+      "Individual chemical spray contracts",
+      "Mandatory export licensing",
+      "Corporate pesticide testing"
+    ],
+    ans: 0,
+    exp: "PKVY organizes farmers into 50-acre clusters certified under the Participatory Guarantee System (PGS)."
+  },
+  {
+    tag: "AC&ABC Scheme Norms",
+    q: "Under the Agri-Clinics and Agri-Business Centres (ACABC) scheme, what is the maximum project loan ceiling eligible for subsidy for an individual versus a group of 5 trained agripreneurs?",
+    opts: [
+      "Individual: Rs. 20 Lakhs; Group of five: Rs. 100 Lakhs (Rs. 1 Crore)",
+      "Individual: Rs. 5 Lakhs; Group of five: Rs. 25 Lakhs",
+      "Individual: Rs. 50 Lakhs; Group of five: Rs. 2.5 Crore",
+      "Individual: Rs. 10 Lakhs; Group of five: Rs. 50 Lakhs"
+    ],
+    ans: 0,
+    exp: "ACABC projects are capped at Rs. 20 Lakhs for individuals and Rs. 1 Crore for a group of five."
+  },
+  {
+    tag: "Kisan Credit Card (KCC) Scheme (1998)",
+    q: "The Kisan Credit Card (KCC) scheme, initiated on NABARD's recommendation in 1998-99, provides concessional short-term crop loans up to Rs. 3 Lakhs at what effective interest rate on prompt repayment?",
+    opts: [
+      "4% per annum (7% normal rate minus 3% prompt repayment subvention)",
+      "7% per annum",
+      "12% per annum",
+      "0% completely interest-free"
+    ],
+    ans: 0,
+    exp: "Short-term crop loans up to Rs. 3 Lakh carry a 7% interest rate, reduced to 4% for prompt repayment."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You demonstrate complete mastery over Rural Development Programmes, Agricultural Commissions, and Central Flagship Schemes.";
+  else if (pct >= 70) assessment = "Good effort! Revise the committee years, ATMA/KVK mandates, and subsidy percentages to sharpen your score.";
+  else assessment = "Requires thorough revision of Chapters 15 & 16. Re-read the historical chronology, T&V system features, and scheme guidelines before retaking.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

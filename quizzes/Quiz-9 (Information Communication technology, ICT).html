@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 8 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 8: Information Communication Technology (ICT) in Extension</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 201
+  {
+    tag: "Computing Genesis",
+    q: "The first electronic general-purpose digital computer, ENIAC, was built by John Mauchly and J. Presper Eckert at which institution?",
+    opts: ["Harvard University", "University of Pennsylvania", "MIT", "Stanford University"],
+    ans: 1,
+    exp: "ENIAC (Electronic Numerical Integrator and Computer) was built by Mauchly and Eckert at the University of Pennsylvania[cite: 203]."
+  },
+  {
+    tag: "Networking Pioneers",
+    q: "The pioneering concept of 'Packet Switching' for data communication was invented in the early 1960s by:",
+    opts: ["Paul Baran", "Robert Kahn", "Vinton Cerf", "Ted Nelson"],
+    ans: 0,
+    exp: "Packet switching was conceived independently by Paul Baran in the early 1960s[cite: 203]."
+  },
+  {
+    tag: "Hypertext Origin",
+    q: "The term 'Hypertext' for non-sequential, linked textual information was coined in 1965 by:",
+    opts: ["Ted Nelson", "Tim Berners-Lee", "Vinton Cerf", "J.C.R. Licklider"],
+    ans: 0,
+    exp: "Ted Nelson coined the term 'hypertext' in 1965[cite: 203]."
+  },
+  {
+    tag: "ARS 2015 & NET 2016 PYQ",
+    q: "Who is celebrated as the 'Father of the Internet' for co-designing the TCP/IP protocol suite?",
+    opts: ["Vinton Cerf", "Tim Berners-Lee", "Dennis Stevenson", "Charles Babbage"],
+    ans: 0,
+    exp: "Vinton (Vint) Cerf, along with Robert Kahn, is recognized as the Father of the Internet[cite: 203]."
+  },
+  {
+    tag: "Official Birthday of Internet",
+    q: "What is considered the official birth date of the modern Internet, marking the standard transition to TCP/IP?",
+    opts: ["1 January 1983", "29 October 1969", "15 August 1995", "12 March 1989"],
+    ans: 0,
+    exp: "January 1, 1983 is regarded as the official birthday of the Internet when ARPANET adopted TCP/IP[cite: 203]."
+  },
+  {
+    tag: "SRF 2015 & NET 2016 PYQ",
+    q: "Sir Tim Berners-Lee invented the World Wide Web (WWW) in 1989 while working at which organization?",
+    opts: ["CERN (Switzerland)", "DARPA (USA)", "Bell Labs (USA)", "MIT (USA)"],
+    ans: 0,
+    exp: "Tim Berners-Lee invented the WWW in 1989 at CERN, Switzerland[cite: 203]."
+  },
+  {
+    tag: "NET 2016 PYQ: ICT Coining",
+    q: "The term 'ICT' was first formally verbalized and popularized in 1997 in an independent educational enquiry report by:",
+    opts: ["Dennis Stevenson", "Sam Pitroda", "Kevin Ashton", "Jim Domsic"],
+    ans: 0,
+    exp: "Dennis Stevenson coined/promoted the term ICT in his 1997 UK educational report[cite: 203, 205]."
+  },
+  {
+    tag: "IoT Pioneer",
+    q: "The term 'Internet of Things' (IoT) was coined in 1999 at MIT's Auto-ID Center by:",
+    opts: ["Kevin Ashton", "John McCarthy", "Ray Tomlinson", "Roger Tomlinson"],
+    ans: 0,
+    exp: "Kevin Ashton coined the term 'Internet of Things' (IoT) in 1999[cite: 203, 204]."
+  },
+
+  // Page 202
+  {
+    tag: "AI Nomenclature",
+    q: "The term 'Artificial Intelligence' (AI) was originally coined in 1955 by:",
+    opts: ["John McCarthy", "Alan Turing", "Marvin Minsky", "Herbert Simon"],
+    ans: 0,
+    exp: "John McCarthy coined 'Artificial Intelligence' in 1955 at Dartmouth College[cite: 204]."
+  },
+  {
+    tag: "NET 2013 PYQ: First Network",
+    q: "The earliest operational packet-switching computer network that formed the technical foundation of the global Internet was:",
+    opts: ["ARPANET", "NICNET", "NSFNET", "SITA"],
+    ans: 0,
+    exp: "ARPANET (Advanced Research Projects Agency Network) was launched in 1969[cite: 204]."
+  },
+  {
+    tag: "First Email Message",
+    q: "What were the first two letters successfully transmitted over ARPANET in October 1969 by Ray Tomlinson's team before the system crashed?",
+    opts: ["LO", "HI", "OK", "IP"],
+    ans: 0,
+    exp: "The system crashed after transmitting 'L' and 'O' of the intended command 'LOGIN'[cite: 204]."
+  },
+  {
+    tag: "First Indian ICT Project in Schools",
+    q: "The first nationwide ICT programme in India, CLASS (Computer Literacy and Studies in Schools), was launched using BBC micros in:",
+    opts: ["1984-85", "1991-92", "1975-76", "1998-99"],
+    ans: 0,
+    exp: "Project CLASS was initiated in India in 1984-85 using BBC Microcomputers[cite: 204]."
+  },
+  {
+    tag: "GIS Pioneer",
+    q: "The world's first true operational Geographical Information System (Canada GIS) was developed by:",
+    opts: ["Roger Tomlinson", "Seymour Cray", "Murray Lappe", "Marc Andreessen"],
+    ans: 0,
+    exp: "Dr. Roger Tomlinson is known as the father of modern computerized GIS[cite: 204]."
+  },
+  {
+    tag: "First Computer in India",
+    q: "The first digital computer installed in India (and in any developing country) was set up in 1956 at the:",
+    opts: [
+      "Indian Statistical Institute (ISI), Kolkata",
+      "IARI, New Delhi",
+      "IISc, Bangalore",
+      "IIT, Bombay"
+    ],
+    ans: 0,
+    exp: "An HEC-2M computer was installed at the Indian Statistical Institute, Kolkata in 1956[cite: 204]."
+  },
+  {
+    tag: "National Knowledge Network",
+    q: "The National Knowledge Network (NKN), providing multi-gigabit connectivity to knowledge and research institutions across India, was launched on:",
+    opts: ["9 April 2009", "15 August 2005", "26 January 2014", "2 October 2002"],
+    ans: 0,
+    exp: "NKN was formally launched on April 9, 2009[cite: 204]."
+  },
+  {
+    tag: "Father of Supercomputer",
+    q: "Who is revered as the 'Father of the Supercomputer' for designing the CDC 6600 and the Cray series?",
+    opts: ["Seymour Cray", "Charles Babbage", "John von Neumann", "Alan Turing"],
+    ans: 0,
+    exp: "Seymour Cray designed the world's earliest successful supercomputers[cite: 204]."
+  },
+  {
+    tag: "First Graphical Browser",
+    q: "NCSA Mosaic, the world's first popular graphical web browser displaying inline images and text, was released in:",
+    opts: ["1993", "1989", "1998", "2001"],
+    ans: 0,
+    exp: "NCSA Mosaic was developed in 1993 at UIUC by Marc Andreessen and Eric Bina[cite: 204]."
+  },
+
+  // Page 203
+  {
+    tag: "Conceptual Definition",
+    q: "Information Communication Technology (ICT) is conceptually defined as the integration of:",
+    opts: [
+      "Information Technology (IT) + Communication Technology (CT)",
+      "Hardware engineering + Mechanical tools",
+      "Radio transmission + Television production",
+      "Print media + Photographic chemicals"
+    ],
+    ans: 0,
+    exp: "ICT represents the convergence of computing IT devices with telecommunications networks (CT)[cite: 205]."
+  },
+  {
+    tag: "Cyber Extension Definition",
+    q: "Agricultural extension delivered over virtual space using computer networks and digital telecommunication channels is termed:",
+    opts: ["Cyber extension (e-Extension)", "Linear extension", "Frontline demonstration", "Classical extension"],
+    ans: 0,
+    exp: "Cyber extension is the practice of conducting extension over virtual/cyber space[cite: 205, 279]."
+  },
+  {
+    tag: "SRF 2016 PYQ: C-DOT",
+    q: "The Centre for Development of Telematics (C-DOT) was established in India in 1984 under the leadership of:",
+    opts: ["Sam Pitroda", "N. Seshagiri", "M. S. Swaminathan", "A. P. J. Abdul Kalam"],
+    ans: 0,
+    exp: "Sam Pitroda founded C-DOT in August 1984 to develop indigenous digital switching exchanges[cite: 205, 262]."
+  },
+
+  // Page 204
+  {
+    tag: "NET 2013 PYQ: Computer Generations",
+    q: "Match the computer generation with its foundational electronic switching component:\n1. First Generation (1940-56)\n2. Second Generation (1956-63)\n3. Third Generation (1964-71)\n4. Fourth Generation (1972-2010)",
+    opts: [
+      "1-Vacuum Tubes; 2-Transistors; 3-Integrated Circuits; 4-Microprocessors",
+      "1-Transistors; 2-Vacuum Tubes; 3-Microprocessors; 4-Artificial Intelligence",
+      "1-Integrated Circuits; 2-Microprocessors; 3-Vacuum Tubes; 4-Transistors",
+      "1-Microprocessors; 2-Integrated Circuits; 3-Transistors; 4-Vacuum Tubes"
+    ],
+    ans: 0,
+    exp: "1st gen used Vacuum tubes, 2nd gen Transistors, 3rd gen ICs, and 4th gen Microprocessors[cite: 206]."
+  },
+  {
+    tag: "Open Source OS",
+    q: "The world's most widely deployed open-source UNIX-like operating system kernel, released by Linus Torvalds in 1991, is:",
+    opts: ["Linux", "MS-DOS", "macOS", "Windows 95"],
+    ans: 0,
+    exp: "Linux is an open-source OS kernel created by Linus Torvalds in 1991[cite: 206]."
+  },
+  {
+    tag: "First LAN in India (ARS NET 2015)",
+    q: "India's first Local Area Network (LAN) was established in which district of Maharashtra?",
+    opts: ["Ahmednagar", "Pune", "Kolhapur", "Nagpur"],
+    ans: 0,
+    exp: "The first LAN in India was established in Ahmednagar district, Maharashtra[cite: 206, 270]."
+  },
+  {
+    tag: "Network Classifications by Span",
+    q: "What is the standard geographical coverage radius for a Local Area Network (LAN) versus a Metropolitan Area Network (MAN)?",
+    opts: [
+      "LAN: 10m to 1 km; MAN: 5 to 50 km",
+      "LAN: 100 to 500 km; MAN: 1000 km",
+      "LAN: 50 km; MAN: 10m",
+      "LAN: Global; MAN: Single room"
+    ],
+    ans: 0,
+    exp: "LAN spans 10m to 1 km, whereas MAN covers metropolitan areas spanning 5 to 50 km[cite: 206]."
+  },
+
+  // Page 205
+  {
+    tag: "ARS NET 2021 PYQ: WAN Technology",
+    q: "What is the most widely used transmission medium and infrastructure for a Wide Area Network (WAN)?",
+    opts: ["The Internet", "Coaxial local cable", "Bluetooth", "Infrared"],
+    ans: 0,
+    exp: "The Internet serves as the primary transmission infrastructure for Wide Area Networks[cite: 207]."
+  },
+  {
+    tag: "Information Superhighway Origin",
+    q: "The popular phrase 'Information Superhighway' (Infobahn) for high-speed digital communications was popularized in 1994 by:",
+    opts: ["Al Gore", "Bill Gates", "Steve Jobs", "Tim Berners-Lee"],
+    ans: 0,
+    exp: "US Vice President Al Gore popularized 'Information Superhighway' in 1994[cite: 207]."
+  },
+  {
+    tag: "Commercial Internet in India",
+    q: "Public commercial Internet services were officially launched in India on 15 August 1995 by:",
+    opts: ["VSNL", "MTNL", "BSNL", "Airtel"],
+    ans: 0,
+    exp: "Videsh Sanchar Nigam Limited (VSNL) launched public Internet access in India on August 15, 1995[cite: 207, 221]."
+  },
+  {
+    tag: "India's First Supercomputer",
+    q: "India's first indigenous supercomputer, PARAM 8000, was developed in 1991 by:",
+    opts: [
+      "C-DAC, Pune",
+      "BARC, Mumbai",
+      "DRDO, Hyderabad",
+      "ISRO, Bangalore"
+    ],
+    ans: 0,
+    exp: "PARAM 8000 was developed indigenously by C-DAC Pune under Dr. Vijay Bhatkar[cite: 207]."
+  },
+
+  // Page 206
+  {
+    tag: "Data Storage Hierarchy",
+    q: "Arrange the digital data storage units in correct ascending order of capacity:",
+    opts: [
+      "Byte < Kilobyte (KB) < Megabyte (MB) < Gigabyte (GB) < Terabyte (TB) < Petabyte (PB)",
+      "Bit < Megabyte < Kilobyte < Gigabyte < Terabyte",
+      "Kilobyte < Byte < Petabyte < Terabyte < Gigabyte",
+      "Byte < Gigabyte < Megabyte < Terabyte < Petabyte"
+    ],
+    ans: 0,
+    exp: "1 Byte = 8 bits, 1 KB = 1024 Bytes, 1 MB = 1024 KB, 1 GB = 1024 MB, 1 TB = 1024 GB, 1 PB = 1024 TB[cite: 208]."
+  },
+  {
+    tag: "ARS NET 2017 PYQ: Top-Level Domains",
+    q: "Which internet top-level domain (TLD) is designated specifically for commercial and monetary entities?",
+    opts: [".com", ".org", ".edu", ".gov"],
+    ans: 0,
+    exp: "The '.com' domain designates commercial organizations and enterprises[cite: 208]."
+  },
+  {
+    tag: "SRF 2022 PYQ: MOOC Coining",
+    q: "The term 'MOOC' (Massive Open Online Course) was coined in 2008 by:",
+    opts: ["Dave Cormier and Bryan Alexander", "Salman Khan", "Andrew Ng", "Sebastian Thrun"],
+    ans: 0,
+    exp: "Dave Cormier and Bryan Alexander coined 'MOOC' in 2008[cite: 208]."
+  },
+
+  // Page 207
+  {
+    tag: "SRF 2021 PYQ: SWAYAM Launch",
+    q: "The Government of India's indigenous MOOC learning platform, SWAYAM, was formally launched on:",
+    opts: ["9 July 2017", "15 August 2014", "2 October 2019", "26 January 2016"],
+    ans: 0,
+    exp: "SWAYAM was officially launched by the President of India on July 9, 2017[cite: 209]."
+  },
+  {
+    tag: "AgMOOCs Developer",
+    q: "The 'AgMOOCs' online platform for agricultural professionals was developed by IIT Kanpur in collaboration with the:",
+    opts: [
+      "Commonwealth of Learning (COL)",
+      "World Bank",
+      "FAO",
+      "UNESCO"
+    ],
+    ans: 0,
+    exp: "AgMOOCs was established by IIT Kanpur and the Commonwealth of Learning[cite: 209]."
+  },
+  {
+    tag: "SRF 2021 PYQ: National Strategy on AI",
+    q: "The 'National Strategy on Artificial Intelligence' (#AIforAll), highlighting agricultural and rural solutions, was released in 2018 by:",
+    opts: ["NITI Aayog", "Ministry of Agriculture", "ISRO", "ICAR"],
+    ans: 0,
+    exp: "NITI Aayog published the discussion paper on National Strategy for AI in June 2018[cite: 209]."
+  },
+
+  // Page 208-209
+  {
+    tag: "Machine Learning Subsets",
+    q: "What is the structural relationship between Artificial Intelligence (AI), Machine Learning (ML), and Deep Learning (DL)?",
+    opts: [
+      "DL is a subset of ML, which is a subset of AI",
+      "AI is a subset of DL, which is a subset of ML",
+      "ML and DL are completely independent of AI",
+      "AI, ML, and DL are identical synonyms"
+    ],
+    ans: 0,
+    exp: "Deep Learning is a specialized subset of Machine Learning, which is a subfield of AI[cite: 211]."
+  },
+  {
+    tag: "Supervised Learning Types",
+    q: "In Supervised Machine Learning, predicting a continuous numerical output (e.g., rainfall in mm) is a Regression problem, whereas predicting binary categories (e.g., diseased vs healthy leaf) is a:",
+    opts: ["Classification problem", "Clustering problem", "Dimensionality reduction", "Reinforcement game"],
+    ans: 0,
+    exp: "Categorical target variables are handled by Classification algorithms[cite: 210]."
+  },
+  {
+    tag: "Unsupervised Clustering",
+    q: "Grouping unlabeled agricultural data based on inherent mathematical similarities without human supervision is:",
+    opts: ["Clustering", "Supervised classification", "Reinforcement learning", "Feature labeling"],
+    ans: 0,
+    exp: "Clustering is an unsupervised learning technique to detect natural groupings[cite: 210]."
+  },
+
+  // Page 210
+  {
+    tag: "AR vs VR",
+    q: "While Virtual Reality (VR) immerses the user in an entirely synthetic virtual environment, Augmented Reality (AR):",
+    opts: [
+      "Superimposes computer-generated digital imagery onto the user's real-world view",
+      "Eliminates all smartphone access",
+      "Requires complete sensory deprivation",
+      "Operates without any digital sensors"
+    ],
+    ans: 0,
+    exp: "AR overlays digital data onto live real-world physical surroundings[cite: 212]."
+  },
+  {
+    tag: "ChatGPT Genesis",
+    q: "ChatGPT, an AI chatbot based on large language models fine-tuned with RLHF, was launched in November 2022 by:",
+    opts: ["OpenAI", "Google DeepMind", "Microsoft Research", "Meta AI"],
+    ans: 0,
+    exp: "OpenAI launched ChatGPT in November 2022[cite: 212]."
+  },
+  {
+    tag: "SRF 2020 & 2021 PYQ: Data to Information",
+    q: "According to Lebowitz (2003), which of the following is NOT one of the 5 processes for converting raw data into information?",
+    opts: [
+      "Condensation and Contextualization",
+      "Calculation and Categorization",
+      "Correction",
+      "Randomization"
+    ],
+    ans: 3,
+    exp: "The 5 Cs of data transformation are: Condensation, Contextualization, Calculation, Categorization, and Correction[cite: 212, 213, 274, 275]."
+  },
+
+  // Page 211
+  {
+    tag: "Data Processing Cycle",
+    q: "What is the correct sequential order of the 6 stages in the Data Processing Cycle (CPIPOS)?",
+    opts: [
+      "Collection -> Preparation -> Input -> Processing -> Output -> Storage",
+      "Input -> Processing -> Output -> Collection -> Storage -> Preparation",
+      "Preparation -> Input -> Collection -> Storage -> Processing -> Output",
+      "Storage -> Input -> Processing -> Output -> Preparation -> Collection"
+    ],
+    ans: 0,
+    exp: "The data processing cycle flows: Collection, Preparation, Input, Processing, Output, and Storage[cite: 213]."
+  },
+  {
+    tag: "SRF 2018 PYQ: HTTP Protocol",
+    q: "The fundamental application protocol that governs formatting and transmission of web pages across the World Wide Web is:",
+    opts: ["HTTP (Hypertext Transfer Protocol)", "FTP", "SMTP", "SNMP"],
+    ans: 0,
+    exp: "HTTP defines how messages are formatted and transmitted across web servers and browsers[cite: 213]."
+  },
+
+  // Page 212
+  {
+    tag: "ARS NET 2015 & 2017: Wiki Origin",
+    q: "The term 'Wiki' (collaborative website editable by users) is derived from a word in which language?",
+    opts: ["Hawaiian ('wiki-wiki' meaning quick)", "Japanese", "Greek", "Latin"],
+    ans: 0,
+    exp: "Wiki comes from the Hawaiian word 'wiki-wiki' meaning fast or quick[cite: 214, 271, 273]."
+  },
+  {
+    tag: "First GUI Development",
+    q: "The Graphical User Interface (GUI) featuring visual metaphors, windows, and icons was first developed in the 1970s at:",
+    opts: ["Xerox PARC", "Apple Computer", "Microsoft", "IBM"],
+    ans: 0,
+    exp: "Researchers at Xerox Palo Alto Research Center (PARC) developed the first modern GUI[cite: 214]."
+  },
+  {
+    tag: "Heart of the Internet",
+    q: "Which protocol suite is universally described as the core 'Heart of the Internet'?",
+    opts: ["TCP/IP", "HTTP", "FTP", "POP3"],
+    ans: 0,
+    exp: "TCP/IP is the foundational protocol suite connecting networks across the globe[cite: 214]."
+  },
+
+  // Page 213
+  {
+    tag: "Blockchain Architecture",
+    q: "The decentralized, immutable distributed ledger technology introduced in 2008 by Satoshi Nakamoto is:",
+    opts: ["Blockchain Technology", "Cloud Computing", "Packet Switching", "Relational Database"],
+    ans: 0,
+    exp: "Blockchain is an immutable, distributed database structure introduced by Satoshi Nakamoto[cite: 215]."
+  },
+  {
+    tag: "NET 2019 PYQ: Digital Divide",
+    q: "The socioeconomic disparity in access to, use of, or impact of information and communication technologies between populations is termed the:",
+    opts: ["Digital Divide", "Knowledge Gap", "Information Lag", "Cyber Dissonance"],
+    ans: 0,
+    exp: "The Digital Divide represents the gap between technology 'haves' and 'have-nots'[cite: 215, 272]."
+  },
+  {
+    tag: "Digital Divide Origin",
+    q: "The term 'Digital Divide' was originally coined by:",
+    opts: ["Lloyd Morrisett", "Dennis Stevenson", "Tim Berners-Lee", "Al Gore"],
+    ans: 0,
+    exp: "Lloyd Morrisett, former president of the Markle Foundation, coined the term 'digital divide'[cite: 215, 220]."
+  },
+
+  // Page 214
+  {
+    tag: "Tacit vs Explicit Knowledge",
+    q: "While Explicit knowledge is codified in documents and databases ('know-what'), Tacit knowledge represents:",
+    opts: [
+      "Personal expertise, insights, and skills embedded in the human mind ('know-how')",
+      "Data stored on magnetic tapes",
+      "Public government legislation",
+      "Unverified rumors on social media"
+    ],
+    ans: 0,
+    exp: "Tacit knowledge is intuitive, context-specific, and grounded in personal experience[cite: 216]."
+  },
+  {
+    tag: "SECI Knowledge Model",
+    q: "In Nonaka and Takeuchi's (1995) knowledge conversion spiral, converting Tacit knowledge to Explicit knowledge through dialogue is called:",
+    opts: ["Externalization", "Socialization", "Internalization", "Combination"],
+    ans: 0,
+    exp: "The SECI modes: Socialization (Tacit-Tacit), Externalization (Tacit-Explicit), Combination (Explicit-Explicit), Internalization (Explicit-Tacit)[cite: 217]."
+  },
+
+  // Page 215
+  {
+    tag: "DIKW Pyramid (Ackoff)",
+    q: "According to Russell Ackoff (1989), what is the correct ascending hierarchy of human understanding?",
+    opts: [
+      "Data -> Information -> Knowledge -> Understanding -> Wisdom",
+      "Information -> Data -> Knowledge -> Wisdom",
+      "Data -> Knowledge -> Information -> Wisdom",
+      "Knowledge -> Information -> Data -> Wisdom"
+    ],
+    ans: 0,
+    exp: "The DIKW pyramid ascends: Data, Information, Knowledge, Understanding, and Wisdom[cite: 217]."
+  },
+  {
+    tag: "ARS 2015 PYQ: E-Learning Modes",
+    q: "Real-time online interaction where the instructor and learners are present simultaneously (e.g., video conferencing) is Synchronous learning, whereas email-based self-paced learning is:",
+    opts: ["Asynchronous learning", "Static learning", "Offline broadcasting", "Non-formal learning"],
+    ans: 0,
+    exp: "Asynchronous learning does not require simultaneous real-time engagement[cite: 217, 218]."
+  },
+
+  // Page 216
+  {
+    tag: "SRF 2020 PYQ: e-Readiness",
+    q: "Which of the following are the four foundational pillars of 'e-Readiness'?",
+    opts: [
+      "Infrastructure, Accessibility, Affordability, Skill and Policy",
+      "Electricity, Water, Roads, Buildings",
+      "Hardware, Software, Firmware, Middleware",
+      "Radio, Television, Print, Internet"
+    ],
+    ans: 0,
+    exp: "e-Readiness encompasses Infrastructure, Accessibility, Affordability, and Skills & Policy[cite: 218, 274]."
+  },
+  {
+    tag: "RFID in Agriculture",
+    q: "Radio Frequency Identification (RFID) tracking systems in Asian livestock management were first adopted at scale in:",
+    opts: ["Malaysia", "India", "China", "Thailand"],
+    ans: 0,
+    exp: "Malaysia was an early Asian adopter of nationwide RFID livestock tracking[cite: 218]."
+  },
+
+  // Page 217
+  {
+    tag: "ARS 2016 PYQ: Kiosk Disadvantage",
+    q: "What is cited as the primary operational vulnerability and maintenance challenge of rural Information Kiosks?",
+    opts: [
+      "Regular hardware/software maintenance and power supply upkeep",
+      "Total lack of farmer interest",
+      "Excessive bandwidth speed",
+      "Absence of government agricultural data"
+    ],
+    ans: 0,
+    exp: "Rural kiosks struggle most with recurring technical upkeep, maintenance, and power reliability[cite: 219, 270, 271]."
+  },
+  {
+    tag: "SMS Character Limit",
+    q: "The standard character limit for a single Uncompressed Short Message Service (SMS) text is:",
+    opts: ["160 characters", "256 characters", "140 characters", "1000 characters"],
+    ans: 0,
+    exp: "Standard GSM protocol restricts a single SMS to 160 alphanumeric characters[cite: 219]."
+  },
+  {
+    tag: "e-Shakti Project",
+    q: "NABARD launched the 'e-Shakti' initiative in 2015 for the nationwide digitization of:",
+    opts: [
+      "Self Help Groups (SHGs)",
+      "Registered tractors",
+      "Fertilizer factories",
+      "Agricultural universities"
+    ],
+    ans: 0,
+    exp: "Project e-Shakti digitizes financial and demographic accounts of SHGs under NABARD[cite: 219, 229]."
+  },
+  {
+    tag: "SRF 2018 PYQ: Milk Adulteration Detection",
+    q: "A smartphone sensor-based system to detect milk adulteration via indicator strips was developed by:",
+    opts: ["IIT Hyderabad", "IIT Bombay", "NDRI Karnal", "IIT Kharagpur"],
+    ans: 0,
+    exp: "Researchers at IIT Hyderabad developed an optical sensor smartphone detector for milk adulteration[cite: 219, 245]."
+  },
+  {
+    tag: "NET 2018 PYQ: GPS in Farming",
+    q: "Global Positioning System (GPS) spatial coordinate technology is fundamentally applied in:",
+    opts: ["Precision farming", "Organic composting", "Manual weeding", "Rural electrification"],
+    ans: 0,
+    exp: "GPS is an indispensable technology for precision spatial application of farm inputs[cite: 219, 272]."
+  },
+  {
+    tag: "SRF 2022 PYQ: Teletext vs Videotex",
+    q: "While Videotex delivers interactive text/graphics over telephone cables, text broadcast over television signals on a one-way basis is:",
+    opts: ["Teletext", "Podcasting", "Webinar", "Fax"],
+    ans: 0,
+    exp: "Teletext transmits broadcast text data piggybacked on television broadcast carrier signals[cite: 219, 275]."
+  },
+
+  // Page 218
+  {
+    tag: "Agropedia Architecture",
+    q: "Agropedia, an agricultural digital repository and knowledge network, was developed by IIT Kanpur and partners under which funding project?",
+    opts: ["NAIP (ICAR)", "NATP", "RKVY", "NFSM"],
+    ans: 0,
+    exp: "Agropedia was developed under the World Bank-aided National Agricultural Innovation Project (NAIP)[cite: 220, 227, 235]."
+  },
+  {
+    tag: "e-Choupal Genesis",
+    q: "The celebrated 'e-Choupal' corporate rural knowledge and procurement network was initiated in June 2000 by:",
+    opts: [
+      "ITC Limited (International Business Division)",
+      "Tata Chemicals",
+      "Reliance Retail",
+      "Nagarjuna Fertilizers"
+    ],
+    ans: 0,
+    exp: "ITC-IBD launched e-Choupal in Hoshangabad, Madhya Pradesh in June 2000[cite: 220, 230, 247]."
+  },
+  {
+    tag: "AGROVOC Multilingual Thesaurus",
+    q: "The AGROVOC multilingual agricultural terminology thesaurus is curated and maintained by:",
+    opts: ["FAO (Rome)", "ICAR", "CGIAR", "World Bank"],
+    ans: 0,
+    exp: "FAO maintains the AGROVOC agricultural thesaurus covering global farming terminology[cite: 220, 241]."
+  },
+
+  // Page 219
+  {
+    tag: "Ray Tomlinson's Contribution",
+    q: "Network email featuring the '@' delimiter was invented in 1971-72 by:",
+    opts: ["Ray Tomlinson", "Vint Cerf", "Tim Berners-Lee", "Dennis Ritchie"],
+    ans: 0,
+    exp: "Ray Tomlinson developed the first networked ARPANET email software[cite: 221]."
+  },
+  {
+    tag: "NET 2018 PYQ: Expert System",
+    q: "A computer program designed to simulate the problem-solving behavior and heuristics of a human specialist within a domain is an:",
+    opts: ["Expert System", "Operating System", "Compiler", "Web Crawler"],
+    ans: 0,
+    exp: "An Expert System applies inference rules to solve problems like a human subject specialist[cite: 221, 272]."
+  },
+  {
+    tag: "Expert System Rule Engine",
+    q: "The primary operational reasoning syntax utilized within rule-based Expert Systems is:",
+    opts: ["IF... THEN rules", "DO... WHILE loops", "GOTO statements", "CASE WHEN clauses"],
+    ans: 0,
+    exp: "Rule-based expert systems structure knowledge using 'IF [condition] THEN [action]' statements[cite: 221, 279]."
+  },
+  {
+    tag: "ARS NET 2017 PYQ: CLIPS",
+    q: "The public-domain expert system development tool 'CLIPS' stands for:",
+    opts: [
+      "C Language Integrated Production System",
+      "Computer Linked Information Processing System",
+      "Centralized Library for Internet Protocol Schemes",
+      "Communication Line Interface Protocol Standard"
+    ],
+    ans: 0,
+    exp: "CLIPS stands for C Language Integrated Production System[cite: 221, 268]."
+  },
+  {
+    tag: "Earliest Farm Expert System",
+    q: "The earliest historical Expert System deployed in agricultural crop disease diagnosis was built for:",
+    opts: ["Soybean", "Rice", "Wheat", "Sugarcane"],
+    ans: 0,
+    exp: "Plant pathologist Michalski developed the earliest crop expert system for soybean diseases[cite: 221, 279]."
+  },
+
+  // Page 220
+  {
+    tag: "Agri-Daksh Developer",
+    q: "The 'Agri-Daksh' expert system shell for multi-crop pest and disease management was developed by:",
+    opts: ["ICAR-IASRI, New Delhi", "MANAGE, Hyderabad", "IARI, New Delhi", "CRRI, Cuttack"],
+    ans: 0,
+    exp: "Agri-Daksh was developed at ICAR-IASRI, New Delhi in 2009[cite: 222, 237]."
+  },
+  {
+    tag: "Rice Expert Systems",
+    q: "While the 'Rice Crop Doctor' expert system was developed by MANAGE, 'AGREX' (Rice) was created by:",
+    opts: ["CIRA, Kerala", "IRRI, Philippines", "TNAU, Coimbatore", "PAU, Ludhiana"],
+    ans: 0,
+    exp: "AGREX was developed by the Centre for Informatics Research and Advancement (CIRA), Kerala[cite: 222, 279]."
+  },
+  {
+    tag: "Cotton Expert System",
+    q: "The crop management expert system 'COMAX' was designed specifically for:",
+    opts: ["Cotton", "Corn", "Coffee", "Citrus"],
+    ans: 0,
+    exp: "COMAX is a well-known cotton crop management expert system[cite: 222, 279]."
+  },
+
+  // Page 221
+  {
+    tag: "NET 2019 PYQ: Multipoint Videoconference",
+    q: "When a Dean of Agriculture interacts simultaneously with Associate Deans at multiple remote college campuses, the setup is called a:",
+    opts: ["Multipoint Videoconference", "Point-to-Point call", "Broadcast fax", "Simplex link"],
+    ans: 0,
+    exp: "Multipoint videoconferencing links multiple dispersed locations concurrently[cite: 223, 272]."
+  },
+  {
+    tag: "KCC Launch & Toll-Free Number",
+    q: "The Kisan Call Centre (KCC) scheme was launched on 21 January 2004 with which nationwide toll-free telephone access number?",
+    opts: ["1800 180 1551", "1800 11 0011", "1551 180 1800", "1921 180 1551"],
+    ans: 0,
+    exp: "KCC was launched on January 21, 2004 with toll-free number 1800-180-1551[cite: 223]."
+  },
+  {
+    tag: "KCC Operational Tiers",
+    q: "In Kisan Call Centres, Level-1 queries are handled by Farm Tele Advisors (FTAs), while unresolvable technical issues are escalated to Level-2:",
+    opts: [
+      "Subject Matter Specialists (SMS) located at SAUs/ICAR centres",
+      "Central Agriculture Minister",
+      "Private retail input dealers",
+      "District collectors"
+    ],
+    ans: 0,
+    exp: "Level-2 consists of designated Subject Matter Specialists at SAUs and ICAR institutes[cite: 223, 272]."
+  },
+  {
+    tag: "Parishkaram Call Centre",
+    q: "The specialized farmer call center 'Parishkaram' (Toll-Free 1100 / 1800 425 1110) was launched by the Government of:",
+    opts: ["Andhra Pradesh", "Tamil Nadu", "Karnataka", "Maharashtra"],
+    ans: 0,
+    exp: "Parishkaram was initiated in Andhra Pradesh for farmer grievance and technical support[cite: 223, 254]."
+  },
+
+  // Page 222
+  {
+    tag: "Telnet vs Gopher",
+    q: "While Telnet provides a bidirectional terminal connection to log into a remote host computer, Gopher is a:",
+    opts: [
+      "Menu-driven document search and retrieval protocol developed at University of Minnesota",
+      "Graphic image editing software",
+      "Audio recording codec",
+      "Local print spooler"
+    ],
+    ans: 0,
+    exp: "Gopher was an early menu-based document searching protocol created at the University of Minnesota[cite: 223, 224]."
+  },
+  {
+    tag: "mKisan Portal Scope",
+    q: "The unified web portal launched by the Ministry of Agriculture in 2013 to deliver targeted push-SMS advisories to farmers is:",
+    opts: ["mKisan Portal", "e-Choupal", "Kisan Suvidha", "Bhoomi"],
+    ans: 0,
+    exp: "The mKisan portal enables experts to push SMS advisories directly to registered farmers[cite: 224]."
+  },
+
+  // Page 223
+  {
+    tag: "SRF 2017 PYQ: Kisan Suvidha App",
+    q: "The comprehensive mobile application launched by the Ministry of Agriculture in March 2016 providing weather, market prices, and agro-inputs is:",
+    opts: ["Kisan Suvidha", "Pusa Krishi", "Plantix", "mHariyali"],
+    ans: 0,
+    exp: "Kisan Suvidha was launched in March 2016 as an integrated mobile service for farmers[cite: 225, 274]."
+  },
+  {
+    tag: "Shetkari Masik App",
+    q: "The mobile app allowing offline reading of the popular farm monthly magazine 'Shetkari Masik' (published since 1965) was developed by the Department of Agriculture of:",
+    opts: ["Maharashtra", "Gujarat", "Karnataka", "Madhya Pradesh"],
+    ans: 0,
+    exp: "Shetkari Masik is published by the Department of Agriculture, Maharashtra[cite: 225]."
+  },
+  {
+    tag: "Meghdoot App Collaboration",
+    q: "The 'Meghdoot' mobile app for weather-based agro-advisories is a joint initiative of ICAR, IITM, and the:",
+    opts: [
+      "India Meteorological Department (IMD)",
+      "ISRO",
+      "Survey of India",
+      "Central Water Commission"
+    ],
+    ans: 0,
+    exp: "Meghdoot was developed jointly by IMD, IITM, and ICAR[cite: 225]."
+  },
+  {
+    tag: "CHC Farm Machinery App",
+    q: "The 'CHC Farm Machinery' multilingual mobile app connects farmers with Custom Hiring Centres located within a radius of:",
+    opts: ["50 km", "10 km", "100 km", "5 km"],
+    ans: 0,
+    exp: "The CHC Farm Machinery app connects farmers to machinery banks within a 50 km radius[cite: 225]."
+  },
+
+  // Page 224
+  {
+    tag: "GEMINI Device",
+    q: "The satellite-linked portable device 'GEMINI' was launched by INCOIS to transmit disaster warnings to:",
+    opts: ["Deep-sea Fishermen", "Wheat farmers", "Orchard growers", "Poultry farmers"],
+    ans: 0,
+    exp: "GEMINI uses GAGAN satellite beacons to broadcast emergency warnings to deep-sea fishermen[cite: 226]."
+  },
+  {
+    tag: "ARS NET 2017 PYQ: Plantix App",
+    q: "The mobile diagnostic app 'Plantix', which diagnoses crop pests from leaf photos, was developed by PEAT GmbH in collaboration with:",
+    opts: ["ICRISAT", "IARI", "MANAGE", "IRRI"],
+    ans: 0,
+    exp: "Plantix was built by PEAT GmbH alongside ICRISAT and international partners[cite: 226, 240]."
+  },
+  {
+    tag: "Pusa Krishi App",
+    q: "The 'Pusa Krishi' mobile app was developed in 2016 to disseminate farm technologies created by:",
+    opts: ["ICAR-IARI, New Delhi", "ICAR-IVRI, Izatnagar", "PAU, Ludhiana", "TNAU, Coimbatore"],
+    ans: 0,
+    exp: "Pusa Krishi was launched by ICAR-IARI to deliver crop technologies directly to farmers[cite: 226]."
+  },
+  {
+    tag: "Remote Sensing Origin",
+    q: "The scientific term 'Remote Sensing' was originally coined in the mid-1950s by:",
+    opts: ["Ms. Evelyn Pruitt", "Roger Tomlinson", "Vint Cerf", "Claude Shannon"],
+    ans: 0,
+    exp: "Ms. Evelyn Pruitt coined the term 'Remote Sensing' at the US Office of Naval Research[cite: 226, 278]."
+  },
+
+  // Page 225-226
+  {
+    tag: "e-NAM Landmark Launch",
+    q: "The Pan-India electronic trading portal e-NAM (National Agriculture Market) was launched on 14 April 2016 with the motto:",
+    opts: [
+      "'One Nation, One Market'",
+      "'Doubling Farm Income'",
+      "'Per Drop More Crop'",
+      "'Digital India, Digital Mandi'"
+    ],
+    ans: 0,
+    exp: "e-NAM was dedicated on April 14, 2016 with the vision of 'One Nation, One Market'[cite: 233]."
+  },
+  {
+    tag: "DKMA Role",
+    q: "The Directorate of Knowledge Management in Agriculture (DKMA) at ICAR acts as the official wing for:",
+    opts: [
+      "ICT-driven technology dissemination, websites, and official publications",
+      "Enforcing legal criminal penalties",
+      "Direct seed procurement",
+      "Distributing tractor loans"
+    ],
+    ans: 0,
+    exp: "DKMA is ICAR's nodal directorate managing publishing, websites, and digital media[cite: 225, 237]."
+  },
+  {
+    tag: "AGMARKNET Project",
+    q: "AGMARKNET, connecting agricultural wholesale markets across India, was launched in the year 2000 under which directorate?",
+    opts: [
+      "Directorate of Marketing & Inspection (DMI)",
+      "Directorate of Plant Protection",
+      "Directorate of Extension Education",
+      "Directorate of Economics and Statistics"
+    ],
+    ans: 0,
+    exp: "AGMARKNET was implemented by the Directorate of Marketing & Inspection (DMI) and NIC[cite: 228, 241]."
+  },
+  {
+    tag: "ARS NET 2017: AGRISNET",
+    q: "Which project provides infrastructure and networking down to block-level agricultural offices to facilitate extension services?",
+    opts: ["AGRISNET", "DACNET", "SEEDNET", "VISTARNET"],
+    ans: 0,
+    exp: "AGRISNET establishes IT infrastructure down to the block level for extension services[cite: 228, 242]."
+  },
+
+  // Page 227
+  {
+    tag: "Warna Wired Village",
+    q: "The pioneering 'Warna Wired Village Project' (1998) was initiated by NIC and the Warna Cooperative in Maharashtra primarily for:",
+    opts: ["Sugarcane farmers", "Cotton farmers", "Tea plantation workers", "Fish farmers"],
+    ans: 0,
+    exp: "Warna Wired Village connected 70 sugarcane-growing villages across Kolhapur and Sangli[cite: 242, 270]."
+  },
+  {
+    tag: "ARS NET 2021 PYQ: aAQUA",
+    q: "The multilingual, online agricultural Q&A portal 'aAQUA' (Almost All Questions Answered) was launched in 2003 by:",
+    opts: ["IIT Bombay and Media Lab Asia", "IIT Delhi", "IIT Madras", "IIM Ahmedabad"],
+    ans: 0,
+    exp: "aAQUA was developed by IIT Bombay and Media Lab Asia[cite: 229, 243]."
+  },
+  {
+    tag: "Honey Bee Network",
+    q: "The Honey Bee Network, documenting grassroots innovations and Indigenous Technical Knowledge (ITKs), was founded by:",
+    opts: ["Prof. Anil K. Gupta (IIM Ahmedabad)", "Dr. M. S. Swaminathan", "Sam Pitroda", "Verghese Kurien"],
+    ans: 0,
+    exp: "Prof. Anil K. Gupta founded the Honey Bee Network in 1988-89[cite: 243, 248]."
+  },
+  {
+    tag: "e-Sagu Initiative",
+    q: "The personalized agro-advisory system 'e-Sagu', which uses digital photography to diagnose farm problems, was developed by:",
+    opts: ["IIIT Hyderabad and Media Lab Asia", "IIT Madras", "ANGRAU", "MANAGE"],
+    ans: 0,
+    exp: "e-Sagu was established by IIIT Hyderabad in Warangal district[cite: 229, 244]."
+  },
+
+  // Page 228-229
+  {
+    tag: "NET 2016 PYQ: Information Village Project",
+    q: "The Information Village Project (establishing rural knowledge kiosks in Pondicherry using a Hub-and-Spoke model) was started in 1998 by:",
+    opts: ["M. S. Swaminathan Research Foundation (MSSRF)", "BAIF", "PRADAN", "MYRADA"],
+    ans: 0,
+    exp: "MSSRF established the Information Village Project in Villianur, Pondicherry[cite: 231, 245]."
+  },
+  {
+    tag: "Fisher Friend Mobile App",
+    q: "The 'Fisher Friend' mobile application was developed by MSSRF, Qualcomm, and Tata Teleservices to provide:",
+    opts: [
+      "Potential Fishing Zones (PFZ) and ocean wave alerts",
+      "Fish recipe databases",
+      "Freshwater pond sales",
+      "Aquarium supply discounts"
+    ],
+    ans: 0,
+    exp: "Fisher Friend delivers real-time PFZ coordinates and sea safety alerts to coastal fishers[cite: 245, 255]."
+  },
+  {
+    tag: "Digital Green Approach",
+    q: "The international non-profit 'Digital Green' improves farm adoption through which participatory communication methodology?",
+    opts: [
+      "Community-led participatory video production in regional dialects",
+      "Commercial television advertising",
+      "Bulk automated telephone calls",
+      "Printed newsletters"
+    ],
+    ans: 0,
+    exp: "Digital Green uses localized, farmer-produced videos screened through peer-mediated groups[cite: 248, 265]."
+  },
+  {
+    tag: "NET 2017 PYQ: Nano Ganesh",
+    q: "The mobile-based automation product 'Nano Ganesh', allowing farmers to switch irrigation pump sets remotely via phone, was built by:",
+    opts: ["Ossian Agro Automation, Pune", "TCS", "Infosys", "Wipro"],
+    ans: 0,
+    exp: "Nano Ganesh was developed by Ossian Agro Automation, Pune[cite: 255, 257]."
+  },
+  {
+    tag: "NET 2019 PYQ: mKrishi",
+    q: "Tata Consultancy Services (TCS) developed the mobile-based agro-advisory platform 'mKrishi', initially piloted in Maharashtra for:",
+    opts: ["Grape farmers", "Wheat farmers", "Tea growers", "Coffee farmers"],
+    ans: 0,
+    exp: "mKrishi was deployed for grape growers in Nashik, Maharashtra[cite: 256, 257]."
+  },
+
+  // Page 230-234
+  {
+    tag: "Gyandoot Project (NET 2018)",
+    q: "The 'Gyandoot' intranet kiosk project was launched in January 2000 in Dhar district by the Government of:",
+    opts: ["Madhya Pradesh", "Rajasthan", "Uttar Pradesh", "Bihar"],
+    ans: 0,
+    exp: "Gyandoot was implemented in Dhar district, Madhya Pradesh[cite: 249, 270]."
+  },
+  {
+    tag: "Soochak in Gyandoot",
+    q: "In the Gyandoot project, the village information kiosks (Soochanalayas) were managed by local rural youth entrepreneurs called:",
+    opts: ["Soochak", "Sanchalak", "Kisan Mitra", "Gram Doot"],
+    ans: 0,
+    exp: "Village kiosks in Gyandoot were managed by local entrepreneurs termed 'Soochak'[cite: 249]."
+  },
+  {
+    tag: "Bhoomi Project (SRF 2017)",
+    q: "The landmark 'Bhoomi' project for online delivery and management of land records was launched by the Government of:",
+    opts: ["Karnataka", "Andhra Pradesh", "Tamil Nadu", "Kerala"],
+    ans: 0,
+    exp: "Bhoomi is Karnataka's land record computerization system[cite: 250, 273]."
+  },
+  {
+    tag: "FRIENDS Project",
+    q: "The single-window citizen service centre project 'FRIENDS' was initiated in the year 2000 by the Government of:",
+    opts: ["Kerala", "Tamil Nadu", "Goa", "Karnataka"],
+    ans: 0,
+    exp: "FRIENDS was launched by Kerala for single-window payment of public utility bills[cite: 250]."
+  },
+  {
+    tag: "Lokmitra Project",
+    q: "The 'Lokmitra' citizen service project was piloted in Hamirpur district under NABARD RIDF funding by the Government of:",
+    opts: ["Himachal Pradesh", "Uttarakhand", "Punjab", "Haryana"],
+    ans: 0,
+    exp: "Lokmitra was established in Hamirpur, Himachal Pradesh[cite: 250]."
+  },
+  {
+    tag: "Village Resource Centres (VRC)",
+    q: "The satellite-enabled Village Resource Centre (VRC) program, providing tele-medicine and tele-education, was established by:",
+    opts: ["ISRO", "NIC", "ICAR", "C-DOT"],
+    ans: 0,
+    exp: "ISRO launched the Village Resource Centre (VRC) initiative in 2004[cite: 233, 273]."
+  },
+
+  // Page 235-238
+  {
+    tag: "ATIC Launch",
+    q: "Agricultural Technology Information Centres (ATICs) were established in 1999 across ICAR institutes and SAUs to function as a:",
+    opts: [
+      "Single-window support system for technologies, seeds, and advice",
+      "Credit recovery bureau",
+      "Pesticide manufacturing factory",
+      "Central regulatory police station"
+    ],
+    ans: 0,
+    exp: "ATIC operates as a single-window mechanism connecting farmers with research products[cite: 236]."
+  },
+  {
+    tag: "Krishi Megh Cloud",
+    q: "The cloud infrastructure and data recovery center of ICAR, 'Krishi Megh', was established in August 2020 at:",
+    opts: [
+      "ICAR-IASRI, New Delhi (with Data Recovery at NAARM, Hyderabad)",
+      "IARI, New Delhi",
+      "NDRI, Karnal",
+      "CRIJAF, Barrackpore"
+    ],
+    ans: 0,
+    exp: "Krishi Megh was set up at IASRI New Delhi with disaster recovery at NAARM Hyderabad[cite: 236, 237]."
+  },
+  {
+    tag: "Kisan Sarathi Platform",
+    q: "The digital platform 'Kisan Sarathi', launched in 2021 to provide personalized advisories through KVKs using IIDS, is a joint initiative of ICAR and the:",
+    opts: [
+      "Digital India Corporation (Ministry of Electronics & IT)",
+      "Ministry of Rural Development",
+      "Department of Posts",
+      "ISRO"
+    ],
+    ans: 0,
+    exp: "Kisan Sarathi was launched by ICAR and Digital India Corporation (MeitY)[cite: 237, 238]."
+  },
+  {
+    tag: "Agrinnovate India",
+    q: "The 'for-profit' commercial interface company owned by DARE (Ministry of Agriculture) to license ICAR technologies is:",
+    opts: ["Agrinnovate India Ltd. (AgIn)", "Kisan Credit Corporation", "NABARD Agrico", "Central Warehousing Corp"],
+    ans: 0,
+    exp: "Agrinnovate India Ltd. was incorporated in October 2011 as DARE's commercialization company[cite: 267]."
+  },
+
+  // Page 239-242 (International Bodies & Acronyms)
+  {
+    tag: "AESA Headquarters",
+    q: "The regional network 'Agricultural Extension in South Asia' (AESA), operating under GFRAS, is hosted at:",
+    opts: ["CRISP, Hyderabad", "MANAGE, Hyderabad", "IARI, New Delhi", "BARC, Dhaka"],
+    ans: 0,
+    exp: "AESA is hosted at the Centre for Research on Innovation and Science Policy (CRISP), Hyderabad[cite: 265]."
+  },
+  {
+    tag: "Oldest Global Telecom Body",
+    q: "The International Telecommunication Union (ITU), the specialized UN agency for ICT standards, was founded in Paris in:",
+    opts: ["1865", "1945", "1919", "1983"],
+    ans: 0,
+    exp: "ITU was founded on May 17, 1865 as the International Telegraph Union[cite: 264]."
+  },
+  {
+    tag: "SRF 2018 PYQ: Data Mining",
+    q: "The analytical process of sorting through large data sets to identify patterns and establish relationships (Knowledge Discovery in Data) is:",
+    opts: ["Data Mining", "Data Entry", "Packet Routing", "Web Browsing"],
+    ans: 0,
+    exp: "Data Mining (KDD) extracts actionable knowledge patterns from large databases[cite: 269]."
+  },
+  {
+    tag: "Cipher Text Defined",
+    q: "In computer security and data communications, information that has been encrypted and scrambled to prevent unauthorized reading is called:",
+    opts: ["Cipher text", "Plain text", "Source code", "Binary script"],
+    ans: 0,
+    exp: "Encrypted data is termed Cipher text[cite: 269]."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You have complete mastery over Information Communication Technology (ICT) in Extension.";
+  else if (pct >= 70) assessment = "Good effort! Revise the timelines, portals, and mobile app initiatives to sharpen your accuracy.";
+  else assessment = "Requires thorough revision of Chapter 8. Review ICT history, projects, and ICAR initiatives before retaking.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

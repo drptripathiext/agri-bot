@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 4 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 4: Extension Teaching Methods & Audio-Visual Aids</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 74
+  {
+    tag: "Concept & Definition",
+    q: "Extension Teaching Methods are defined as 'devices used to create situations in which communication can take place between instructor and learner' by:",
+    opts: ["J. Paul Leagans (1961)", "Wilson and Gallup (1955)", "Seaman A. Knapp", "Edgar Dale"],
+    ans: 0,
+    exp: "J. Paul Leagans (1961) defined extension teaching methods as devices to create communication situations."
+  },
+  {
+    tag: "NET 2012 PYQ",
+    q: "In extension teaching, what should the teacher seek to understand first about the learner?",
+    opts: ["Socio-economic status", "Attitude of the learner", "Educational qualification", "Land holding size"],
+    ans: 1,
+    exp: "In extension teaching, the instructor must first gauge and understand the attitude of the learner."
+  },
+  {
+    tag: "Classification of Methods",
+    q: "Extension teaching methods were classified based on 'Use' and 'Form' by:",
+    opts: ["Wilson and Gallup", "J. Paul Leagans", "Kelsey and Hearne", "A. T. Mosher"],
+    ans: 0,
+    exp: "Wilson and Gallup classified extension teaching methods according to Use and Form."
+  },
+  {
+    tag: "Classification based on Use",
+    q: "According to 'Use', extension teaching methods are classified into:",
+    opts: [
+      "Written, Spoken, and Visual",
+      "Individual, Group, and Mass contact",
+      "Direct, Indirect, and Reflected",
+      "Projected, Non-projected, and Activity"
+    ],
+    ans: 1,
+    exp: "Based on Use, methods are classified into Individual contact, Group contact, and Mass contact."
+  },
+  {
+    tag: "SRF 2019 PYQ",
+    q: "The 'Flag Method' of extension teaching is classified under which contact category according to Use?",
+    opts: ["Group contact", "Mass contact", "Individual contact", "Community contact"],
+    ans: 2,
+    exp: "The Flag Method is classified under Individual contact methods (and Spoken by form)."
+  },
+  {
+    tag: "Classification based on Form",
+    q: "According to 'Form', extension teaching methods are classified into:",
+    opts: [
+      "Individual, Group, and Mass",
+      "Written, Spoken, Visual, and Spoken & Visual",
+      "Projected, Non-projected, and 3-D",
+      "Audio, Video, and Multimedia"
+    ],
+    ans: 1,
+    exp: "Based on Form, methods are classified into Written, Spoken, Visual, and Spoken & Visual."
+  },
+  {
+    tag: "Spoken & Visual by Form",
+    q: "Which of the following methods is classified as 'Spoken & Visual' according to Form?",
+    opts: ["Bulletin and Leaflet", "Method Demonstration and Puppet show", "Farm & Home visit", "Radio and Audio tape"],
+    ans: 1,
+    exp: "Method Demonstration, Result Demonstration, Television, Movies, and Puppet shows are Spoken & Visual."
+  },
+  {
+    tag: "Best Method for TOT",
+    q: "The most appropriate extension strategy for effective dissemination of improved practices among farmers is:",
+    opts: [
+      "Sole reliance on radio broadcasts",
+      "Exclusive use of printed pamphlets",
+      "Combination of extension methods (e.g., Field Day + Demonstration + Literature)",
+      "Occasional mass meetings"
+    ],
+    ans: 2,
+    exp: "A combination of methods (Field Day + Demonstration + Circular/Literature) produces the highest adoption rate."
+  },
+
+  // Page 75
+  {
+    tag: "Individual Methods Advantage",
+    q: "Which extension contact method is uniquely effective for reaching 'stay-at-home' type of individuals?",
+    opts: ["Mass Campaign", "Exhibition", "Individual contact method", "Television broadcast"],
+    ans: 2,
+    exp: "Individual methods (like Farm and Home visits) are ideal for contacting shy, withdrawn, or stay-at-home farmers."
+  },
+  {
+    tag: "Individual Method Limitation",
+    q: "A prominent administrative hazard and limitation associated with Individual Contact Methods is:",
+    opts: [
+      "High information distortion",
+      "Possibility of the extension worker being charged with favoritism or nepotism",
+      "Total absence of feedback",
+      "Inability to handle complex technical skills"
+    ],
+    ans: 1,
+    exp: "Because only a few selected farmers are visited, workers risk being accused of favoritism or nepotism."
+  },
+  {
+    tag: "Farm and Home Visit",
+    q: "A direct face-to-face contact by the extension agent with the farmer at their farm or home to solve a specific problem is a:",
+    opts: ["Office visit", "Farm and Home visit", "Method demonstration", "Result demonstration"],
+    ans: 1,
+    exp: "Farm and Home visit involves direct face-to-face contact to diagnose and solve farm-specific problems."
+  },
+  {
+    tag: "High Adoption to Advice Ratio",
+    q: "The percentage of adoption (takes) to advice (exposures) is highest in:",
+    opts: ["Radio broadcast and Posters", "Farm & Home visit and Study tour", "Exhibition and Leaflet", "General mass meeting"],
+    ans: 1,
+    exp: "The ratio of takes to advice is highest in Farm and Home visits and Study tours."
+  },
+  {
+    tag: "Kisan Call Centre Toll-Free",
+    q: "What is the nationwide toll-free telephone number for the Kisan Call Centre (KCC)?",
+    opts: ["1800 180 1551", "1551 180 1800", "1800 11 0011", "1921 180 1551"],
+    ans: 0,
+    exp: "The Kisan Call Centre toll-free telephone number is 1800 180 1551."
+  },
+  {
+    tag: "SRF 2015 PYQ",
+    q: "The 'Parishkaram' farmers call center (Toll-Free 1100) was launched in July 2003 by the Government of:",
+    opts: ["Tamil Nadu", "Andhra Pradesh", "Karnataka", "Punjab"],
+    ans: 1,
+    exp: "The Parishkaram call center was launched by the Government of Andhra Pradesh in July 2003."
+  },
+  {
+    tag: "NET 2020 PYQ",
+    q: "A letter written by an extension agent directly to an individual farmer in connection with extension recommendations is a:",
+    opts: ["Circular letter", "Personal letter", "Official gazette", "News bulletin"],
+    ans: 1,
+    exp: "A letter addressed to a single specific farmer is a Personal letter."
+  },
+  {
+    tag: "ARS Prelims 2017 & NET 2018",
+    q: "The '4S' formula of a Personal Letter (Shortness, Simplicity, Sincerity, Strength) was formulated by:",
+    opts: ["McCormick", "J. Paul Leagans", "Everett Rogers", "Wilson and Gallup"],
+    ans: 0,
+    exp: "McCormick formulated the 4S principle of personal letter writing."
+  },
+  {
+    tag: "NET 2014 PYQ",
+    q: "Testing the adaptability of a new pre-released variety under local farmer conditions through Minikit trials helps develop:",
+    opts: [
+      "Only marketing links for traders",
+      "Confidence of extension agents, research scientists, and farmers",
+      "Administrative authority of block officers",
+      "Commercial export monopolies"
+    ],
+    ans: 1,
+    exp: "Minikit trials build technical confidence across researchers, extension workers, and farming communities."
+  },
+  {
+    tag: "ARS 2017 PYQ: OFT vs FLD",
+    q: "Assessing the location specificity of new agricultural technologies under farming system conditions is the objective of:",
+    opts: [
+      "Frontline Demonstration (FLD)",
+      "On-Farm Testing (OFT)",
+      "Exemplary demonstration",
+      "Result demonstration"
+    ],
+    ans: 1,
+    exp: "On-Farm Testing (OFT) assesses location specificity; Front Line Demonstrations (FLD) show production potential."
+  },
+  {
+    tag: "Farm Clinic Facility",
+    q: "A facility established to diagnose and treat farm problems and provide real-time clinical advice to visiting farmers is a:",
+    opts: ["Farm clinic / Agri-clinic", "Farm school", "Field day", "Method demonstration"],
+    ans: 0,
+    exp: "A Farm Clinic provides on-site diagnostic and advisory assistance for agricultural problems."
+  },
+
+  // Page 76
+  {
+    tag: "Group Definition & Sizes",
+    q: "What is the minimum number of members required to constitute a group, and what is the typical size of a 'Small Group'?",
+    opts: [
+      "Minimum 2 members; Small group: 15-25 members",
+      "Minimum 5 members; Small group: 30-50 members",
+      "Minimum 10 members; Small group: 50-100 members",
+      "Minimum 1 member; Small group: 5-10 members"
+    ],
+    ans: 0,
+    exp: "A group requires a minimum of 2 members; small groups consist of 15-25 individuals."
+  },
+  {
+    tag: "SRF 2020 PYQ",
+    q: "Sharing sequential farm advisories through a WhatsApp group (1-256 members) across a cropping season is classified as which contact method?",
+    opts: ["Individual method", "Group method", "Mass method", "Impersonal method"],
+    ans: 1,
+    exp: "Coordinated messaging within bounded interactive groups (up to 256 members) constitutes a Group Method."
+  },
+  {
+    tag: "Result Demonstration Principle",
+    q: "A method of motivating farmers to adopt a practice by showing its superior results in comparison to local practice operates on the principle of:",
+    opts: ["Learning by doing", "Seeing is believing", "Action speaks louder", "Self-activity"],
+    ans: 1,
+    exp: "Result Demonstrations operate strictly on the principle of 'Seeing is believing'."
+  },
+  {
+    tag: "SRF 2017 PYQ",
+    q: "In which extension teaching method is a new recommended practice explicitly compared side-by-side with the old existing practice?",
+    opts: ["Method Demonstration", "Result Demonstration", "Campaign", "Exhibition"],
+    ans: 1,
+    exp: "Result Demonstration compares new vs. existing practices (e.g., Co-0238 vs local sugarcane) under identical field conditions."
+  },
+  {
+    tag: "NET 2014 PYQ",
+    q: "In non-progressive or remote villages, which extension method serves as the highest source of credibility and creates confidence?",
+    opts: ["Television talks", "Research bulletins", "Demonstrations", "Circular letters"],
+    ans: 2,
+    exp: "In remote villages, Demonstrations provide the highest credibility and inspire adoption confidence."
+  },
+  {
+    tag: "Demonstration Historic Origin",
+    q: "Who is celebrated as the 'Father of Demonstration' in agricultural extension, having launched demonstrations in Texas in 1903-04?",
+    opts: ["Dr. Seaman A. Knapp", "J. Paul Leagans", "Liberty Hyde Bailey", "Carl Harrison"],
+    ans: 0,
+    exp: "Dr. Seaman A. Knapp is recognized as the Father of Demonstration."
+  },
+  {
+    tag: "Result Demonstration Execution",
+    q: "Result Demonstration is conducted by whom and at what location?",
+    opts: [
+      "Conducted by an Extension worker at a Research station",
+      "Conducted by a Farmer under the supervision of extension workers on the Farmer's own field",
+      "Conducted by Input dealers in public markets",
+      "Conducted by University deans in classrooms"
+    ],
+    ans: 1,
+    exp: "Result Demonstrations are conducted by the farmer on their own land under extension supervision."
+  },
+  {
+    tag: "Method Demonstration Scope",
+    q: "A short demonstration given before a group to show 'how to do something' involving manual skill is a:",
+    opts: ["Result demonstration", "Method demonstration", "Field day", "General meeting"],
+    ans: 1,
+    exp: "Method Demonstration teaches the operational technique of 'how to perform' an activity."
+  },
+
+  // Page 77
+  {
+    tag: "ARS NET 2017 PYQ",
+    q: "Techniques like seed treatment, Bordeaux paste preparation, animal vaccination, or operating a milking machine are taught through:",
+    opts: ["Result demonstration", "Method demonstration", "Campaign", "Study tour"],
+    ans: 1,
+    exp: "Hands-on manipulative skills are taught through Method Demonstrations."
+  },
+  {
+    tag: "Behavioral Domain in Method Demo",
+    q: "Method Demonstration aims primarily at improving which behavioral domain of the learner?",
+    opts: ["Cognitive knowledge", "Affective values", "Psychomotor skills (motor/doing skills)", "Literacy levels"],
+    ans: 2,
+    exp: "Method Demonstrations target the psychomotor (physical manipulation) skill domain."
+  },
+  {
+    tag: "NET 2014 PYQ",
+    q: "A Method Demonstration is physically conducted before the group by the:",
+    opts: ["Host farmer demonstrator", "Extension worker (or a trained local leader)", "Village revenue collector", "Bank manager"],
+    ans: 1,
+    exp: "The extension worker personally conducts the Method Demonstration."
+  },
+  {
+    tag: "SRF 2016 PYQ",
+    q: "What is the foundational psychological principle governing a Method Demonstration?",
+    opts: ["Seeing is believing", "Learning by doing", "Hearing is retaining", "Trial and error"],
+    ans: 1,
+    exp: "Method Demonstration operates strictly on the principle of 'Learning by doing'."
+  },
+  {
+    tag: "Comparison of Demonstrations",
+    q: "Which of the following statements correctly contrasts Method Demonstration with Result Demonstration?",
+    opts: [
+      "Method demo requires record maintenance; Result demo does not",
+      "Result demo is a subset of Method demo",
+      "Method demo teaches doing skills and is relatively quick/cheap; Result demo proves local comparative worth over time and requires record keeping",
+      "Method demo compares local seeds with improved seeds; Result demo only teaches operational handling"
+    ],
+    ans: 2,
+    exp: "Method demo teaches skill quickly without records; Result demo runs over a crop season, compares practices, and requires records."
+  },
+  {
+    tag: "Exemplary vs Experimental Demo",
+    q: "Demonstration of an already proven, worthy technology that has reached peak adoption to facilitate broader diffusion (e.g., PB 1121) is an:",
+    opts: ["Experimental demonstration", "Exemplary demonstration", "Adaptive trial", "Method demonstration"],
+    ans: 1,
+    exp: "Exemplary demonstrations showcase proven technologies to stimulate wider diffusion."
+  },
+
+  // Page 78
+  {
+    tag: "Group Discussion Concept",
+    q: "A form of discourse where two or more persons examine a common problem to evaluate ideas and reach a democratic solution is a:",
+    opts: ["Group Discussion", "Lecture forum", "Mass meeting", "Campaign"],
+    ans: 0,
+    exp: "Group Discussion involves cooperative evaluation of shared problems to reach consensus."
+  },
+  {
+    tag: "SRF 2018 PYQ",
+    q: "Which extension teaching method functions effectively as a 'safety valve' for resolving tension and solving community conflicts?",
+    opts: ["Radio broadcast", "Poster display", "Group Discussion", "Circular letter"],
+    ans: 2,
+    exp: "Group discussion serves as a safety valve for airing grievances and resolving disputes."
+  },
+  {
+    tag: "NET 2013 PYQ",
+    q: "The extension teaching method that emphasizes cooperative thinking and follows a 'reflective thinking' pattern is:",
+    opts: ["Group Discussion", "Lecture forum", "Office call", "Leaflet"],
+    ans: 0,
+    exp: "Group discussion is grounded in John Dewey's reflective thinking pattern."
+  },
+  {
+    tag: "Field Day / Farmers Day",
+    q: "A Field Day is typically organized in the host farmer's field at what critical stage of the crop?",
+    opts: [
+      "During land preparation and sowing",
+      "At crop harvest (to showcase yield potential and conduct crop-cutting experiments)",
+      "During off-season summer fallow",
+      "Immediately after seedling emergence"
+    ],
+    ans: 1,
+    exp: "Field Days are held at harvest time to demonstrate yield performance to surrounding farmers."
+  },
+  {
+    tag: "Study Tour / Field Trip",
+    q: "An extension method tailored for 'show me' type farmers who travel outside their locality to inspect successful farming enterprises is a:",
+    opts: ["Study Tour / Field Trip", "Farm clinic", "Office visit", "General meeting"],
+    ans: 0,
+    exp: "Study tours take farmers outside their home tract to see successful models first-hand."
+  },
+  {
+    tag: "ARS NET 2015 & SRF PYQ",
+    q: "Farmer Field School (FFS) originated in 1989 in Central Java, Indonesia. What was the original Indonesian term for it?",
+    opts: ["Pesantren Lapangan", "Sekolah Lapangan", "Gotong Royong", "Desa Mandiri"],
+    ans: 1,
+    exp: "The term Farmer Field School comes from the Indonesian 'Sekolah Lapangan' (Field School)."
+  },
+  {
+    tag: "FFS Thematic Genesis",
+    q: "The FFS extension methodology was developed by FAO in 1989 while implementing which agricultural program?",
+    opts: [
+      "Integrated Nutrient Management in Wheat",
+      "Integrated Pest Management (IPM) in Paddy",
+      "Micro-irrigation in Sugarcane",
+      "Organic Horticulture in Oil Palm"
+    ],
+    ans: 1,
+    exp: "FFS was created by FAO to teach Integrated Pest Management in irrigated rice."
+  },
+  {
+    tag: "SRF 2019 PYQ",
+    q: "What is the core pedagogical philosophy of Farmer Field Schools?",
+    opts: [
+      "Top-down technology transfer",
+      "Adult non-formal education grounded in 'Learning by doing and discovery learning'",
+      "Prescriptive package distribution",
+      "Broadcast lecture series"
+    ],
+    ans: 1,
+    exp: "FFS operates on discovery-based learning: 'If I discover it, I own it for life'."
+  },
+
+  // Page 79
+  {
+    tag: "First Farm School in India",
+    q: "The first Farm School in India was established by EID Parry & Co. near their sugar factory at:",
+    opts: ["Nellikuppam, Tamil Nadu", "Mandya, Karnataka", "Pune, Maharashtra", "Coimbatore, Tamil Nadu"],
+    ans: 0,
+    exp: "EID Parry & Co. established the first Farm School at Nellikuppam, Tamil Nadu."
+  },
+  {
+    tag: "Mass Methods Audience Size",
+    q: "What is the characteristic audience reach of Campaigns and Exhibitions compared to Broadcast Media?",
+    opts: [
+      "Campaigns/Exhibitions reach a few thousand; Newspapers/Radio reach millions",
+      "Campaigns reach millions; Radio reaches a few hundred",
+      "Both reach identical numbers (under 50 people)",
+      "Exhibitions reach only 10 to 15 people"
+    ],
+    ans: 0,
+    exp: "Campaigns and exhibitions engage thousands locally, whereas broadcast media reach millions."
+  },
+  {
+    tag: "Feedback in Mass Media",
+    q: "What type of feedback is characteristically available in Mass Media communication?",
+    opts: ["Instantaneous face-to-face feedback", "Indirect and inferential feedback", "Direct written feedback from all viewers", "Zero feedback"],
+    ans: 1,
+    exp: "Mass media provides indirect and inferential feedback."
+  },
+  {
+    tag: "Leaflet Specifications",
+    q: "A single small sheet of paper (often A5 size) containing preliminary scientific information printed on both sides is a:",
+    opts: ["Bulletin", "Leaflet (Flyer)", "Folder", "Journal"],
+    ans: 1,
+    exp: "A Leaflet (Flyer) is a single small sheet of paper containing brief, focused information."
+  },
+  {
+    tag: "SRF 2017 PYQ",
+    q: "What is the recognized synonym for a Leaflet?",
+    opts: ["Flyer", "Brochure", "Monograph", "Gazette"],
+    ans: 0,
+    exp: "Leaflets are commonly termed Flyers."
+  },
+  {
+    tag: "Pamphlet Specifications",
+    q: "An unbound booklet without a hard cover containing 2 to 12 pages of information is a:",
+    opts: ["Pamphlet", "Bulletin", "Folder", "Newsletter"],
+    ans: 0,
+    exp: "A Pamphlet is an unbound print publication consisting of 2 to 12 pages."
+  },
+  {
+    tag: "SRF 2018 PYQ",
+    q: "A single large sheet of paper folded once or twice to yield 4 printed pages is termed a:",
+    opts: ["Folder", "Leaflet", "Bulletin", "Wall newspaper"],
+    ans: 0,
+    exp: "A Folder is a folded print format yielding 4 pages."
+  },
+  {
+    tag: "Folder Dimensions",
+    q: "What is the standard width-to-length ratio maintained in an extension Folder?",
+    opts: ["1:1", "1:1.5", "1:2.5", "1:3"],
+    ans: 1,
+    exp: "Extension folders maintain a width-to-length ratio of 1:1.5."
+  },
+  {
+    tag: "SRF 2017 PYQ: Bulletin",
+    q: "A printed, bound booklet containing 24 to 48 pages of comprehensive, detailed information about a subject is a:",
+    opts: ["Folder", "Leaflet", "Bulletin", "Pamphlet"],
+    ans: 2,
+    exp: "A Bulletin is a bound publication containing 24 to 48 pages of in-depth information."
+  },
+
+  // Page 80
+  {
+    tag: "Newsletter Definition",
+    q: "A miniature newspaper on quality paper reporting institutional activities and achievements periodically is a:",
+    opts: ["Newsletter", "Leaflet", "Folder", "Circular"],
+    ans: 0,
+    exp: "A Newsletter serves as a mini-newspaper highlighting institutional updates."
+  },
+  {
+    tag: "SRF 2016 PYQ: Campaign",
+    q: "An intensive educational teaching effort undertaken at an opportune time for a brief period to solve an urgently felt community problem is a:",
+    opts: ["Campaign", "Exhibition", "Study tour", "Result demonstration"],
+    ans: 0,
+    exp: "A Campaign is an intensive, coordinated teaching effort targeting a timely problem."
+  },
+  {
+    tag: "Campaign Objectives",
+    q: "Which extension method is designed to build emotional involvement and foster a psychological climate for rapid mass adoption?",
+    opts: ["Personal letter", "Campaign", "Method demonstration", "Office call"],
+    ans: 1,
+    exp: "Campaigns mobilize communities emotionally to adopt innovations rapidly."
+  },
+  {
+    tag: "Van Mahotsav Campaign",
+    q: "The 'Van Mahotsav' campaign was launched in 1950 by K.M. Munshi and is celebrated annually across India during:",
+    opts: ["1 to 7 June", "1 to 7 July", "15 to 21 August", "2 to 8 October"],
+    ans: 1,
+    exp: "Van Mahotsav week is celebrated nationwide from 1 to 7 July."
+  },
+  {
+    tag: "Exhibition Dimensions",
+    q: "A systematic sequential display of models, specimens, charts, and posters around a theme is an Exhibition. What dimensional material does it primarily utilize?",
+    opts: ["Exclusively 1-dimensional text", "2-dimensional flat displays", "3-dimensional materials and specimens", "Pure audio feeds"],
+    ans: 2,
+    exp: "Exhibitions showcase 3-dimensional objects, models, and real specimens."
+  },
+  {
+    tag: "NET 2017 PYQ",
+    q: "A letter sent periodically by extension workers to many farmers to maintain regular contact and share seasonal advice is a:",
+    opts: ["Personal letter", "Circular letter", "Official summon", "Registered legal notice"],
+    ans: 1,
+    exp: "Circular letters maintain continuous seasonal contact with large farmer groups."
+  },
+  {
+    tag: "NET 2018 PYQ",
+    q: "In the KISS formula of extension writing, what does 'K' stand for?",
+    opts: ["Keep It Simple and Stupid", "Knowledge In Social Structure", "Key Information System", "Keen Insight Standard"],
+    ans: 0,
+    exp: "KISS stands for 'Keep It Simple and Stupid' (or Keep It Short and Simple)."
+  },
+
+  // Page 81
+  {
+    tag: "Sensory Perception Proportions",
+    q: "According to Haas and Ewing (1955), human attention and learning are acquired through the senses in what proportion?",
+    opts: [
+      "Sight: 87%, Hearing: 7%, Smell: 3.5%, Touch: 1.5%, Taste: 1.0%",
+      "Sight: 50%, Hearing: 30%, Touch: 10%, Smell: 5%, Taste: 5%",
+      "Sight: 70%, Hearing: 20%, Smell: 5%, Touch: 3%, Taste: 2%",
+      "Hearing: 87%, Sight: 7%, Touch: 3.5%, Smell: 1.5%, Taste: 1.0%"
+    ],
+    ans: 0,
+    exp: "Haas and Ewing established: Sight (87%), Hearing (7%), Smell (3.5%), Touch (1.5%), Taste (1.0%)."
+  },
+  {
+    tag: "SRF 2018 PYQ",
+    q: "'What a man hears he may doubt; what he sees he may also doubt; but what he does, he cannot doubt.' This quote is attributed to:",
+    opts: ["Dr. Seaman A. Knapp", "J. Paul Leagans", "Edgar Dale", "Benjamin Bloom"],
+    ans: 0,
+    exp: "Dr. Seaman A. Knapp coined this famous maxim on demonstration-based learning."
+  },
+  {
+    tag: "Visual Learning Efficiency",
+    q: "By incorporating well-designed visual aids into instructional sessions, learning efficiency is enhanced by:",
+    opts: ["5-10%", "15-20%", "25-30%", "60-70%"],
+    ans: 2,
+    exp: "Using visual aids increases learning efficiency by 25% to 30%."
+  },
+  {
+    tag: "Projected Visual Aids",
+    q: "Which of the following aids is classified as a 'Projected Visual Aid'?",
+    opts: ["Chalkboard", "Flannel board", "Slides / Diascope and Filmstrip", "Flash cards"],
+    ans: 2,
+    exp: "Slides (Diascope), Filmstrips, OHP, and Epidiascopes are Projected Visual Aids."
+  },
+  {
+    tag: "Flannel Board Specifications",
+    q: "A display board covered with baize or wool cloth where cards backed with sandpaper or lint adhere when pressed is a:",
+    opts: ["Bulletin board", "Flannel board / Khaddar graph", "Peg board", "Magnetic board"],
+    ans: 1,
+    exp: "Flannel boards (Khaddar graphs) use flannel fabric and sandpaper-backed cards."
+  },
+
+  // Page 82
+  {
+    tag: "Bulletin Board Utility",
+    q: "A soft cork board used to pin up announcements, newspaper clippings, photographs, and event notices is a:",
+    opts: ["Bulletin board", "Flannel board", "Blackboard", "Roll-up board"],
+    ans: 0,
+    exp: "Bulletin boards are cork-backed boards used to post notices and event photos."
+  },
+  {
+    tag: "Display vs Presentation Visuals",
+    q: "Visuals projected or shown step-by-step alongside spoken explanations (such as Flash Cards or Slides) are categorized as:",
+    opts: ["Display Visuals", "Presentation Visuals", "Activity Aids", "Static Boards"],
+    ans: 1,
+    exp: "Visuals accompanied by synchronized verbal explanations are Presentation Visuals."
+  },
+  {
+    tag: "Classification of Non-Projected Aids",
+    q: "Models, Mock-ups, Specimens, and Dioramas are classified under which category of non-projected aids?",
+    opts: ["Graphic Aids", "Display Boards", "3-D (Three-Dimensional) Aids", "Audio Aids"],
+    ans: 2,
+    exp: "Models, mock-ups, specimens, and dioramas represent 3-Dimensional (3-D) Aids."
+  },
+
+  // Page 83
+  {
+    tag: "Generations of Media",
+    q: "Match the generation of instructional media with its examples:\n1. First Generation\n2. Second Generation\n3. Fourth Generation",
+    opts: [
+      "1-Handmade charts/models; 2-Printed/illustrated texts; 3-Television/Computers",
+      "1-Television; 2-Handmade charts; 3-Photographs",
+      "1-Printed books; 2-Digital labs; 3-Specimens",
+      "1-Radio; 2-OHP; 3-Chalkboard"
+    ],
+    ans: 0,
+    exp: "1st gen: handmade visuals; 2nd gen: print media; 3rd gen: slides/radio; 4th gen: TV/computers."
+  },
+  {
+    tag: "Public Address System",
+    q: "A standard Public Address (PA) System consists of which three essential hardware components?",
+    opts: [
+      "Microphone, Amplifier, and Loudspeaker",
+      "Radio, Transmitter, and Antenna",
+      "Recording head, Magnetic tape, and Speaker",
+      "Sensor, Screen, and Lens"
+    ],
+    ans: 0,
+    exp: "A PA system comprises a Microphone (input), Amplifier (processor), and Loudspeaker (output)."
+  },
+  {
+    tag: "Flag Method Mechanism",
+    q: "In the Flag Method (developed in Korea and adopted by ANGRAU), what color vinyl flag is placed in the field with a written recommendation when the farmer is absent?",
+    opts: ["Black", "Red (or Yellow)", "Blue", "White"],
+    ans: 1,
+    exp: "Red or Yellow vinyl flags bearing written advisories are placed in the field."
+  },
+
+  // Page 84
+  {
+    tag: "Chalkboard Standard Size",
+    q: "What is the standard dimensions recommended for a classroom or extension teaching chalkboard?",
+    opts: ["1m x 1.5m", "2m x 3m", "5m x 6m", "0.5m x 1m"],
+    ans: 2,
+    exp: "Standard blackboard dimensions are 5m x 6m."
+  },
+  {
+    tag: "NET 2020 PYQ",
+    q: "Which non-projected visual board is best suited for displaying brief announcements, short notices, and photographs in simple language?",
+    opts: ["Bulletin board", "Blackboard", "Flannel board", "Peg board"],
+    ans: 0,
+    exp: "Bulletin boards are designed to display notices, announcements, and activity photos."
+  },
+  {
+    tag: "SRF 2017 PYQ",
+    q: "An exact, objective visual recording of natural phenomena, specimens, or field practices is a:",
+    opts: ["Painting", "Photograph", "Cartoon", "Diagram"],
+    ans: 1,
+    exp: "A photograph provides an exact optical recording of natural subjects."
+  },
+  {
+    tag: "Flannel Graph Dimensions",
+    q: "What are the standard dimensions and background cloth colors for a Flannel Graph board?",
+    opts: [
+      "Size: 30\" x 40\" (75 x 100 cm); Colors: Dark Green and Blue",
+      "Size: 10\" x 15\"; Colors: White and Yellow",
+      "Size: 50\" x 70\"; Colors: Red and Black",
+      "Size: 12\" x 24\"; Colors: Grey and Pink"
+    ],
+    ans: 0,
+    exp: "Standard flannel graph boards measure 30\" x 40\" and use dark green or blue cloth."
+  },
+  {
+    tag: "NET 2016 & 2023 PYQ",
+    q: "What is the recommended number of cards in a set of Flash Cards for a single topic?",
+    opts: ["3 to 5 cards", "10 to 12 cards", "20 to 25 cards", "30 to 40 cards"],
+    ans: 1,
+    exp: "A flash card series should contain 10 to 12 cards (never exceeding 12)."
+  },
+  {
+    tag: "Flash Card Audience Limit",
+    q: "Flash Cards should NOT be used with audience gatherings exceeding how many people?",
+    opts: ["10 people", "30 people", "100 people", "500 people"],
+    ans: 1,
+    exp: "Flash cards are effective for small groups and should not be used with audiences over 30."
+  },
+  {
+    tag: "ARS NET 2015 PYQ",
+    q: "For a group of 30 to 50 persons, what should be the size of the Flash Cards?",
+    opts: ["10\" x 12\" (25 x 30 cm)", "15\" x 20\" (38 x 50 cm)", "5\" x 7\"", "20\" x 30\""],
+    ans: 1,
+    exp: "For audiences of 30-50 people, flash cards should measure 15\" x 20\"."
+  },
+  {
+    tag: "Flash Card Caption Rule",
+    q: "The written caption or subtitle on each flash card should be limited to:",
+    opts: ["1 to 2 words", "5 to 6 words", "15 to 20 words", "A complete paragraph"],
+    ans: 1,
+    exp: "Flash card captions must be concise, ideally 5 to 6 words."
+  },
+  {
+    tag: "Flip Chart Usage",
+    q: "Sheets arranged like a calendar and turned over in sequence while narrating a story constitute a Flip Chart. It is best suited for:",
+    opts: [
+      "Mass open-air rallies",
+      "Classroom and indoor training situations for groups under 30",
+      "Roadside awareness campaigns",
+      "Radio listeners"
+    ],
+    ans: 1,
+    exp: "Flip charts are designed for indoor group instruction with fewer than 30 participants."
+  },
+  {
+    tag: "SRF 2016 & 2019 PYQ",
+    q: "The 'ABC' formula of designing an effective Poster stands for:",
+    opts: [
+      "Attractive, Brief, and Clear",
+      "Accuracy, Brevity, and Clarity",
+      "Audience, Balance, and Color",
+      "Attention, Belief, and Conviction"
+    ],
+    ans: 0,
+    exp: "ABC of Posters = Attractive, Brief, and Clear. (Accuracy, Brevity, Clarity applies to journalism)."
+  },
+  {
+    tag: "NET 2016 PYQ",
+    q: "The headline caption of a poster should contain no more than how many words?",
+    opts: ["4 to 7 words (ideally not more than 5 words)", "10 to 15 words", "15 to 20 words", "At least 25 words"],
+    ans: 0,
+    exp: "Poster captions should be concise: 4 to 7 words (5 words is ideal)."
+  },
+  {
+    tag: "Letter Height for Distance",
+    q: "On an educational poster or chart, what is the minimum letter height required for viewers standing at a distance of 80 feet (25 meters)?",
+    opts: ["0.5 inches", "1.4 inches", "2.7 inches", "5.0 inches"],
+    ans: 2,
+    exp: "At 80 feet (25 meters), minimum letter height must be 2.7 inches."
+  },
+
+  // Page 85
+  {
+    tag: "Color Wheel Terminology (NET 2014)",
+    q: "The dominant spectral wave-band that distinguishes one color family from another on a color wheel is termed:",
+    opts: ["Chroma", "Hue", "Value", "Tint"],
+    ans: 1,
+    exp: "Hue refers to the dominant spectral color band."
+  },
+  {
+    tag: "Purity of Color",
+    q: "The purity, intensity, or saturation strength of a color is defined as:",
+    opts: ["Hue", "Chroma", "Value", "Shade"],
+    ans: 1,
+    exp: "Chroma measures the purity or saturation strength of a color."
+  },
+  {
+    tag: "Lightness or Darkness",
+    q: "The relative lightness or darkness of a color is termed:",
+    opts: ["Hue", "Value", "Chroma", "Contrast"],
+    ans: 1,
+    exp: "Value describes the lightness or darkness of a hue (White has the highest value)."
+  },
+  {
+    tag: "Color Symbolism: Blue (SRF 2015)",
+    q: "In graphic visual design, the color 'Blue' psychologically conveys:",
+    opts: ["Festive and urgent", "Cool, Melancholy, and Calm", "Danger and anger", "Warmth and ripeness"],
+    ans: 1,
+    exp: "Blue conveys coolness, calm, or melancholy."
+  },
+  {
+    tag: "Printing Pigments (SRF 2018)",
+    q: "The primary pigment colors used in commercial printing inks are:",
+    opts: [
+      "Red, Green, Blue (RGB)",
+      "Cyan, Magenta, Yellow (CMY/CMR)",
+      "Violet, Indigo, Green",
+      "Black, White, Grey"
+    ],
+    ans: 1,
+    exp: "Printing processes utilize Cyan, Magenta, Yellow (and Black) pigments."
+  },
+  {
+    tag: "Achromatic Colors",
+    q: "Colors that lack hue and saturation—specifically Black, White, and Grey—are termed:",
+    opts: ["Monochromatic", "Achromatic colors", "Complementary", "Analogous"],
+    ans: 1,
+    exp: "Black, white, and grey are classified as achromatic colors."
+  },
+  {
+    tag: "Chart vs Poster Timing",
+    q: "While a Poster is used at the Awareness stage, a Chart is primarily deployed at the:",
+    opts: ["Testing / Evaluation stage", "Interest stage", "Trial stage", "Action stage"],
+    ans: 0,
+    exp: "Posters create initial awareness; Charts organize detailed data for analysis and testing."
+  },
+
+  // Page 86
+  {
+    tag: "Line Graph Precision",
+    q: "Which type of graph is considered the most mathematically precise and accurate for showing continuous trends and variable relationships?",
+    opts: ["Bar graph", "Line graph", "Pictograph", "Pie chart"],
+    ans: 1,
+    exp: "Line graphs provide the highest precision for plotting continuous data and trends."
+  },
+  {
+    tag: "Pie Chart Utility (NET 2019)",
+    q: "A circular statistical graphic divided into proportional slices or sectors to illustrate fractional relationships is a:",
+    opts: ["Pie chart", "Bar graph", "Histogram", "Flow chart"],
+    ans: 0,
+    exp: "Pie charts illustrate proportions and fractional breakdowns of a whole."
+  },
+  {
+    tag: "Specimen Defined",
+    q: "A real object or organism taken out of its natural habitat to represent its entire class is a:",
+    opts: ["Model", "Specimen", "Mock-up", "Diorama"],
+    ans: 1,
+    exp: "A specimen is an authentic sample extracted from nature to represent a class."
+  },
+  {
+    tag: "Cutaway Model",
+    q: "A physical model that reveals internal mechanisms to demonstrate how complex components function (e.g., inside an engine or plant cell) is a:",
+    opts: ["Scale model", "Simplified model", "Cutaway or cross-sectional model", "Solid cast"],
+    ans: 2,
+    exp: "Cutaway or cross-sectional models expose internal structures."
+  },
+  {
+    tag: "Mock-Up Defined",
+    q: "A recognizable full-scale or working imitation of an original device designed for training manipulation is termed a:",
+    opts: ["Mock-up", "Scale model", "Specimen", "Diorama"],
+    ans: 0,
+    exp: "A working imitation built for operational practice is called a Mock-up."
+  },
+  {
+    tag: "SRF 2018 PYQ: Diorama",
+    q: "A three-dimensional scenic representation combining miniature models, real specimens, and painted backgrounds to recreate reality is a:",
+    opts: ["Translide", "Diorama", "Epidiascope", "Stereograph"],
+    ans: 1,
+    exp: "A Diorama is a 3-D scenic representation built with models, specimens, and backdrops."
+  },
+  {
+    tag: "Translide",
+    q: "A large transparent color photograph displayed by illuminating it with a rear light source is a:",
+    opts: ["Slide", "Translide", "Filmstrip", "Microfiche"],
+    ans: 1,
+    exp: "Translices are large illuminated photographic transparencies."
+  },
+  {
+    tag: "Slide Projection Mounting",
+    q: "When loading slides into a projector (Diascope), how must the slide be oriented in the carrier?",
+    opts: ["Right side up", "Inverted (upside down and facing the light)", "Sideways at 90 degrees", "Tilted at 45 degrees"],
+    ans: 1,
+    exp: "Slides must be inserted inverted so that optical lenses project them right side up on the screen."
+  },
+  {
+    tag: "Standard Slide Format",
+    q: "What is the standard mounting dimension of slides widely used in agricultural extension programs?",
+    opts: ["2\" x 2\" (35 mm film format)", "4\" x 5\"", "1\" x 1\"", "3\" x 4\""],
+    ans: 0,
+    exp: "Standard slides measure 2\" x 2\" (housing 35 mm transparencies)."
+  },
+  {
+    tag: "Filmstrip Specifications",
+    q: "A continuous roll of 35 mm film carrying a sequence of 30 to 60 related frames for step-by-step projection is a:",
+    opts: ["Filmstrip", "Motion picture", "Microfilm", "Cine loop"],
+    ans: 0,
+    exp: "A Filmstrip carries 30 to 60 frames arranged sequentially along a single 35 mm strip."
+  },
+
+  // Page 87
+  {
+    tag: "SRF 2021 PYQ: Opaque Projector",
+    q: "The only projection equipment that projects flat, opaque materials (book pages, coins, plant leaves) directly via reflection without needing transparencies is the:",
+    opts: ["Overhead Projector (OHP)", "Epidiascope / Opaque Projector (Episcope)", "Slide Projector", "LCD Projector"],
+    ans: 1,
+    exp: "The Epidiascope (or Episcope/Opaque projector) projects opaque items using reflected light."
+  },
+  {
+    tag: "NET 2019 PYQ: OHP",
+    q: "Overhead Projector (OHP), which projects images over the speaker's shoulder onto a screen in a lit room, is also known as the:",
+    opts: ["Electronic Chalkboard", "Diascope", "Microprojector", "Episcope"],
+    ans: 0,
+    exp: "The Overhead Projector (OHP) is commonly referred to as the Electronic Chalkboard."
+  },
+  {
+    tag: "Rule of 6 for OHP",
+    q: "The standard 'Rule of 6' for designing OHP transparencies recommends:",
+    opts: [
+      "6 lines per sheet, 6 words per line, 6 mm letter height, and 6 cm margin",
+      "6 colors, 6 slides, 6 images, and 6 paragraphs",
+      "6 minutes per transparency, 6 speakers, and 6 bullet points",
+      "6 slides per topic, 6 fonts, and 6 citations"
+    ],
+    ans: 0,
+    exp: "The Rule of 6: 6 lines/sheet, 6 words/line, 6 mm minimum letter height, and 6 cm margins."
+  },
+  {
+    tag: "Projection Screen Types",
+    q: "Which projection screen is recommended for rooms that cannot be darkened effectively?",
+    opts: ["Matte screen", "Beaded screen", "Lenticular screen", "Aluminum screen"],
+    ans: 2,
+    exp: "Lenticular screens (50-degree viewing angle) maintain image contrast in partially lit rooms."
+  },
+  {
+    tag: "Viewing Angles of Screens",
+    q: "What are the viewing angles for Beaded, Matte, and Lenticular projection screens respectively?",
+    opts: [
+      "Beaded: 20°, Matte: 30°, Lenticular: 50°",
+      "Beaded: 50°, Matte: 30°, Lenticular: 20°",
+      "Beaded: 90°, Matte: 45°, Lenticular: 15°",
+      "Beaded: 10°, Matte: 20°, Lenticular: 30°"
+    ],
+    ans: 0,
+    exp: "Beaded screens use 20°, Matte screens use 30°, and Lenticular screens provide 50° viewing angles."
+  },
+  {
+    tag: "NET 2019 PYQ: Movie Film Sizes",
+    q: "Which motion picture film width was historically used for domestic and home filming, compared to 16 mm for educational movies?",
+    opts: ["8 mm", "16 mm", "35 mm", "70 mm"],
+    ans: 0,
+    exp: "8 mm film was standard for domestic use, while 16 mm was used for educational extension films."
+  },
+  {
+    tag: "Camera Sensor Types (SRF 2019)",
+    q: "What are the two primary solid-state image sensor types used in modern Digital SLR cameras?",
+    opts: ["CCD and CMOS", "CRT and LCD", "LED and OLED", "VCD and DVD"],
+    ans: 0,
+    exp: "Digital cameras employ CCD (Charge Coupled Device) or CMOS sensors."
+  },
+
+  // Page 88
+  {
+    tag: "COIK Fallacy (Edgar Dale)",
+    q: "What does Edgar Dale's audio-visual communication term 'COIK Fallacy' stand for?",
+    opts: ["Clear Only If Known", "Concept Originated In Knowledge", "Cognitive Order In Kinetics", "Communication Output In Kinetics"],
+    ans: 0,
+    exp: "COIK Fallacy stands for 'Clear Only If Known'."
+  },
+  {
+    tag: "DVD Reading Laser (SRF 2019)",
+    q: "Which color laser beam is used to read data pits stored on a standard DVD disc?",
+    opts: ["Blue laser", "Red laser", "Green laser", "Infrared laser"],
+    ans: 1,
+    exp: "Standard DVDs use a 650 nm Red laser (Blu-ray uses violet-blue lasers)."
+  },
+  {
+    tag: "Screen Height Setup",
+    q: "When installing a projection screen in a lecture hall, the bottom of the screen should be positioned no lower than:",
+    opts: ["0.5 meters from the floor", "1.2 meters from the floor", "2.5 meters from the floor", "Flat on the floor"],
+    ans: 1,
+    exp: "The bottom edge of a screen must sit at least 1.2 meters above the floor for audience sightlines."
+  },
+  {
+    tag: "Edgar Dale LAP Linkage",
+    q: "Edgar Dale's Cone of Experience links which three educational parameters?",
+    opts: [
+      "Learning, Activity, and Participant Involvement (LAP)",
+      "Lecturing, Assessing, and Publishing",
+      "Listening, Auditing, and Practicing",
+      "Literacy, Attitude, and Performance"
+    ],
+    ans: 0,
+    exp: "Dale's Cone illustrates the linkage between Learning, Activity, and Participant Involvement (LAP)."
+  },
+  {
+    tag: "Dale Retention Rates",
+    q: "According to the modified Cone of Experience (Sheal, 1989), people generally retain what percentage of what they 'Read' versus what they 'Say and Do'?",
+    opts: [
+      "10% of what they read; 90% of what they say and do",
+      "50% of what they read; 50% of what they say and do",
+      "30% of what they read; 70% of what they say and do",
+      "5% of what they read; 100% of what they say and do"
+    ],
+    ans: 0,
+    exp: "Learners retain 10% of what they read and 90% of what they actively say and do."
+  },
+  {
+    tag: "ARS NET 2017 PYQ: Eye Movement",
+    q: "When scanning an educational poster or visual layout, the human eye naturally moves in which pattern?",
+    opts: ["Inverted U pattern", "Z-like pattern", "Circular clockwise pattern", "Vertical upward line"],
+    ans: 1,
+    exp: "Eye tracking follows a natural 'Z' scanning pattern across visual media."
+  },
+  {
+    tag: "SRF 2019 PYQ: Optical Center",
+    q: "Where does the 'Optical Center' of a printed layout or poster visually sit relative to the physical page?",
+    opts: [
+      "Exact geometric center (1/2 from top)",
+      "3/8th distance from the top (or 5/8th from the bottom)",
+      "At the extreme bottom right corner",
+      "1/4th distance from the bottom"
+    ],
+    ans: 1,
+    exp: "The optical center sits roughly 3/8th from the top of the page (5/8th from the bottom)."
+  },
+  {
+    tag: "Keystone Distortion Effect",
+    q: "The trapezoidal distortion where projected images appear wider at the top because the projector is tilted upward relative to the screen is the:",
+    opts: ["Parallax error", "Keystone effect", "Chromatic aberration", "Spherical flare"],
+    ans: 1,
+    exp: "Projecting at an angle produces trapezoidal Keystoning."
+  },
+
+  // Page 89-91
+  {
+    tag: "Viewing Distance Limit (NET 2020)",
+    q: "Under normal optical conditions, a 1-inch (2.5 cm) high letter or object can be seen clearly up to a maximum distance of:",
+    opts: ["10 feet", "20 feet", "36 feet", "80 feet"],
+    ans: 2,
+    exp: "A 1-inch character remains legible up to approximately 36 feet."
+  },
+  {
+    tag: "Video Production Shots (NET 2016)",
+    q: "In video recording, which camera shot is used to highlight emotions, dramatic facial expressions, and create mood?",
+    opts: ["Long shot", "Mid shot", "Close-up shot", "Aerial panning shot"],
+    ans: 2,
+    exp: "Close-up shots capture facial expressions, emotional tone, and fine detail."
+  },
+  {
+    tag: "Video Production Stages (NET 2016)",
+    q: "Video editing, sound mixing, and color grading belong to which phase of video production?",
+    opts: ["Pre-production", "Production", "Post-production", "Distribution planning"],
+    ans: 2,
+    exp: "Editing, visual effects, and audio mixing occur during Post-production."
+  },
+  {
+    tag: "ICAR SRF 2020 Scenario Question",
+    q: "As a newly appointed Agricultural Officer tasked with 'gaining first-hand knowledge, building goodwill, and inspiring confidence' among local farmers, which method is most effective?",
+    opts: ["Radio broadcast", "Distributing leaflets", "Farm and Home Visit", "Putting up posters"],
+    ans: 2,
+    exp: "Farm and Home visits build direct rapport, first-hand insight, and personal trust."
+  },
+  {
+    tag: "Combination for Decision Stage (SRF 2020)",
+    q: "To promote a new crop practice at the decision stage of adoption, which combination of extension methods is most effective?",
+    opts: [
+      "Radio talk alone",
+      "Field Day + Result/Method Demonstration + Extension Literature",
+      "A single billboard display",
+      "Mass cinema show"
+    ],
+    ans: 1,
+    exp: "Field Days, Demonstrations, and printed literature together support the Decision stage."
+  },
+  {
+    tag: "ICAR SRF 2022 Assertion & Reason",
+    q: "Statement A: Experimental demonstrations evaluate the effectiveness of an innovation under field conditions.\nStatement B: Exemplary demonstrations facilitate the diffusion of proven, worthy technologies.\nChoose the correct verdict:",
+    opts: [
+      "Both A and B are correct",
+      "A is correct but B is incorrect",
+      "A is incorrect but B is correct",
+      "Both A and B are incorrect"
+    ],
+    ans: 0,
+    exp: "Both statements are correct: experimental demos assess efficacy; exemplary demos promote wider diffusion."
+  },
+  {
+    tag: "Extension Method Pairing Matrix",
+    q: "Match the extension objectives with their most suitable teaching method:\n1. Imparting physical procedural skills\n2. Proving relative value of a new practice over an existing one\n3. Rapid community-wide crisis alert",
+    opts: [
+      "1-Method Demonstration; 2-Result Demonstration; 3-Mass Media (Radio/TV/PAS)",
+      "1-Result Demo; 2-Method Demo; 3-Circular Letter",
+      "1-Leaflet; 2-Field Day; 3-Personal Letter",
+      "1-Group Discussion; 2-Poster; 3-Farm Clinic"
+    ],
+    ans: 0,
+    exp: "Method demo teaches skill; Result demo demonstrates relative value; Mass media handles crisis communication."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You have mastered Extension Teaching Methods and Audio-Visual Aids.";
+  else if (pct >= 70) assessment = "Good effort! Revise the specifications of print media and projection hardware.";
+  else assessment = "Recommended to review Chapter 4 thoroughly and retake the test.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

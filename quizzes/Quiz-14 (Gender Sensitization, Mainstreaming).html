@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 13 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 13: Gender Sensitization, Analysis & Women Empowerment</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 376
+  {
+    tag: "ARS NET 2017 & SRF 2020: Sex vs Gender",
+    q: "While 'Sex' refers to the biological and physical differences between males and females, 'Gender' is defined as:",
+    opts: [
+      "Socially constructed roles, responsibilities, and socio-cultural differences assigned to men and women",
+      "Chromosomal configurations determined at birth",
+      "Biological reproductive organs",
+      "A permanent, unchangeable physical attribute"
+    ],
+    ans: 0,
+    exp: "Sex is biological and permanent, whereas Gender is socially constructed, learned, and dynamic over time."
+  },
+  {
+    tag: "SRF 2019 PYQ: Ann Oakley",
+    q: "The term 'Gender' was first popularized in sociological discourse to distinguish social roles from biological sex by:",
+    opts: ["Ann Oakley", "Caroline Moser", "Naila Kabeer", "Bina Agarwal"],
+    ans: 0,
+    exp: "British sociologist Ann Oakley (1972) pioneered the sociological use of 'gender'."
+  },
+  {
+    tag: "SRF 2022 PYQ: John Money (1955)",
+    q: "Who was the first researcher to introduce the terminological distinction between biological sex and gender roles in 1955?",
+    opts: ["John Money", "Ann Oakley", "David Werner", "Sarah Longwe"],
+    ans: 0,
+    exp: "Psychologist John Money (1955) first utilized the term gender to distinguish behavioral roles from biological sex."
+  },
+  {
+    tag: "Nature of Gender",
+    q: "In sociological analysis, Gender is characterized as being:",
+    opts: [
+      "Dynamic, socio-culturally learned, and subject to change over time",
+      "Permanent and identical across all cultures",
+      "Determined entirely by XX and XY chromosomes",
+      "Exclusively focused on women while excluding men"
+    ],
+    ans: 0,
+    exp: "Gender is a dynamic, socio-culturally constructed and learned concept that evolves across societies."
+  },
+  {
+    tag: "Gender Empowerment Measure (GEM)",
+    q: "According to the United Nations, the Gender Empowerment Measure (GEM) compares the position of women across nations based on:",
+    opts: [
+      "Share of parliamentary seats, administrative/managerial positions, and earned income ratio",
+      "Total fertility rate and infant mortality only",
+      "Agricultural land holdings exclusively",
+      "Total food consumption per household"
+    ],
+    ans: 0,
+    exp: "GEM measures female political participation, economic decision-making power, and income share."
+  },
+
+  // Page 377
+  {
+    tag: "NET 2018 & SRF 2016: Gender Sensitization",
+    q: "The process of modifying stereotype mindsets that believe men and women are unequal, and raising awareness of power relations, is:",
+    opts: ["Gender Sensitization", "Gender Blindness", "Gender Socialization", "Gender Division of Labor"],
+    ans: 0,
+    exp: "Gender Sensitization transforms entrenched stereotypes and educates on equal opportunities and power relations."
+  },
+  {
+    tag: "SRF 2016 & NET 2016: Gender Mainstreaming",
+    q: "The strategy of integrating gender perspectives and women's/men's concerns into all stages of policies, programs, and resource allocations is:",
+    opts: ["Gender Mainstreaming", "Gender Bias", "Gender Typing", "Affirmative Exclusion"],
+    ans: 0,
+    exp: "Gender Mainstreaming systematically embeds gender perspectives across all organizational decision-making."
+  },
+  {
+    tag: "Ultimate Goal of Mainstreaming",
+    q: "What is recognized as the ultimate, overarching goal of Gender Mainstreaming?",
+    opts: ["Gender Equality", "Gender Segregation", "Female Superiority", "Complete Elimination of Line Agencies"],
+    ans: 0,
+    exp: "The ultimate objective of gender mainstreaming strategies is to achieve substantive Gender Equality."
+  },
+  {
+    tag: "NET 2013 PYQ: Gender Analysis",
+    q: "Gender Analysis investigates women's and men's activities, conditions, needs, and access to/control over resources, considering:",
+    opts: ["Both Equity and Equality", "Only Equality", "Only Production Costs", "Purely Biological Fertility"],
+    ans: 0,
+    exp: "Gender analysis comprehensively examines both gender equity (fairness) and gender equality."
+  },
+  {
+    tag: "NET 2016 PYQ: Gender Budgeting",
+    q: "The application of gender mainstreaming within budgetary processes to assess and restructure revenues and expenditures is:",
+    opts: ["Gender Budgeting", "Zero-Based Budgeting", "Performance Budgeting", "Fiscal Decentralization"],
+    ans: 0,
+    exp: "Gender Budgeting evaluates and restructures fiscal budgets to promote gender equality."
+  },
+  {
+    tag: "Gender Blindness",
+    q: "The failure of planners to recognize that gender is an essential determinant of social outcomes and project impacts is termed:",
+    opts: ["Gender Blindness", "Gender Awareness", "Gender Mainstreaming", "Gender Sensitivity"],
+    ans: 0,
+    exp: "Gender Blindness fails to identify how distinct gender roles shape development outcomes."
+  },
+  {
+    tag: "Gender Indicators",
+    q: "Quantitative or qualitative measures designed to evaluate changes in the relative status or disparities between men and women over time are:",
+    opts: ["Gender Indicators", "Gender Targets", "Gender Roles", "Gender Stereotypes"],
+    ans: 0,
+    exp: "Gender indicators benchmark changes in disparities, access to resources, and empowerment levels."
+  },
+
+  // Page 378
+  {
+    tag: "ARS NET 2017 PYQ: Gender Discrimination",
+    q: "Prejudicial or unfavorable treatment of an individual based on their sex or gender stereotypes is termed:",
+    opts: ["Gender Discrimination (Sexism)", "Gender Neutrality", "Gender Mainstreaming", "Gender Parity"],
+    ans: 0,
+    exp: "Unfair or prejudicial treatment based on gender stereotypes constitutes Gender Discrimination."
+  },
+  {
+    tag: "SRF 2019 PYQ: Gender Equity vs Equality",
+    q: "While Gender Equality implies equal rights and opportunities, Gender Equity entails:",
+    opts: [
+      "The provision of fairness and justice in the distribution of benefits, roles, and resources to lead to equality",
+      "Treating men and women identically regardless of unequal starting conditions",
+      "Denying resources to men",
+      "Complete biological equivalence"
+    ],
+    ans: 0,
+    exp: "Equity provides fair, compensatory measures addressing historical disadvantages to reach genuine equality."
+  },
+  {
+    tag: "Gender Parity Index (GPI)",
+    q: "The Gender Parity Index (GPI) is a socio-economic metric primarily used to calculate:",
+    opts: [
+      "Relative female-to-male access to and participation in educational levels",
+      "Tractor usage on farms",
+      "Fertilizer application rates",
+      "Television viewing hours"
+    ],
+    ans: 0,
+    exp: "GPI assesses female-to-male ratios in education enrollment and attainment."
+  },
+  {
+    tag: "SRF 2018 PYQ: Empowerment Definition",
+    q: "An active social process enabling individuals to gain self-determination, realize identity, challenge oppression, and exercise decision-making is:",
+    opts: ["Empowerment", "Socialization", "Induction", "Internalization"],
+    ans: 0,
+    exp: "Empowerment enables marginalized individuals to claim rights, build capacity, and direct their lives."
+  },
+  {
+    tag: "Glass Ceiling",
+    q: "The unseen, institutional barriers that prevent qualified women from advancing to top executive or leadership positions are termed the:",
+    opts: ["Glass Ceiling", "Glass Escalator", "Sticky Floor", "Velvet Ghetto"],
+    ans: 0,
+    exp: "The 'Glass Ceiling' refers to invisible structural barriers blocking female upward mobility in corporate hierarchies."
+  },
+  {
+    tag: "Glass Escalator",
+    q: "The phenomenon where men who enter female-dominated professions (e.g., nursing, teaching) are promoted disproportionately fast to top administrative jobs is the:",
+    opts: ["Glass Escalator", "Glass Ceiling", "Glass Wall", "Gender Typing"],
+    ans: 0,
+    exp: "The 'Glass Escalator' describes structural advantages accelerating men's promotion in female-dominated fields."
+  },
+  {
+    tag: "Gender Typing",
+    q: "Viewing certain occupational roles as inherently 'masculine' or 'feminine' (e.g., mechanical plowing for men, transplanting for women) is called:",
+    opts: ["Gender Typing", "Gender Mainstreaming", "Gender Equality", "Gender Budgeting"],
+    ans: 0,
+    exp: "Gender typing associates specific occupations or tasks with a particular gender."
+  },
+
+  // Page 379
+  {
+    tag: "ARS NET 2021 PYQ: Gender Socialization",
+    q: "The lifelong process of internalizing gender norms, roles, and behavioral expectations through family, peers, and media is:",
+    opts: ["Gender Socialization", "Gender Analysis", "Gender Auditing", "Gender Budgeting"],
+    ans: 0,
+    exp: "Gender Socialization teaches and reinforces socio-cultural expectations associated with one's assigned sex."
+  },
+  {
+    tag: "NET 2019 PYQ: Gender Gap",
+    q: "The measurable quantitative disparity between women and men in education, health, income, and leadership is termed the:",
+    opts: ["Gender Gap", "Gender Blindness", "Gender Stereotype", "Gender Balance"],
+    ans: 0,
+    exp: "The Gender Gap quantifies systemic disparities between males and females across societal metrics."
+  },
+  {
+    tag: "Sex-Disaggregated Data",
+    q: "Why must empirical field data in extension be collected as 'Sex-Disaggregated' rather than 'Gender-Disaggregated' data?",
+    opts: [
+      "Because individuals are counted by biological category (male/female), whereas gender reflects social behavior",
+      "Because computers cannot process gender words",
+      "Because gender is illegal in statistics",
+      "Because census enumerators only interview men"
+    ],
+    ans: 0,
+    exp: "Statistical enumeration records biological sex (male/female), whereas gender analysis interprets those counts socially."
+  },
+
+  // Page 380-381
+  {
+    tag: "Women in Development (WID)",
+    q: "The 'Women in Development' (WID) approach, emerging in the 1970s, was grounded theoretically in:",
+    opts: [
+      "Modernization Theory (seeking to integrate women into existing economic development)",
+      "Dependency Theory",
+      "Radical Feminist Socialism",
+      "Classical Mercantilism"
+    ],
+    ans: 0,
+    exp: "WID aligned with modernization theory, attempting to integrate women into existing economic structures."
+  },
+  {
+    tag: "Critique of WID",
+    q: "A primary structural failure and criticism of early Women in Development (WID) projects was that they:",
+    opts: [
+      "Added to women's total workload without altering unequal patriarchal power structures",
+      "Completely excluded women from funding",
+      "Forced men to abandon farm management",
+      "Refused to purchase seed materials"
+    ],
+    ans: 0,
+    exp: "WID treated women in isolation, often creating income projects that merely increased their work burden."
+  },
+  {
+    tag: "Women and Development (WAD)",
+    q: "The 'Women and Development' (WAD) approach arose as a neo-Marxist critique of modernization theory grounded in:",
+    opts: ["Dependency Theory", "Classical Economics", "Human Capital Theory", "Behaviorism"],
+    ans: 0,
+    exp: "WAD was rooted in Dependency Theory, focusing on the structural relationship between women and global capital."
+  },
+  {
+    tag: "Gender and Development (GAD)",
+    q: "The 'Gender and Development' (GAD) approach, developed in the 1980s, shifted the conceptual paradigm by focusing on:",
+    opts: [
+      "The socially constructed relations between men and women and challenging patriarchal power structures",
+      "Exclusively designing small sewing projects for isolated women",
+      "Distributing subsidized cooking stoves only",
+      "Ignoring male participation entirely"
+    ],
+    ans: 0,
+    exp: "GAD examines unequal power relations between men and women rather than treating women as an isolated category."
+  },
+  {
+    tag: "Women-Led Development (WLD)",
+    q: "The most recent policy paradigm shift adopted by the Government of India in 2019 transitions the focus from 'Women's Development' to:",
+    opts: [
+      "Women-Led Development (WLD)",
+      "Welfare-Based Assistance",
+      "Passive Protective Relocation",
+      "Charity-Driven Aid"
+    ],
+    ans: 0,
+    exp: "Women-Led Development positions women as active architects and leaders of development initiatives."
+  },
+
+  // Page 382
+  {
+    tag: "Four Dimensions of Gender",
+    q: "The concept of 'Gender' spans four analytical dimensions: Sociological concept, Analytical method, Operational strategy, and:",
+    opts: [
+      "Development Approach (centered on equality and empowerment)",
+      "Biological taxonomy",
+      "Chemical structure",
+      "Mechanical engineering"
+    ],
+    ans: 0,
+    exp: "Gender functions as a sociological concept, development approach, analytical method, and operational strategy."
+  },
+  {
+    tag: "Self-Employed Women Farmers Share",
+    q: "What percentage of India's self-employed agricultural cultivators and farmers are women?",
+    opts: ["48%", "10%", "5%", "85%"],
+    ans: 0,
+    exp: "Women constitute approximately 48% of self-employed farmers in India."
+  },
+  {
+    tag: "Female Agricultural Dependence",
+    q: "In rural India, what percentage of economically active women depend directly on agriculture for their livelihood?",
+    opts: ["84%", "25%", "50%", "10%"],
+    ans: 0,
+    exp: "Around 84% of economically active rural women depend directly on agriculture for livelihood support."
+  },
+  {
+    tag: "MKSP Inception",
+    q: "Farm women in India were formally recognized with the legal identity of 'Kisan' through the launch of MKSP in which year?",
+    opts: ["2010-11", "2000-01", "1991-92", "2018-19"],
+    ans: 0,
+    exp: "Mahila Kisan Sashaktikaran Pariyojana (MKSP) was launched in 2010-11 to empower women as farmers."
+  },
+  {
+    tag: "Land Ownership Disparity",
+    q: "According to global surveys by the FAO, what percentage of agricultural land is owned by women worldwide?",
+    opts: ["Only 2%", "50%", "25%", "40%"],
+    ans: 0,
+    exp: "Globally, women hold documented ownership of barely 2% of agricultural land."
+  },
+  {
+    tag: "Agricultural Credit Share",
+    q: "According to FAO reports, female farmers receive what percentage of total agricultural credit globally?",
+    opts: ["Only 1%", "20%", "35%", "50%"],
+    ans: 0,
+    exp: "Women farmers receive approximately 1% of total global agricultural credit."
+  },
+  {
+    tag: "NET 2016 PYQ: Extension Resources Share",
+    q: "What percentage of worldwide agricultural extension resources and advisory services are directed specifically toward women farmers?",
+    opts: ["5%", "50%", "25%", "40%"],
+    ans: 0,
+    exp: "Worldwide, only about 5% of agricultural extension services reach female farmers."
+  },
+  {
+    tag: "NET 2016 PYQ: Women Extension Workers",
+    q: "Globally, women constitute what percentage of professional agricultural extension field agents?",
+    opts: ["15%", "50%", "30%", "2%"],
+    ans: 0,
+    exp: "Only about 15% of the global agricultural extension workforce are women."
+  },
+  {
+    tag: "Yield Potential of Equal Access",
+    q: "According to the FAO State of Food and Agriculture report, providing women farmers with equal access to inputs and training could raise farm yields by:",
+    opts: [
+      "20% to 30% (raising developing country farm output by 2.5% to 4%)",
+      "5% to 10%",
+      "80% to 90%",
+      "Zero yield difference"
+    ],
+    ans: 0,
+    exp: "Equalizing resource access could raise women's yields by 20-30% and expand national output by 2.5-4%."
+  },
+
+  // Page 383
+  {
+    tag: "NET 2013 & 2016: Global Farm Workforce",
+    q: "Women constitute what proportion of the agricultural workforce and food producers globally?",
+    opts: ["Two-thirds (66%)", "One-tenth (10%)", "One-fourth (25%)", "Ninety-five percent (95%)"],
+    ans: 0,
+    exp: "Women make up approximately two-thirds (66%) of the global agricultural workforce."
+  },
+  {
+    tag: "Average Farm Contribution in India",
+    q: "In overall Indian agricultural farm production, women's average labor contribution is estimated at:",
+    opts: ["55% to 66%", "10% to 15%", "25% to 30%", "85% to 95%"],
+    ans: 0,
+    exp: "Studies estimate women's contribution to Indian farm production at 55% to 66%."
+  },
+  {
+    tag: "Himalayan Labor Disparity",
+    q: "In the Indian Central Himalayas, on a one-hectare farm per annum, while a man works 1,212 hours, a woman works:",
+    opts: ["3,485 hours", "500 hours", "1,212 hours", "800 hours"],
+    ans: 0,
+    exp: "Himalayan farm women contribute approximately 3,485 hours annually compared to 1,212 hours by men."
+  },
+  {
+    tag: "Unpaid Domestic Work Multiple",
+    q: "According to NITI Aayog data, women in India spend how many times more time than men on unpaid domestic chores?",
+    opts: ["9.8 times more", "2 times more", "Equal time", "20 times more"],
+    ans: 0,
+    exp: "Indian women spend roughly 9.8 times more hours on unpaid domestic care work than men."
+  },
+  {
+    tag: "SRF 2022 PYQ: Female Operational Holders",
+    q: "According to the National Agriculture Census 2015-16, what is the percentage share of female operational landholders in India?",
+    opts: ["13.96%", "33.33%", "5.50%", "25.00%"],
+    ans: 0,
+    exp: "Female operational landholders account for 13.96% of holdings under the 2015-16 Census."
+  },
+  {
+    tag: "Highest Female Operational Holders",
+    q: "Which Indian state records the highest absolute number of female operational landholders (over 25.6 lakh)?",
+    opts: ["Andhra Pradesh", "Uttar Pradesh", "Punjab", "Rajasthan"],
+    ans: 0,
+    exp: "Andhra Pradesh records the largest absolute number of female operational holders."
+  },
+
+  // Page 384
+  {
+    tag: "Crop-Wise Participation",
+    q: "Among major commercial and plantation crops, women's labor participation rate is highest in:",
+    opts: ["Tea plantations (47%) and Cotton (46.8%)", "Sugarcane", "Wheat plowing", "Mechanized harvesting"],
+    ans: 0,
+    exp: "Women contribute heavily to tea picking (47%) and manual cotton harvesting (46.8%)."
+  },
+  {
+    tag: "Gender Wage Disparity",
+    q: "On average across rural Indian agricultural tasks, women earn what proportion of male daily wages for identical work?",
+    opts: ["70% of men's wages", "100% of men's wages", "95% of men's wages", "30% of men's wages"],
+    ans: 0,
+    exp: "Agricultural wage disparities see female laborers earning roughly 70% of prevailing male wages."
+  },
+  {
+    tag: "Weeding Labor Share",
+    q: "What percentage of agricultural hand weeding operations across India are carried out by women?",
+    opts: ["75% to 90%", "20%", "50%", "10%"],
+    ans: 0,
+    exp: "Manual hand weeding is predominantly female labor, accounting for 75% to 90% of operation hours."
+  },
+  {
+    tag: "Dairying & Livestock Labor",
+    q: "In smallholder livestock management, women provide what percentage of total labor for feeding, milking, and shed cleaning?",
+    opts: ["60% to 80%", "10% to 20%", "30%", "5%"],
+    ans: 0,
+    exp: "Women provide 60% to 80% of routine livestock care labor (milking, feeding, cleaning)."
+  },
+  {
+    tag: "ARS 2015 & 2016: Livestock Decision Disparity",
+    q: "While women handle daily feeding and care of dairy animals, decisions regarding commercial purchase, selling, and marketing of animals are taken by:",
+    opts: ["Men", "Women alone", "Local veterinarians", "Gram Pradhans"],
+    ans: 0,
+    exp: "Commercial transactions and marketing decisions in livestock are predominantly controlled by men."
+  },
+
+  // Page 385
+  {
+    tag: "Rice Cultivation Operations",
+    q: "In wetland rice cultivation, women's labor participation reaches 89-93% in which arduous field operation?",
+    opts: ["Manual transplanting", "Tractor plowing", "Canal sluice opening", "Combine harvester driving"],
+    ans: 0,
+    exp: "Paddy seedling transplanting is carried out almost entirely by female labor (89-93%)."
+  },
+  {
+    tag: "Ester Boserup's Benchmark (1970)",
+    q: "The pioneering Danish economist who first systematically analyzed women's economic role and agricultural labor in economic development (1970) was:",
+    opts: ["Ester Boserup", "Barbara Ward", "Naila Kabeer", "Caroline Moser"],
+    ans: 0,
+    exp: "Ester Boserup published 'Woman's Role in Economic Development' in 1970."
+  },
+
+  // Page 386-388
+  {
+    tag: "Income Impact on Child Health",
+    q: "Development economics research shows that an increase of $10 in a rural woman's income achieves the same child health/nutrition improvements as a male income rise of:",
+    opts: ["$110", "$10", "$20", "$50"],
+    ans: 0,
+    exp: "A $10 gain in female income impacts child nutrition as effectively as an $110 increase in male income."
+  },
+  {
+    tag: "Fuel & Water Gathering Load",
+    q: "Rural women transporting domestic fuel wood and water walk miles carrying an average annual burden of:",
+    opts: [
+      "Over 80 tons per year (compared to 10 tons carried by men)",
+      "1 ton per year",
+      "Equal to men",
+      "5 tons per year"
+    ],
+    ans: 0,
+    exp: "Rural women haul over 80 tons of fuel, water, and produce annually over long walking distances."
+  },
+
+  // Page 389
+  {
+    tag: "NET 2019 PYQ: Geert Hofstede's Taxonomy",
+    q: "According to Geert Hofstede's cultural dimensions, a 'Feminine Culture/Society' is characterized by:",
+    opts: [
+      "Fluid gender roles where both men and women value relationships, nurturing, quality of life, and social equality",
+      "Men asserting physical dominance and aggressive material competition",
+      "Banning men from participating in government",
+      "Strict legal segregation of gendered work"
+    ],
+    ans: 0,
+    exp: "Hofstede defines feminine societies by fluid gender roles, caring values, and social equity for both sexes."
+  },
+  {
+    tag: "Masculine Culture Characteristics",
+    q: "In Hofstede's framework, a 'Masculine Culture' socializes men to be:",
+    opts: [
+      "Assertive, competitive, task-oriented, and focused on material success",
+      "Submissive and nurturing",
+      "Passive followers",
+      "Purely community caregivers"
+    ],
+    ans: 0,
+    exp: "Masculine cultures emphasize assertiveness, material ambition, competition, and clear role divides."
+  },
+  {
+    tag: "First Country in Gender Budgeting",
+    q: "Gender-responsive budgeting was first pioneered and implemented internationally in 1984 in:",
+    opts: ["Australia", "Sweden", "United Kingdom", "Canada"],
+    ans: 0,
+    exp: "Australia pioneered the world's first formal government gender-responsive budget initiative in 1984."
+  },
+
+  // Page 390
+  {
+    tag: "Gender Budget Statement 20",
+    q: "In the Union Budget of India, the dedicated 'Gender Budget Statement' (Statement 20) was formally introduced in:",
+    opts: ["2005-06", "1991-92", "2014-15", "1980-81"],
+    ans: 0,
+    exp: "Statement 20 was incorporated into the Indian Union Budget in 2005-06."
+  },
+  {
+    tag: "Gender Budgeting Statement Parts",
+    q: "In India's Gender Budget Statement, Part-A captures schemes with 100% allocation for women, while Part-B captures schemes with:",
+    opts: [
+      "30% to 99% allocation for women",
+      "Zero allocation for women",
+      "Less than 5% allocation",
+      "10% allocation only"
+    ],
+    ans: 0,
+    exp: "Part-B reports pro-women budget allocations ranging from 30% to 99%."
+  },
+  {
+    tag: "NET 2019 PYQ: Gender Budgeting Cells",
+    q: "Gender Budgeting Cells (GBCs) set up across Union ministries serve functionally as:",
+    opts: [
+      "Focal points for coordinating gender mainstreaming and gender-sensitive budget allocations",
+      "Courts for divorce proceedings",
+      "Police stations for checking traffic",
+      "Offices for printing currency notes"
+    ],
+    ans: 0,
+    exp: "GBCs act as internal departmental hubs driving gender-sensitive policy and budgetary planning."
+  },
+  {
+    tag: "SRF 2017 PYQ: Empowerment Origin",
+    q: "The modern community development term 'Empowerment' was originally coined by health activist:",
+    opts: ["David Werner", "Paulo Freire", "Robert Chambers", "Mahbub ul Haq"],
+    ans: 0,
+    exp: "David Werner popularized the term 'Empowerment' in community health and social action."
+  },
+
+  // Page 391
+  {
+    tag: "Five Levels of Equity (Sara Longwe)",
+    q: "Sara Longwe's Women's Empowerment Framework identifies five progressive levels of equality in which ascending order?",
+    opts: [
+      "Welfare -> Access -> Conscientisation -> Participation -> Control",
+      "Control -> Participation -> Access -> Welfare -> Conscientisation",
+      "Inputs -> Outputs -> Outcomes -> Goals -> Impacts",
+      "Access -> Welfare -> Control -> Participation -> Conscientisation"
+    ],
+    ans: 0,
+    exp: "Longwe's empowerment hierarchy ascends: Welfare, Access, Conscientisation, Participation, and Control."
+  },
+  {
+    tag: "Longwe's Conscientisation Level",
+    q: "In Sara Longwe's framework, 'Conscientisation' represents:",
+    opts: [
+      "Recognizing the difference between biological sex and gender, and realizing gender roles are culturally learned and changeable",
+      "Receiving free clothing packages",
+      "Opening a commercial shop",
+      "Voting in local elections"
+    ],
+    ans: 0,
+    exp: "Conscientisation involves critical awareness that gender roles are structural and can be transformed."
+  },
+  {
+    tag: "NET 2019 PYQ: Practical Gender Needs",
+    q: "Needs identified by women within their socially accepted domestic and productive roles (e.g., clean water, healthcare, food supply) are:",
+    opts: [
+      "Practical Gender Needs (PGN)",
+      "Strategic Gender Needs (SGN)",
+      "Metaphysical Needs",
+      "Political Needs"
+    ],
+    ans: 0,
+    exp: "Practical Gender Needs address immediate living conditions without altering structural power relations."
+  },
+  {
+    tag: "Strategic Gender Needs (SGN)",
+    q: "Needs identified to challenge women's subordinate social position (e.g., equal land inheritance rights, equal wages, anti-violence laws) are:",
+    opts: [
+      "Strategic Gender Needs (SGN)",
+      "Practical Gender Needs (PGN)",
+      "Immediate Consumption Needs",
+      "Basic Survival Needs"
+    ],
+    ans: 0,
+    exp: "Strategic Gender Needs transform unequal power relations, division of labor, and institutional authority."
+  },
+
+  // Page 392
+  {
+    tag: "Harvard Gender Analysis Framework",
+    q: "The Harvard Gender Analysis Framework (one of the earliest tools, developed by Overholt et al.) utilizes four core analytical profiles:",
+    opts: [
+      "Activity Profile, Access & Control Profile, Influencing Factors Profile, Project Cycle Analysis",
+      "Problem Tree, SWOT Matrix, Cash Flow Table, PERT Network",
+      "Input, Output, Outcome, Impact",
+      "Observation, Interview, Schedule, Survey"
+    ],
+    ans: 0,
+    exp: "The Harvard model maps: Activity (who does what), Access/Control (who has what), Factors, and Project stages."
+  },
+  {
+    tag: "SRF 2017 PYQ: FAO's SEAGA",
+    q: "The Socio-Economic and Gender Analysis (SEAGA) framework for participatory agricultural planning was formulated by:",
+    opts: ["Food and Agriculture Organization (FAO)", "World Bank", "UNESCO", "UNDP"],
+    ans: 0,
+    exp: "FAO established the SEAGA framework to integrate socioeconomic and gender analysis in rural projects."
+  },
+  {
+    tag: "SEAGA Toolkits",
+    q: "SEAGA structures its field tools into three operational kits: Development Context Toolkit, Livelihood Analysis Toolkit, and:",
+    opts: ["Stakeholder Priorities Toolkit", "Laboratory Chemistry Kit", "Digital Accounting Kit", "Seed Viability Kit"],
+    ans: 0,
+    exp: "SEAGA operates via Development Context, Livelihood Analysis, and Stakeholder Priorities toolkits."
+  },
+  {
+    tag: "ICAR SRF 2022 & ARS NET 2021: GAM",
+    q: "The Gender Analysis Matrix (GAM)—a participatory field tool evaluating development impacts on women, men, households, and communities—was developed by:",
+    opts: ["Rani Parker (1993)", "Caroline Moser", "Naila Kabeer", "Bina Agarwal"],
+    ans: 0,
+    exp: "Rani Parker created the Gender Analysis Matrix to analyze impacts across 4 community levels."
+  },
+  {
+    tag: "GAM Analytical Matrix Dimensions",
+    q: "In Rani Parker's GAM, project impacts on men and women are cross-examined across which four operational dimensions?",
+    opts: [
+      "Labor, Resources, Time, and Socio-Cultural factors",
+      "Height, Weight, Age, Education",
+      "Sowing, Weeding, Harvesting, Threshing",
+      "Cash, Cheques, Loans, Subsidies"
+    ],
+    ans: 0,
+    exp: "The GAM matrix evaluates four impact areas: Labor demands, Resource access, Time allocation, and Socio-cultural factors."
+  },
+
+  // Page 393
+  {
+    tag: "Naila Kabeer's Social Relations Framework",
+    q: "The Social Relations Framework, emphasizing human well-being and analyzing gender dynamics within institutions (state, market, community, family), was formulated by:",
+    opts: ["Naila Kabeer", "Caroline Moser", "Sara Longwe", "Rani Parker"],
+    ans: 0,
+    exp: "Naila Kabeer formulated the Social Relations Framework at IDS Sussex."
+  },
+  {
+    tag: "Moser's Triple Roles Framework",
+    q: "Caroline Moser's gender planning framework defines low-income women's work as spanning 'Triple Roles':",
+    opts: [
+      "Productive Work, Reproductive Work, and Community Management Work",
+      "Agriculture, Industry, and Services",
+      "Cooking, Cleaning, and Childcare",
+      "Plowing, Sowing, and Harvesting"
+    ],
+    ans: 0,
+    exp: "Moser highlighted the triple burden: Productive (income), Reproductive (domestic/care), and Community Managing."
+  },
+  {
+    tag: "Capacities & Vulnerabilities Analysis (CVA)",
+    q: "Which specialized gender framework was designed specifically to assess disaster emergencies and humanitarian relief crises?",
+    opts: [
+      "Capacities and Vulnerabilities Analysis (CVA) Framework",
+      "Harvard Gender Framework",
+      "Moser Planning Matrix",
+      "Triple Roles Model"
+    ],
+    ans: 0,
+    exp: "The CVA framework (Anderson & Woodrow) evaluates physical, social, and psychological vulnerabilities in emergencies."
+  },
+
+  // Page 394
+  {
+    tag: "ARS NET 2021: Gender Policy Types",
+    q: "Match Naila Kabeer's policy classifications with their operational definitions:\n1. Gender-Neutral Policies\n2. Gender-Specific Policies\n3. Gender-Transformative Policies",
+    opts: [
+      "1-Meet practical needs without altering existing roles; 2-Target women specifically as a group; 3-Redistribute power, land rights, and transform structural relations",
+      "1-Ignore women entirely; 2-Exclude men; 3-Distribute food parcels",
+      "1-Mandatory military service; 2-Free bank loans; 3-Banning technology",
+      "1-Equal pay; 2-Child custody; 3-Retirement pensions"
+    ],
+    ans: 0,
+    exp: "Neutral targets both sexes; Specific targets one gender's practical needs; Transformative restructures power and land rights."
+  },
+  {
+    tag: "First World Conference on Women (1975)",
+    q: "The First UN World Conference on the Status of Women took place in 1975 in:",
+    opts: ["Mexico City", "Copenhagen", "Nairobi", "Beijing"],
+    ans: 0,
+    exp: "The first global women's conference was held in Mexico City during International Women's Year 1975."
+  },
+  {
+    tag: "Second World Conference (1980)",
+    q: "The Second World Conference on Women (1980) was held in Copenhagen, Denmark, spotlighting which triad of essential priorities?",
+    opts: [
+      "Education, Employment, and Health Care",
+      "Credit, Land, and Tractors",
+      "Roads, Electricity, and Water",
+      "Fertilizer, Seeds, and Pesticides"
+    ],
+    ans: 0,
+    exp: "Copenhagen prioritized equal access in Employment, Health care, and Education."
+  },
+
+  // Page 395
+  {
+    tag: "Third World Conference: Mainstreaming Term",
+    q: "The term 'Gender Mainstreaming' was officially coined and articulated at which historic UN gathering in 1985?",
+    opts: [
+      "Third World Conference on Women in Nairobi, Kenya",
+      "First Conference in Mexico",
+      "Fourth Conference in Beijing",
+      "Earth Summit in Rio"
+    ],
+    ans: 0,
+    exp: "The Nairobi Forward-Looking Strategies (1985) introduced and defined Gender Mainstreaming."
+  },
+  {
+    tag: "Fourth World Conference (Beijing 1995)",
+    q: "The Fourth World Conference on Women (1995, Beijing) established the Beijing Declaration and Platform for Action and proclaimed which annual observance?",
+    opts: [
+      "International Day of Rural Women (October 15)",
+      "World Environment Day",
+      "National Farmer Day",
+      "International Children's Day"
+    ],
+    ans: 0,
+    exp: "The 1995 Beijing Conference launched the Platform for Action and declared October 15 as Rural Women's Day."
+  },
+  {
+    tag: "GCWA New Delhi (2012)",
+    q: "The First Global Conference on Women in Agriculture (GCWA) was hosted jointly by ICAR and APAARI in March 2012 at:",
+    opts: ["New Delhi", "Hyderabad", "Bhubaneswar", "Bangalore"],
+    ans: 0,
+    exp: "The First GCWA was held in New Delhi from 13-15 March 2012."
+  },
+  {
+    tag: "NET 2016 & ARS 2017: SDG Goal 5",
+    q: "Under the United Nations Sustainable Development Goals (SDGs 2015-2030), Gender Equality is enshrined as:",
+    opts: ["Goal 5", "Goal 1", "Goal 2", "Goal 13"],
+    ans: 0,
+    exp: "SDG Goal 5 aims to 'Achieve gender equality and empower all women and girls'."
+  },
+
+  // Page 396
+  {
+    tag: "SRF 2020 & ARS 2021: WEAI Architecture",
+    q: "The Women's Empowerment in Agriculture Index (WEAI), formulated by IFPRI, USAID, and OPHI, measures 5 Domains of Empowerment (5DE) using how many indicators?",
+    opts: ["10 indicators across 5 domains (PRILT)", "5 indicators across 2 domains", "20 indicators", "50 indicators"],
+    ans: 0,
+    exp: "WEAI evaluates 5 Domains of Empowerment (Production, Resources, Income, Leadership, Time) using 10 indicators."
+  },
+  {
+    tag: "WEAI Five Domains (PRILT)",
+    q: "What do the 5 Domains of Empowerment (5DE) in WEAI represent?",
+    opts: [
+      "Production, Resources, Income, Leadership, and Time allocation",
+      "Policy, Research, Investment, Legislation, Training",
+      "Planning, Reporting, Inspection, Logging, Tracking",
+      "Plowing, Reaping, Irrigation, Loading, Transport"
+    ],
+    ans: 0,
+    exp: "WEAI 5DE: Production decisions, Access to Resources, Income control, Leadership, and Time use."
+  },
+  {
+    tag: "Alkire-Foster Method in WEAI",
+    q: "The mathematical methodology used to construct the multi-dimensional WEAI index is the:",
+    opts: ["Alkire-Foster Method", "Gini Coefficient", "Pearson Product Moment", "Spearman Rank Method"],
+    ans: 0,
+    exp: "WEAI applies Sabina Alkire's multidimensional poverty measurement methodology."
+  },
+
+  // Page 397-398
+  {
+    tag: "ICAR-CIWA Index",
+    q: "Which institute developed the 'Gender Work Participation Index' to classify Indian districts by gender disparity in agricultural work?",
+    opts: ["ICAR-Central Institute for Women in Agriculture (CIWA), Bhubaneswar", "IARI, New Delhi", "MANAGE, Hyderabad", "NDRI, Karnal"],
+    ans: 0,
+    exp: "ICAR-CIWA formulated the Gender Work Participation Index."
+  },
+  {
+    tag: "SRF 2016 PYQ: SHG Definition",
+    q: "A small, economically homogeneous affinity group of 10-20 rural poor who voluntarily contribute savings to lend among members is a:",
+    opts: ["Self Help Group (SHG)", "Joint Liability Group", "Farmers Union", "Panchayat Ward"],
+    ans: 0,
+    exp: "An SHG is an affinity group pooling thrift savings to meet member credit needs."
+  },
+  {
+    tag: "Micro-Credit Pioneer",
+    q: "The modern micro-credit and women's self-help group movement was pioneered in 1976 through Grameen Bank by:",
+    opts: ["Prof. Muhammad Yunus (Bangladesh)", "Dr. M. S. Swaminathan", "Verghese Kurien", "Ella Bhatt"],
+    ans: 0,
+    exp: "Prof. Muhammad Yunus established the Grameen Bank micro-credit model in Bangladesh."
+  },
+  {
+    tag: "First SHGs in India (MYRADA)",
+    q: "Women's Self-Help Groups were first organized in India in 1985 by which NGO in Karnataka?",
+    opts: ["MYRADA (Mysore Resettlement and Development Agency)", "PRADAN", "SEWA", "BAIF"],
+    ans: 0,
+    exp: "MYRADA pioneered the formation of the earliest Self-Help Affinity Groups in 1985."
+  },
+  {
+    tag: "NET 2014 & 2018: SHG Membership",
+    q: "Under standard guidelines, what is the recommended membership size of a standard Self-Help Group (SHG)?",
+    opts: ["10 to 20 members (ideal 12-20)", "50 to 100 members", "2 to 5 members", "Over 200 members"],
+    ans: 0,
+    exp: "Standard SHGs consist of 10 to 20 members to ensure close affinity and peer accountability."
+  },
+  {
+    tag: "Social Capital Building",
+    q: "Beyond financial credit, women's SHGs are widely recognized in extension sociology for building:",
+    opts: ["Social Capital and collective efficacy", "Heavy industrial machinery", "Private cartels", "Political parties"],
+    ans: 0,
+    exp: "SHGs foster solidarity, mutual trust, and social capital among marginalized women."
+  },
+
+  // Page 399
+  {
+    tag: "SHG Development Stages",
+    q: "The life cycle of an SHG progresses through how many developmental stages?",
+    opts: [
+      "5 stages (Pre-Formation, Formation, Stabilization Phase-I, Stabilization Phase-II, Growth & Expansion)",
+      "2 stages (Birth and Death)",
+      "10 stages",
+      "3 stages (Trial, Error, Profit)"
+    ],
+    ans: 0,
+    exp: "SHG maturity spans 5 stages from pre-formation through stabilization to self-sustaining expansion."
+  },
+  {
+    tag: "Thrifting & Grading",
+    q: "While regular small saving within an SHG is termed 'Thrifting', institutional performance evaluation by banks is called:",
+    opts: ["Grading", "Auditing", "Screening", "Ranking"],
+    ans: 0,
+    exp: "Regular internal savings is thrifting; periodic operational assessment for bank loans is grading."
+  },
+  {
+    tag: "SHG-Bank Linkage Models",
+    q: "Under NABARD's SHG-Bank Linkage Programme, Model-II represents:",
+    opts: [
+      "SHGs formed by NGOs/agencies but directly financed by commercial banks",
+      "SHGs formed and directly financed by banks without NGOs",
+      "Banks lending to NGOs who on-lend to SHGs",
+      "Informal moneylenders charging daily interest"
+    ],
+    ans: 0,
+    exp: "Model-II (most common in India) features facilitation by NGOs while banks extend credit directly."
+  },
+  {
+    tag: "ARS NET 2017 PYQ: Rashtriya Mahila Kosh",
+    q: "Rashtriya Mahila Kosh (National Credit Fund for Women) was set up in 1993 under the Ministry of Women and Child Development to provide:",
+    opts: [
+      "Micro-credit to poor women in the informal sector for income-generating schemes",
+      "Subsidies to import foreign tractors",
+      "Free university degrees abroad",
+      "Pensions for retired civil servants"
+    ],
+    ans: 0,
+    exp: "RMK was established in March 1993 to extend quasi-formal micro-finance to poor women."
+  },
+  {
+    tag: "Working Women's Forum (WWF)",
+    q: "The Working Women's Forum (WWF) was founded in Chennai in 1981 by Jaya Arunachalam to organize women in the:",
+    opts: ["Informal and unorganized sector", "Corporate banking sector", "Civil aviation", "Software engineering industry"],
+    ans: 0,
+    exp: "WWF organizes marginalized women workers in the unorganized trade sectors."
+  },
+  {
+    tag: "SEWA Inception (1974)",
+    q: "The Self-Employed Women's Association (SEWA), a trade union of poor self-employed women, was founded in Ahmedabad in 1974 by:",
+    opts: ["Ela Bhatt", "Medha Patkar", "Aruna Roy", "Vandana Shiva"],
+    ans: 0,
+    exp: "Renowned labor organizer Ela Bhatt founded SEWA in Ahmedabad in 1974."
+  },
+
+  // Page 400
+  {
+    tag: "DAY-NRLM Norms",
+    q: "Under DAY-NRLM guidelines, what is the permitted membership for special SHGs in remote tribal or hilly areas or for persons with disabilities?",
+    opts: ["5 persons", "50 persons", "100 persons", "25 persons"],
+    ans: 0,
+    exp: "DAY-NRLM permits smaller affinity groups of 5 members in remote terrains or for vulnerable individuals."
+  },
+  {
+    tag: "NET 2019 PYQ: ATMA Earmarking",
+    q: "Under the ATMA extension guidelines, what minimum share of scheme funds must be earmarked directly to benefit women farmers?",
+    opts: ["30%", "10%", "5%", "50%"],
+    ans: 0,
+    exp: "ATMA guidelines mandate allocating at least 30% of total scheme resources to female farmers."
+  },
+  {
+    tag: "ACABC Subsidy for Women",
+    q: "Under the Agri-Clinics and Agri-Business Centres (ACABC) scheme, women agripreneurs receive a composite capital subsidy of:",
+    opts: ["44%", "36%", "25%", "10%"],
+    ans: 0,
+    exp: "Women, SC, ST, and northeastern candidates receive an enhanced 44% capital subsidy under ACABC."
+  },
+
+  // Page 401
+  {
+    tag: "SRF 2016 PYQ: 73rd Constitutional Amendment",
+    q: "The 73rd Constitutional Amendment Act (1992) mandated reservation of what proportion of seats for women in Panchayati Raj Institutions?",
+    opts: [
+      "Not less than one-third (33%) across all three tiers",
+      "50% in all states uniformly",
+      "10% only",
+      "Zero reservation"
+    ],
+    ans: 0,
+    exp: "The 73rd Amendment reserved at least 33% (one-third) of seats and leadership posts for women in PRIs."
+  },
+  {
+    tag: "74th Constitutional Amendment",
+    q: "The 74th Constitutional Amendment Act (1993) extended mandatory 33% seat reservations for women to:",
+    opts: [
+      "Urban Local Bodies and Municipalities",
+      "State Legislative Assemblies",
+      "The Lok Sabha",
+      "The Union Cabinet"
+    ],
+    ans: 0,
+    exp: "The 74th Amendment introduced 33% seat reservations for women in urban municipalities."
+  },
+  {
+    tag: "Vienna Human Rights Declaration (1993)",
+    q: "The World Conference on Human Rights in Vienna (1993) made the landmark international proclamation that:",
+    opts: [
+      "'Women's rights are human rights'",
+      "Women should not seek formal employment",
+      "Only men can manage property deeds",
+      "Gender issues are strictly private"
+    ],
+    ans: 0,
+    exp: "The 1993 Vienna Conference declared that the rights of women and the girl-child are inalienable human rights."
+  },
+  {
+    tag: "First Head of NCW",
+    q: "Who served as the first Chairperson of the National Commission for Women (NCW) upon its establishment in 1992?",
+    opts: ["Jayanti Patnaik", "Rekha Sharma", "Poornima Advani", "Girija Vyas"],
+    ans: 0,
+    exp: "Jayanti Patnaik was appointed as the inaugural Chairperson of the NCW in 1992."
+  },
+  {
+    tag: "Central Social Welfare Board Founder",
+    q: "The Central Social Welfare Board (CSWB, estd. 13 August 1953) was founded under the leadership of its legendary Chairperson:",
+    opts: ["Dr. Durgabai Deshmukh", "Sarojini Naidu", "Rajkumari Amrit Kaur", "Kamaladevi Chattopadhyay"],
+    ans: 0,
+    exp: "Dr. Durgabai Deshmukh was the founding Chairperson of the Central Social Welfare Board."
+  },
+  {
+    tag: "Mahila Kisan Diwas Observance",
+    q: "National Women Farmers' Day (Mahila Kisan Diwas) is celebrated annually across Indian agricultural institutions on:",
+    opts: ["October 15", "March 8", "December 23", "January 24"],
+    ans: 0,
+    exp: "October 15 is observed nationally as Mahila Kisan Diwas, coinciding with International Rural Women's Day."
+  },
+
+  // Page 402
+  {
+    tag: "Moser's Triple Roles",
+    q: "In Caroline Moser's gender analytical model, the three interrelated roles performed by women in communities are:",
+    opts: [
+      "Reproductive, Productive, and Community Managing roles",
+      "Domestic, Commercial, and Religious roles",
+      "Physical, Emotional, and Spiritual roles",
+      "Input, Output, and Processing roles"
+    ],
+    ans: 0,
+    exp: "Moser identified the triple burden: Reproductive (care work), Productive (income), and Community Management."
+  },
+  {
+    tag: "Emergency Women Helpline",
+    q: "The standardized nationwide single three-digit emergency toll-free helpline number for women in distress is:",
+    opts: ["181", "1098", "1551", "100"],
+    ans: 0,
+    exp: "181 is the dedicated 24x7 emergency helpline for women across Indian states."
+  },
+  {
+    tag: "AICRP on Home Science Genesis",
+    q: "The All India Coordinated Research Project (AICRP) on Home Science was initiated during which Five Year Plan and in which state?",
+    opts: [
+      "VI Five Year Plan (1980-85) at Haryana",
+      "First Five Year Plan in West Bengal",
+      "Ninth Five Year Plan in Kerala",
+      "Third Five Year Plan in Maharashtra"
+    ],
+    ans: 0,
+    exp: "AICRP on Home Science was launched during the VI Plan, starting in Haryana."
+  },
+  {
+    tag: "NGRCA Mandate",
+    q: "The National Gender Resource Centre in Agriculture (NGRCA), established in 2004 under the Ministry of Agriculture, functions to:",
+    opts: [
+      "Coordinate, converge, and monitor gender mainstreaming across agricultural programs and policies",
+      "Manage chemical fertilizer subsidies",
+      "Supervise national rural electrification",
+      "Run state road transportation"
+    ],
+    ans: 0,
+    exp: "NGRCA acts as the national focal center for gender mainstreaming in agricultural policies."
+  },
+  {
+    tag: "ARS NET 2015: Women's Empowerment Year",
+    q: "The Government of India declared which calendar year as the 'Women's Empowerment Year'?",
+    opts: ["2001", "1975", "1990", "2015"],
+    ans: 0,
+    exp: "The Government of India officially designated 2001 as the Year of Women's Empowerment."
+  },
+
+  // Page 403
+  {
+    tag: "CEDAW Adoption",
+    q: "The Convention on the Elimination of All Forms of Discrimination Against Women (CEDAW), often termed the international bill of rights for women, was adopted by the UN General Assembly in:",
+    opts: ["December 1979 (in force September 1981)", "1995", "1950", "2000"],
+    ans: 0,
+    exp: "CEDAW was adopted on December 18, 1979 and came into force in September 1981."
+  },
+  {
+    tag: "First State with 50% PRI Reservation",
+    q: "Which Indian state was the first to implement 50% reservation for women in Panchayati Raj institutions (in 2006)?",
+    opts: ["Bihar", "Kerala", "Gujarat", "Karnataka"],
+    ans: 0,
+    exp: "Bihar became the first state to provide 50% reservations for women in local panchayats in 2006."
+  },
+  {
+    tag: "Committee on Status of Women Report (1974)",
+    q: "The historic 1974 report by the Committee on the Status of Women in India that shaped post-independence gender policy was titled:",
+    opts: [
+      "'Towards Equality'",
+      "'Women in Development'",
+      "'Fairness for All'",
+      "'Silent Revolution'"
+    ],
+    ans: 0,
+    exp: "The landmark 1974 report was titled 'Towards Equality', highlighting systemic female subordination."
+  },
+  {
+    tag: "NET 2019 PYQ: ICAR-CIWA Location",
+    q: "The Central Institute for Women in Agriculture (ICAR-CIWA), the world's first institute dedicated to gender research in agriculture, is located at:",
+    opts: ["Bhubaneswar, Odisha", "Cuttack, Odisha", "Hyderabad, Telangana", "Karnal, Haryana"],
+    ans: 0,
+    exp: "ICAR-CIWA is headquartered in Bhubaneswar, Odisha."
+  },
+  {
+    tag: "SRF 2020 PYQ: CIWA Administrative Control",
+    q: "ICAR-CIWA in Bhubaneswar functions under the direct administrative control of which ICAR division?",
+    opts: [
+      "DDG (Agricultural Education)",
+      "DDG (Agricultural Extension)",
+      "DDG (Crop Science)",
+      "DDG (Animal Science)"
+    ],
+    ans: 0,
+    exp: "ICAR-CIWA operates under the administrative authority of the Deputy Director General (Agricultural Education)."
+  },
+
+  // Page 404-405
+  {
+    tag: "CIWA Evolution Milestones",
+    q: "ICAR-CIWA was originally established in 1996 as NRCWA, upgraded in 2008 to DRWA, and renamed as CIWA in:",
+    opts: ["2014", "2000", "2019", "2005"],
+    ans: 0,
+    exp: "DRWA was elevated to a full institute as the Central Institute for Women in Agriculture (CIWA) in 2014."
+  },
+  {
+    tag: "SHEET Module by CIWA",
+    q: "The technological and capacity module developed by ICAR-CIWA for bridging rural gender gaps is abbreviated as 'SHEET', meaning:",
+    opts: [
+      "Social, Health, Environmental, Economic, and Technological Module",
+      "Standard Household Energy Efficiency Toolkit",
+      "Seed Handling and Extension Education Technique",
+      "Smallholder Enterprise Education Tracker"
+    ],
+    ans: 0,
+    exp: "SHEET stands for Social, Health, Environmental, Economic, and Technological module."
+  },
+  {
+    tag: "NIPCCD Inception & Headquarters",
+    q: "The National Institute of Public Cooperation and Child Development (NIPCCD), founded in 1966, is headquartered in:",
+    opts: ["New Delhi", "Mumbai", "Kolkata", "Chennai"],
+    ans: 0,
+    exp: "NIPCCD operates from New Delhi under the Ministry of Women and Child Development."
+  },
+  {
+    tag: "SRF 2016 PYQ: NCW Establishment",
+    q: "The National Commission for Women (NCW) was established as a statutory body on:",
+    opts: ["31 January 1992", "15 August 1985", "2 October 2000", "26 January 1990"],
+    ans: 0,
+    exp: "The NCW was formally constituted on January 31, 1992 under the NCW Act of 1990."
+  },
+  {
+    tag: "UN Women Inception (2010)",
+    q: "The United Nations Entity for Gender Equality and the Empowerment of Women ('UN Women') was established in July 2010, headquartered in:",
+    opts: ["New York, USA", "Geneva, Switzerland", "Rome, Italy", "Paris, France"],
+    ans: 0,
+    exp: "UN Women was created in July 2010 and is headquartered in New York."
+  },
+
+  // Page 406
+  {
+    tag: "Constitutional Article 14",
+    q: "Which Article of the Constitution of India guarantees equality before the law and equal protection of laws regardless of sex?",
+    opts: ["Article 14", "Article 21", "Article 370", "Article 356"],
+    ans: 0,
+    exp: "Article 14 establishes equality before the law as a fundamental right."
+  },
+  {
+    tag: "Article 15(3) Affirmative Action",
+    q: "Article 15 prohibits discrimination on grounds of sex, but Article 15(3) explicitly empowers the State to:",
+    opts: [
+      "Make special provisions and affirmative measures in favor of women and children",
+      "Deny voting rights to women",
+      "Ban female education",
+      "Restrict women to household duties"
+    ],
+    ans: 0,
+    exp: "Article 15(3) enables the state to enact protective and affirmative legislation for women and children."
+  },
+  {
+    tag: "Article 39(d): Equal Pay",
+    q: "Which Directive Principle in the Indian Constitution directs the State to secure 'equal pay for equal work for both men and women'?",
+    opts: ["Article 39(d)", "Article 19", "Article 24", "Article 45"],
+    ans: 0,
+    exp: "Article 39(d) mandates the state to secure equal pay for equal work across genders."
+  },
+  {
+    tag: "Article 42: Maternity Relief",
+    q: "Article 42 of the Constitution of India directs the State to make provision for securing:",
+    opts: [
+      "Just and humane conditions of work and maternity relief",
+      "Compulsory military draft for women",
+      "Banning female trade unions",
+      "Lowering female minimum wages"
+    ],
+    ans: 0,
+    exp: "Article 42 provides for humane conditions of labor and maternity benefits."
+  },
+
+  // Page 407-408
+  {
+    tag: "ICDS Inception (1975)",
+    q: "The Integrated Child Development Services (ICDS) scheme—providing health, nutrition, and non-formal pre-school education—was launched on:",
+    opts: ["2 October 1975", "15 August 1980", "1 January 1990", "26 January 1970"],
+    ans: 0,
+    exp: "ICDS was inaugurated on October 2, 1975, implemented via Anganwadi centers."
+  },
+  {
+    tag: "ARS NET 2017: DWCRA Scheme",
+    q: "The Development of Women and Children in Rural Areas (DWCRA) scheme was launched in 1982 as a sub-scheme of IRDP, meeting skill training needs via:",
+    opts: ["TRYSEM", "MGNREGA", "RKVY", "ASPIRE"],
+    ans: 0,
+    exp: "Under DWCRA, skill training was delivered through TRYSEM."
+  },
+  {
+    tag: "Beti Bachao Beti Padhao Launch",
+    q: "The 'Beti Bachao Beti Padhao' campaign to counter declining child sex ratios was launched in January 2015 from Panipat in:",
+    opts: ["Haryana", "Rajasthan", "Punjab", "Uttar Pradesh"],
+    ans: 0,
+    exp: "The Prime Minister inaugurated BBBP in Panipat, Haryana on January 22, 2015."
+  },
+  {
+    tag: "ARS 2016 PYQ: One Stop Centre (OSC)",
+    q: "One Stop Centres (Sakhi Centres), funded through the Nirbhaya Fund to support women facing violence, provide temporary shelter for up to:",
+    opts: ["5 days", "30 days", "1 year", "24 hours only"],
+    ans: 0,
+    exp: "One Stop Centres provide integrated medical, legal, and temporary shelter services for up to 5 days."
+  },
+
+  // Page 409-411
+  {
+    tag: "NET 2019 PYQ: SABLA Target Age",
+    q: "Under the Rajiv Gandhi Scheme for Empowerment of Adolescent Girls (SABLA), vocational, nutritional, and life skills empower girls of which age group?",
+    opts: ["11 to 18 years", "5 to 10 years", "18 to 35 years", "21 to 45 years"],
+    ans: 0,
+    exp: "SABLA empowers adolescent girls aged 11 to 18 years."
+  },
+  {
+    tag: "ARS NET 2015 & 2017: Swashakti Project",
+    q: "The Rural Women's Development and Empowerment Project ('Swashakti', 1998-2005) was funded jointly by the Government of India, World Bank, and:",
+    opts: [
+      "International Fund for Agricultural Development (IFAD)",
+      "UNESCO",
+      "FAO",
+      "WHO"
+    ],
+    ans: 0,
+    exp: "Swashakti was co-financed by the World Bank and IFAD."
+  },
+  {
+    tag: "MKSP Core Objective",
+    q: "The Mahila Kisan Sashaktikaran Pariyojana (MKSP), operating under DAY-NRLM, focuses on empowering female farmers through:",
+    opts: [
+      "Community Managed Sustainable Agriculture (CMSA) and Non-Pesticide Management (NPM)",
+      "Heavy chemical spraying equipment",
+      "Evicting tenant farmers",
+      "Compulsory factory employment"
+    ],
+    ans: 0,
+    exp: "MKSP promotes agro-ecologically sustainable agriculture and women-led community farming practices."
+  },
+  {
+    tag: "STEP Scheme Mandate",
+    q: "The Support to Training and Employment Programme for Women (STEP, 1986-87) provides skill training to poor, asset-less women in:",
+    opts: [
+      "Agriculture, animal husbandry, dairying, fisheries, sericulture, and handlooms",
+      "Nuclear physics",
+      "Computer chip fabrication only",
+      "Military weapons manufacturing"
+    ],
+    ans: 0,
+    exp: "STEP upgrades competencies for traditional trades like agriculture, dairying, fisheries, and handicrafts."
+  },
+
+  // Page 412-414
+  {
+    tag: "Gender Field Schools (GFS)",
+    q: "Gender Field Schools (GFS) developed in Indonesia following the FAO Rice IPM model operate on the principle of being:",
+    opts: [
+      "Farmer-run and Farmer-financed",
+      "Donor-directed and Lecturer-dominated",
+      "Compulsory state military drills",
+      "Strict laboratory testing groups"
+    ],
+    ans: 0,
+    exp: "Gender Field Schools operate as farmer-led, farmer-financed platforms integrating gender into agronomic discovery."
+  },
+  {
+    tag: "2011 Census Sex Ratio",
+    q: "According to the 2011 Census of India, what is the national Sex Ratio (females per 1,000 males)?",
+    opts: ["943 females per 1,000 males", "933", "972", "910"],
+    ans: 0,
+    exp: "The 2011 Census recorded an overall sex ratio of 943 females per 1,000 males."
+  },
+  {
+    tag: "State Sex Ratio Extremes",
+    q: "In the 2011 Census, which Indian states recorded the Highest and Lowest sex ratios respectively?",
+    opts: [
+      "Highest: Kerala (1,084); Lowest: Haryana (877)",
+      "Highest: Punjab; Lowest: Tamil Nadu",
+      "Highest: Bihar; Lowest: Kerala",
+      "Highest: Uttar Pradesh; Lowest: Goa"
+    ],
+    ans: 0,
+    exp: "Kerala had the highest sex ratio (1,084), while Haryana recorded the lowest (877)."
+  },
+  {
+    tag: "2011 Census Female Literacy",
+    q: "According to the 2011 Census, what was the national Female Literacy Rate in India (compared to 82.14% for males)?",
+    opts: ["65.46%", "52.00%", "74.04%", "45.20%"],
+    ans: 0,
+    exp: "Female literacy in the 2011 Census stood at 65.46% (against 82.14% for males)."
+  },
+
+  // Page 415-418
+  {
+    tag: "NFHS-5 Sex Ratio",
+    q: "According to the National Family Health Survey-5 (NFHS-5, 2019-21), the overall sex ratio in India rose to:",
+    opts: ["1,020 females per 1,000 males", "943", "910", "890"],
+    ans: 0,
+    exp: "NFHS-5 recorded an improved sex ratio of 1,020 females per 1,000 males."
+  },
+  {
+    tag: "NFHS-5 Total Fertility Rate",
+    q: "In the NFHS-5 (2019-21) findings, India's Total Fertility Rate (TFR) dropped to replacement level at:",
+    opts: ["2.0 children per woman", "2.7", "3.2", "1.5"],
+    ans: 0,
+    exp: "NFHS-5 reported that India's national TFR declined to 2.0 children per woman."
+  },
+  {
+    tag: "Five Year Plans: Shift to Empowerment",
+    q: "In which Five Year Plan did the Government of India formally shift its policy focus from women's 'Development' to women's 'Empowerment'?",
+    opts: ["Ninth Five Year Plan (1997-2002)", "First Plan", "Fifth Plan", "Twelfth Plan"],
+    ans: 0,
+    exp: "The Ninth Plan explicitly initiated the transition from welfare and development to active empowerment."
+  },
+
+  // Page 419-426
+  {
+    tag: "Global Gender Gap Index Issuer",
+    q: "The annual Global Gender Gap Report (benchmarking Economic, Educational, Health, and Political gaps) is published by the:",
+    opts: ["World Economic Forum (WEF)", "World Bank", "UNDP", "UNESCO"],
+    ans: 0,
+    exp: "The World Economic Forum (WEF) compiles the annual Global Gender Gap Index."
+  },
+  {
+    tag: "Classic Extension Books",
+    q: "The volume titled 'Most Farmers in India are Women' (1991) highlighting rural gender dynamics was authored by:",
+    opts: ["Dr. Vandana Shiva", "Bina Agarwal", "Maithreyi Krishnaraj", "Ann Oakley"],
+    ans: 0,
+    exp: "Dr. Vandana Shiva authored 'Most Farmers in India are Women' in 1991."
+  },
+  {
+    tag: "WEAGov Framework (2022-26)",
+    q: "IFPRI's Women's Empowerment in Agrifood Systems Governance (WEAGov) conceptual framework evaluates whether women are:",
+    opts: [
+      "Considered, Included, and Influencing at all stages of national policy cycles",
+      "Paying taxes on farm equipment",
+      "Operating diesel tractors exclusively",
+      "Running rural police stations"
+    ],
+    ans: 0,
+    exp: "WEAGov asks: Are women considered? Are women included? Are women influencing agrifood governance?"
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You have mastered Gender Sensitization, Gender Analysis Tools, and Women Empowerment in Extension.";
+  else if (pct >= 70) assessment = "Good effort! Revise the gender analytical frameworks, WEAI domains, and constitutional articles.";
+  else assessment = "Requires thorough revision of Chapter 13. Re-read the WID/GAD paradigms, Census statistics, and SHG development stages before retaking.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

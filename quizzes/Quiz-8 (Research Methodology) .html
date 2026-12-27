@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 7 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 7: Research Methodology in Extension Education</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 158
+  {
+    tag: "Concept & Construct",
+    q: "A concept with additional meaning deliberately invented or adopted for a scientific purpose is defined as a:",
+    opts: ["Hypothesis", "Construct", "Fact", "Variable"],
+    ans: 1,
+    exp: "A construct is a concept created with deliberate scientific meaning to be used in theoretical schemes."
+  },
+  {
+    tag: "Basis of Research",
+    q: "What is universally regarded as the fundamental basis and subject of all scientific research?",
+    opts: ["Uniformity", "Variance", "Constants", "Beliefs"],
+    ans: 1,
+    exp: "The basis of scientific research is variance—discovering, explaining, and controlling differences among phenomena."
+  },
+  {
+    tag: "Characteristics of Science",
+    q: "Which acronym summarizes the four basic characteristics of Science according to Kerlinger?",
+    opts: ["OGPV (Objectivity, Generality, Predictability, Verifiability)", "POSLC", "SLSM", "NOIR"],
+    ans: 0,
+    exp: "The four basic characteristics of science are Objectivity, Generality, Predictability, and Verifiability (OGPV)."
+  },
+  {
+    tag: "Methods of Knowing",
+    q: "The four methods of knowing or fixing belief (Tenacity, Authority, A Priori/Intuition, Science) were formulated by:",
+    opts: ["Charles Peirce", "Fred N. Kerlinger", "John Dewey", "Karl Popper"],
+    ans: 0,
+    exp: "Charles Sanders Peirce formulated the four methods of fixing belief."
+  },
+  {
+    tag: "Method of Tenacity",
+    q: "Which method of fixing belief involves stubbornly clinging to beliefs simply because one has always held them to be true, commonly observed among laggards?",
+    opts: ["Method of Authority", "Method of Tenacity", "A Priori Method", "Scientific Method"],
+    ans: 1,
+    exp: "The Method of Tenacity relies on persistent habit and refusal to consider opposing evidence."
+  },
+
+  // Page 159
+  {
+    tag: "Self-Correction in Science",
+    q: "The fundamental superiority of the Scientific Method over other methods of knowing rests on its built-in mechanism of:",
+    opts: ["Authority", "Self-correction", "Metaphysical intuition", "Dogmatism"],
+    ans: 1,
+    exp: "The hallmark of the scientific method is its self-correcting nature through empirical testing and verification."
+  },
+  {
+    tag: "Views of Science",
+    q: "While the static view conceives science as an accumulated body of facts, the dynamic or heuristic view stresses science as:",
+    opts: [
+      "A set of permanent dogmas",
+      "An ongoing problem-solving activity of discovery and theory building",
+      "Mechanical industrial engineering only",
+      "A political tool for state power"
+    ],
+    ans: 1,
+    exp: "The dynamic/heuristic view regards science as an active discovery process that opens new inquiries."
+  },
+  {
+    tag: "Ultimate Aim of Science",
+    q: "According to Kerlinger, the ultimate and basic aim of science is:",
+    opts: ["Theory", "Technology commercialization", "Data cataloging", "Immediate practical application"],
+    ans: 0,
+    exp: "The basic aim of science is theory—explaining natural phenomena through systematic relations among variables."
+  },
+  {
+    tag: "Objectivity Defined",
+    q: "The condition where research findings are based on collected data and remain uninfluenced by personal biases or values of the researcher is:",
+    opts: ["Validity", "Reliability", "Objectivity", "Induction"],
+    ans: 2,
+    exp: "Objectivity requires research findings to be free from subjective bias, personal emotions, or investigator prejudice."
+  },
+
+  // Page 160
+  {
+    tag: "Inductive vs Deductive",
+    q: "While Inductive reasoning moves from 'Specific to General' (theory generation), Deductive reasoning moves from:",
+    opts: [
+      "'General to Specific' (hypothesis testing)",
+      "'Specific to Specific'",
+      "'General to General'",
+      "Pure subjective reflection"
+    ],
+    ans: 0,
+    exp: "Deductive reasoning tests broader theories by predicting specific operational outcomes."
+  },
+  {
+    tag: "Scientific Research Definition",
+    q: "Kerlinger (1973) defined scientific research as systematic, controlled, empirical, and critical investigation of:",
+    opts: [
+      "Metaphysical beliefs",
+      "Hypothetical propositions about presumed relations among natural phenomena",
+      "Historical biographies of philosophers",
+      "Unverifiable theological doctrines"
+    ],
+    ans: 1,
+    exp: "Scientific research systematically tests hypothetical propositions regarding relations between natural variables."
+  },
+
+  // Page 161
+  {
+    tag: "ARS Mains 2016: Impact vs Effect",
+    q: "While 'Effect' measures immediate or short-term changes produced by a project, 'Impact' assesses:",
+    opts: [
+      "Daily financial expenditure",
+      "Long-term sustainable influences on beneficiaries (typically evaluated after 3-5 years)",
+      "Typographical output of publications",
+      "Immediate workshop attendance"
+    ],
+    ans: 1,
+    exp: "Impact evaluates long-term, lasting socio-economic transformations (assessed 3 to 5 years post-intervention)."
+  },
+  {
+    tag: "Hypothesis Definition",
+    q: "A conjectural statement and tentative proposition expressing the relationship between two or more variables is a:",
+    opts: ["Hypothesis", "Fact", "Law", "Construct"],
+    ans: 0,
+    exp: "A hypothesis is a tentative, testable relational proposition linking two or more variables."
+  },
+  {
+    tag: "Hypothesis Form",
+    q: "A research hypothesis is always formally stated in which grammatical sentence form?",
+    opts: ["Interrogative sentence", "Declarative sentence", "Exclamatory phrase", "Imperative command"],
+    ans: 1,
+    exp: "Hypotheses are stated as declarative propositions linking variables."
+  },
+
+  // Page 162
+  {
+    tag: "Problem Statement Criteria",
+    q: "Kerlinger outlines three criteria for a good problem statement. Which of the following is NOT one of them?",
+    opts: [
+      "It should express a relation between two or more variables",
+      "It must be stated clearly and unambiguously in question form",
+      "It must imply possibilities of empirical testing",
+      "It must be stated as a moral or ethical dilemma"
+    ],
+    ans: 3,
+    exp: "Scientific problems must avoid moral/value judgments and remain empirically testable in question form."
+  },
+  {
+    tag: "Design without Hypothesis",
+    q: "Which research design is conducted without formulating prior formal hypotheses?",
+    opts: ["Experimental design", "Exploratory / Pilot design", "Factorial ANOVA design", "Ex-post facto design"],
+    ans: 1,
+    exp: "Exploratory studies investigate unfamiliar problem domains without structured pre-set hypotheses."
+  },
+  {
+    tag: "Steps in Testing Hypothesis",
+    q: "What is the correct first step in the formal procedure of hypothesis testing?",
+    opts: [
+      "Formulation of null (H0) and alternative (H1) hypotheses",
+      "Computing the test statistic",
+      "Consulting statistical tables",
+      "Writing final policy decisions"
+    ],
+    ans: 0,
+    exp: "Hypothesis testing begins by setting up mutually exclusive Null and Alternative hypotheses."
+  },
+
+  // Page 163
+  {
+    tag: "Constitutive Definition",
+    q: "A definition that defines a construct using other constructs (e.g., defining 'Intelligence' as verbal reasoning and numerical capacity) is a:",
+    opts: ["Operational definition", "Constitutive definition", "Measured definition", "Empirical definition"],
+    ans: 1,
+    exp: "Constitutive definitions substitute one construct with other theoretical constructs."
+  },
+  {
+    tag: "Operational Definition",
+    q: "A definition that assigns meaning to a variable by specifying the exact operations and activities required to measure it is an:",
+    opts: ["Constitutive definition", "Operational definition", "Abstract definition", "Nominal definition"],
+    ans: 1,
+    exp: "An operational definition provides empirical measurement instructions to observe the variable."
+  },
+  {
+    tag: "Fallacy of Reification",
+    q: "Treating purely mental abstractions or theoretical constructs as if they were tangible, physical entities is known as the:",
+    opts: ["Fallacy of Reification", "Ecological fallacy", "Halo effect", "COIK fallacy"],
+    ans: 0,
+    exp: "The Fallacy of Reification mistakes theoretical abstractions for concrete, material realities."
+  },
+  {
+    tag: "SRF 2015 PYQ: Fact Definition",
+    q: "According to Goode and Hatt (1952), a 'Fact' is defined as:",
+    opts: [
+      "An unverified personal intuition",
+      "An empirically verifiable observation",
+      "A permanent philosophical law",
+      "A mathematical postulate"
+    ],
+    ans: 1,
+    exp: "Goode and Hatt defined a fact as an empirically verifiable observation."
+  },
+
+  // Page 164
+  {
+    tag: "Independent Variable",
+    q: "The variable that is manipulated by the researcher and represents the presumed cause or antecedent condition is the:",
+    opts: ["Dependent variable", "Independent variable", "Extraneous variable", "Criterion variable"],
+    ans: 1,
+    exp: "The Independent Variable (IDV) is the antecedent condition manipulated to observe its effects."
+  },
+  {
+    tag: "Dependent Variable",
+    q: "The variable hypothesized to be the consequence, outcome, or effect that is predicted to is the:",
+    opts: ["Independent variable", "Dependent variable", "Moderator variable", "Active variable"],
+    ans: 1,
+    exp: "The Dependent Variable (DV) represents the predicted consequence or outcome."
+  },
+  {
+    tag: "Moderator Variable",
+    q: "A special type of secondary independent variable hypothesized to modify the relationship between the primary independent and dependent variables is a:",
+    opts: ["Control variable", "Moderator variable", "Intervening variable", "Extraneous variable"],
+    ans: 1,
+    exp: "A Moderator variable alters the strength or direction of the relationship between an IDV and DV."
+  },
+  {
+    tag: "Extraneous Variables (ARS NET 2021)",
+    q: "Variables not relevant to the primary objective of a study that might inadvertently influence the dependent variable are:",
+    opts: ["Extraneous variables", "Active variables", "Constitutive variables", "Continuous variables"],
+    ans: 0,
+    exp: "Extraneous variables are uncontrolled external factors that risk confounding the dependent variable."
+  },
+
+  // Page 165
+  {
+    tag: "Active vs Attribute Variable",
+    q: "A variable that can be directly manipulated by the investigator (such as teaching methods or reward schemes) is an:",
+    opts: ["Attribute variable", "Active variable", "Qualitative variable", "Organismic variable"],
+    ans: 1,
+    exp: "Active variables can be experimentally manipulated; Attribute variables are fixed characteristics."
+  },
+  {
+    tag: "SRF 2016 PYQ: Active & Attribute",
+    q: "Which variable can function as BOTH an active variable (induced experimentally) and an attribute variable (measured as an individual trait)?",
+    opts: ["Gender", "Anxiety / Frustration", "Caste", "Age"],
+    ans: 1,
+    exp: "Anxiety can be measured as a personality trait (attribute) or experimentally induced (active)."
+  },
+
+  // Page 166
+  {
+    tag: "Continuous Variable",
+    q: "A variable capable of taking on an infinite number of values within a range and measured to any degree of fineness (e.g., age, income) is a:",
+    opts: ["Categorical variable", "Discrete variable", "Continuous variable", "Dichotomous variable"],
+    ans: 2,
+    exp: "Continuous variables can be measured in continuous fractional increments."
+  },
+  {
+    tag: "Discrete Variable",
+    q: "A variable whose values are determined strictly by counting in whole numbers (e.g., number of family members) is a:",
+    opts: ["Discrete / Categorical variable", "Continuous variable", "Extraneous variable", "Active variable"],
+    ans: 0,
+    exp: "Discrete variables take on whole integers derived from counting."
+  },
+  {
+    tag: "Intervening Variable",
+    q: "An unobservable psychological process occurring within an organism ('in-the-head' variable) that accounts for behavior (e.g., motivation, hostility) is an:",
+    opts: ["Intervening variable", "Moderator variable", "Active variable", "Extraneous variable"],
+    ans: 0,
+    exp: "Intervening variables are unobservable cognitive constructs inferred from overt behavior."
+  },
+
+  // Page 167
+  {
+    tag: "Basic Research",
+    q: "Research undertaken primarily to generate knowledge for its own sake and develop theoretical models without immediate practical goals is:",
+    opts: ["Applied research", "Action research", "Basic / Pure / Fundamental research", "Evaluation research"],
+    ans: 2,
+    exp: "Basic research seeks to expand foundational knowledge and formulate theoretical principles."
+  },
+  {
+    tag: "Applied Research",
+    q: "Research focused on solving practical societal problems and producing findings that can be generalized to real-world contexts is:",
+    opts: ["Fundamental research", "Applied research", "Pure research", "Historical research"],
+    ans: 1,
+    exp: "Applied research generates solutions for immediate field and community challenges."
+  },
+  {
+    tag: "Action Research Cycle (SRF 2017)",
+    q: "Action research focuses on immediate, localized problems and proceeds through a 4-stage cycle abbreviated as 'PAOR':",
+    opts: [
+      "Plan -> Act -> Observe -> Reflect",
+      "Plan -> Assess -> Operate -> Review",
+      "Problem -> Action -> Outcome -> Resolution",
+      "Prepare -> Apply -> Observe -> Record"
+    ],
+    ans: 0,
+    exp: "The action research cycle follows: Plan -> Act -> Observe -> Reflect."
+  },
+
+  // Page 168
+  {
+    tag: "SRF 2018 & NET 2016: Laboratory Validity",
+    q: "Laboratory experiments are characterized by which validity profile?",
+    opts: [
+      "Highest Internal Validity and Lowest External Validity",
+      "Lowest Internal Validity and Highest External Validity",
+      "High Internal and High External Validity",
+      "Zero Internal and Zero External Validity"
+    ],
+    ans: 0,
+    exp: "Controlled lab settings maximize internal validity through isolation but compromise generalizable external validity."
+  },
+  {
+    tag: "Field Experiment Validity",
+    q: "In contrast to laboratory studies, Field Experiments conducted in natural settings exhibit:",
+    opts: [
+      "Lower internal validity but higher external validity (greater generalizability)",
+      "Higher internal validity and zero external validity",
+      "Complete absence of experimental control",
+      "No independent variable manipulation"
+    ],
+    ans: 0,
+    exp: "Field experiments improve external generalizability despite lesser control over confounding noise."
+  },
+
+  // Page 169
+  {
+    tag: "SRF 2015 PYQ: Ex-Post Facto Research",
+    q: "A systematic empirical inquiry where the researcher cannot manipulate independent variables because their manifestations have already occurred is:",
+    opts: ["Ex-post facto research", "Laboratory experiment", "Action research", "Simulation trial"],
+    ans: 0,
+    exp: "Ex-post facto research examines past events to deduce relational causes without direct experimental manipulation."
+  },
+  {
+    tag: "Ex-Post Facto Latin Meaning",
+    q: "The literal Latin translation of 'Ex-post facto' is:",
+    opts: ["Before the fact", "From what is done afterward", "Under total control", "Without any fact"],
+    ans: 1,
+    exp: "Ex-post facto translates to 'from what is done afterward'."
+  },
+  {
+    tag: "Critical Difference",
+    q: "The single most decisive methodological difference between Experimental research and Ex-post facto research is:",
+    opts: ["Sampling size", "Direct Control and manipulation of independent variables", "Use of computers", "Statistical significance"],
+    ans: 1,
+    exp: "Direct control and physical manipulation of independent variables differentiates experiments from ex-post facto research."
+  },
+
+  // Page 170-171
+  {
+    tag: "Qualitative vs Quantitative",
+    q: "Qualitative research is holistic and inductive in nature, whereas Quantitative research is:",
+    opts: ["Subjective and intuitive", "Particularistic, objective, and deductive", "Unstructured and non-empirical", "Purely narrative"],
+    ans: 1,
+    exp: "Quantitative research employs deductive logic, objective measurement, and numerical verification."
+  },
+  {
+    tag: "Data Analysis Software",
+    q: "Which specialized software package is explicitly designed for Qualitative Data Analysis (QDA) of text, audio, and video?",
+    opts: ["NVivo", "SPSS", "Stata", "SAS"],
+    ans: 0,
+    exp: "NVivo is designed for qualitative data analysis of unstructured textual and multimedia records."
+  },
+
+  // Page 172-173
+  {
+    tag: "IARI 2013 & SRF 2019: Case Study Method",
+    q: "The Case Study method—an in-depth analysis of a single social unit often called the 'Social Microscope'—was first introduced in 1829 by:",
+    opts: ["Frédéric Le Play", "Auguste Comte", "Max Weber", "Emile Durkheim"],
+    ans: 0,
+    exp: "Frédéric Le Play pioneered the case study method in sociological research in 1829."
+  },
+  {
+    tag: "Validity Definition",
+    q: "The degree to which a measuring instrument measures what it is purported or intended to measure is termed:",
+    opts: ["Reliability", "Validity (Fidelity)", "Objectivity", "Practicability"],
+    ans: 1,
+    exp: "Validity evaluates whether an instrument accurately assesses the targeted construct."
+  },
+  {
+    tag: "Approaches to Scale Validity",
+    q: "Which method is considered the LEAST reliable and most subjective approach for establishing scale validity?",
+    opts: ["Jury opinion", "Face / Logical / Content validity", "Known groups technique", "Independent criterion comparison"],
+    ans: 1,
+    exp: "Face/Logical validity relies primarily on subjective impression rather than empirical testing."
+  },
+
+  // Page 174
+  {
+    tag: "Four Types of Validity",
+    q: "Match the type of validity with its core focus:\n1. Content Validity\n2. Predictive Validity\n3. Concurrent Validity\n4. Construct Validity",
+    opts: [
+      "1-Sampling adequacy of content domain; 2-Predicts future performance; 3-Association with an existing criterion at present; 4-Measures an underlying theoretical trait",
+      "1-Measures future performance; 2-Content sampling; 3-Theory testing; 4-Present criteria",
+      "1-Factor analysis; 2-Content domain; 3-Future prediction; 4-Present criteria",
+      "1-Subjective look; 2-Reliability testing; 3-Variance check; 4-Construct evaluation"
+    ],
+    ans: 0,
+    exp: "Content assesses domain coverage; Predictive targets future outcomes; Concurrent matches current benchmarks; Construct evaluates theoretical traits."
+  },
+  {
+    tag: "Construct Validity Pioneers",
+    q: "The theory and formulation of 'Construct Validity' in psychometrics were developed by:",
+    opts: ["Lee Cronbach and Paul Meehl", "Donald Campbell and Julian Stanley", "Louis Thurstone", "Rensis Likert"],
+    ans: 0,
+    exp: "Cronbach and Meehl formulated the concept of Construct Validity."
+  },
+  {
+    tag: "Factor Analysis Role",
+    q: "Which multivariate statistical technique is universally applied to evaluate and establish the Construct Validity of an instrument?",
+    opts: ["Chi-square test", "Factor Analysis", "Paired t-test", "Mann-Whitney U test"],
+    ans: 1,
+    exp: "Factor analysis uncovers latent structural dimensions to confirm construct validity."
+  },
+  {
+    tag: "Multitrait-Multimethod Matrix",
+    q: "The Multitrait-Multimethod (MTMM) Matrix for demonstrating Convergent and Discriminant validity was created by:",
+    opts: ["Donald Campbell and Donald Fiske", "Lee Cronbach and Meehl", "Fred Kerlinger", "Karl Pearson"],
+    ans: 0,
+    exp: "Campbell and Fiske (1959) developed the MTMM matrix to evaluate convergent and discriminant validity."
+  },
+
+  // Page 175
+  {
+    tag: "Threats to Internal Validity",
+    q: "Which of the following is classified as a threat to the INTERNAL validity of an experimental research design?",
+    opts: ["Hawthorne effect", "History, Maturation, and Testing instrumentation", "Reactive arrangements", "Pre-testing interaction"],
+    ans: 1,
+    exp: "History, maturation, testing, regression, instrumentation, and mortality threaten internal validity."
+  },
+  {
+    tag: "Reliability Defined",
+    q: "The ability of a measuring instrument to yield consistent, dependable, and reproducible scores across repeated administrations is:",
+    opts: ["Validity", "Reliability", "Objectivity", "Sensitivity"],
+    ans: 1,
+    exp: "Reliability denotes the stability, consistency, and repeatability of test scores."
+  },
+  {
+    tag: "Reliability in Homogeneous Conditions",
+    q: "Under perfectly homogeneous experimental conditions where all true variance is eliminated, the coefficient of reliability equals:",
+    opts: ["1.0", "0.0 (Zero)", "-1.0", "0.5"],
+    ans: 1,
+    exp: "Without individual variance, correlation drops to zero, rendering the reliability coefficient 0.0."
+  },
+
+  // Page 176
+  {
+    tag: "Temporal Stability",
+    q: "The Test-Retest method of estimating reliability evaluates consistency across time, yielding the:",
+    opts: ["Coefficient of Equivalence", "Coefficient of Temporal Stability", "Coefficient of Internal Consistency", "Split-half index"],
+    ans: 1,
+    exp: "Test-Retest administration over elapsed time produces the Coefficient of Temporal Stability."
+  },
+  {
+    tag: "Parallel-Forms Reliability",
+    q: "The reliability method that takes into consideration BOTH temporal stability and internal consistency by administering alternate test forms is the:",
+    opts: ["Parallel / Equivalent Forms method", "Split-half method", "Odd-even method", "Kuder-Richardson method"],
+    ans: 0,
+    exp: "Parallel forms assess equivalence across distinct versions as well as temporal stability."
+  },
+  {
+    tag: "SRF 2016 PYQ: KR-20 Formula",
+    q: "The reliability method that computes the mean of all possible split-half coefficients for dichotomous items is the:",
+    opts: ["Kuder-Richardson Formula 20 (KR-20) / Cronbach's Alpha", "Spearman-Brown prophecy", "Pearson product moment", "Guttman scalogram"],
+    ans: 0,
+    exp: "KR-20 calculates average split-half consistency across all possible item divisions."
+  },
+  {
+    tag: "NET PYQ: Reliability-Validity Truths",
+    q: "Which statement accurately describes the theoretical relationship between Validity and Reliability?",
+    opts: [
+      "A test that is valid is always reliable, but a reliable test may or may not be valid",
+      "All reliable tests are automatically valid",
+      "A test cannot be reliable unless it is proven valid first",
+      "Validity and reliability are completely unrelated"
+    ],
+    ans: 0,
+    exp: "Validity guarantees reliability, but reliability alone does not ensure validity."
+  },
+
+  // Page 177
+  {
+    tag: "Levels of Measurement (Stevens)",
+    q: "Stanley Smith Stevens (1946) classified levels of measurement into four hierarchical scales abbreviated as 'NOIR':",
+    opts: [
+      "Nominal, Ordinal, Interval, and Ratio",
+      "Numeric, Operational, Index, and Rational",
+      "Normal, Ordered, Integrated, and Root",
+      "Natural, Observable, Itemized, and Relative"
+    ],
+    ans: 0,
+    exp: "Stevens formulated the NOIR hierarchy: Nominal, Ordinal, Interval, and Ratio."
+  },
+  {
+    tag: "Nominal Scale Operations",
+    q: "The Nominal level of measurement categorizes objects qualitatively. What is its basic empirical operation?",
+    opts: ["Determination of equality (Classification)", "Determination of greater or lesser", "Determination of equality of intervals", "Determination of absolute zero"],
+    ans: 0,
+    exp: "Nominal measurement performs qualitative sorting based on equivalence (a = b or a != b)."
+  },
+  {
+    tag: "Ordinal Scale Statistics",
+    q: "Which statistics are appropriate for analyzing data measured on an Ordinal scale?",
+    opts: ["Mean and Standard Deviation", "Median, Percentiles, and Rank Order Correlation (Spearman/Kendall)", "Geometric Mean and CV", "T-test and F-test"],
+    ans: 1,
+    exp: "Ordinal data analysis relies on rank statistics: Median, percentiles, and rank correlations."
+  },
+  {
+    tag: "Interval Scale Characteristics",
+    q: "An Interval scale (e.g., Celsius/Fahrenheit temperature) possesses equal intervals between points, but features an:",
+    opts: ["Absolute zero point", "Arbitrary / Conventional zero point", "Infinite zero point", "Unknown variance"],
+    ans: 1,
+    exp: "Interval scales lack a true absolute zero, utilizing an arbitrary reference point instead."
+  },
+  {
+    tag: "Ratio Scale Superiority",
+    q: "Which scale of measurement possesses an Absolute (True) Zero, enabling all mathematical operations (+, -, x, /)?",
+    opts: ["Nominal scale", "Ordinal scale", "Interval scale", "Ratio scale"],
+    ans: 3,
+    exp: "Ratio scales possess a natural zero point, permitting complete mathematical computations."
+  },
+
+  // Page 178
+  {
+    tag: "Transitivity Postulate",
+    q: "The transitivity postulate—'If a > b and b > c, then a > c'—finds its first empirical application at which level of measurement?",
+    opts: ["Nominal", "Ordinal", "Interval", "Ratio"],
+    ans: 1,
+    exp: "Transitive ordering applies once data can be ranked along an Ordinal continuum."
+  },
+  {
+    tag: "ARS Mains 2016: Design Purposes",
+    q: "What are the two foundational purposes of a Research Design?",
+    opts: [
+      "To provide answers to research questions and to control variance",
+      "To minimize costs and recruit field staff",
+      "To publish textbooks and print survey forms",
+      "To eliminate computer usage and verify bills"
+    ],
+    ans: 0,
+    exp: "Research designs are built to resolve research inquiries and control statistical variance."
+  },
+
+  // Page 179
+  {
+    tag: "MAX-MIN-CON Principle (ARS 2015)",
+    q: "Fred N. Kerlinger's 'MAX-MIN-CON' principle of experimental research design dictates:",
+    opts: [
+      "Maximize Systematic variance, Minimize Error variance, Control Extraneous variance",
+      "Maximize Error variance, Minimize Systematic variance, Control Sample size",
+      "Maximize Control, Minimize Money, Conserve Time",
+      "Maximize Treatment, Minimize Subjects, Control Hypotheses"
+    ],
+    ans: 0,
+    exp: "MAX-MIN-CON: Maximize systematic variance, Minimize error variance, and Control extraneous variance."
+  },
+  {
+    tag: "Solomon Four-Group Design",
+    q: "Which experimental design controls for the sensitizing effects of the pre-test by adding two unpretested control groups?",
+    opts: ["One-shot case study", "Solomon Four-Group Design", "Static group comparison", "One-group pretest-posttest"],
+    ans: 1,
+    exp: "The Solomon Four-Group design isolates pre-testing interaction effects using unpretested comparison groups."
+  },
+
+  // Page 180-181
+  {
+    tag: "Correlation vs Regression Independence",
+    q: "While the Correlation coefficient (r) is independent of BOTH change of origin and change of scale, Regression coefficients are:",
+    opts: [
+      "Independent of change of origin, but dependent on change of scale",
+      "Dependent on both change of origin and scale",
+      "Independent of change of scale, but dependent on origin",
+      "Completely unaffected by any mathematical transformation"
+    ],
+    ans: 0,
+    exp: "Regression coefficients remain invariant to origin shifts but alter when measurement scales change."
+  },
+  {
+    tag: "SRF 2022 PYQ: Goodness of Fit",
+    q: "Which statistical metric evaluates the 'goodness of fit' of a multiple linear regression model by measuring explained variance?",
+    opts: ["Standard Error", "Coefficient of Determination (R²)", "Partial F-ratio", "Durbin-Watson statistic"],
+    ans: 1,
+    exp: "R² quantifies the proportion of dependent variable variance explained by predictors."
+  },
+
+  // Page 182
+  {
+    tag: "SRF 2017 PYQ: Error Variance",
+    q: "The most ubiquitous, self-compensating type of variance in research resulting from random chance and unmeasured factors is:",
+    opts: ["Systematic variance", "Error / Random variance", "Between-groups variance", "Common factor variance"],
+    ans: 1,
+    exp: "Error variance stems from random, unpredictable fluctuations across measurements."
+  },
+  {
+    tag: "Standard Error",
+    q: "The standard deviation of the theoretical sampling distribution of a statistic is called the:",
+    opts: ["Standard Error", "Sampling Variance", "Mean Deviation", "Standard Score"],
+    ans: 0,
+    exp: "The Standard Error measures the dispersion of a sample statistic around the population parameter."
+  },
+  {
+    tag: "Path Analysis Utility",
+    q: "Which statistical modeling approach provides a clear graphical and empirical breakdown of DIRECT and INDIRECT effects of independent variables on a dependent variable?",
+    opts: ["Path Analysis", "Simple Linear Regression", "Cluster Analysis", "Biserial Correlation"],
+    ans: 0,
+    exp: "Path analysis estimates causal pathways by decomposing direct and indirect effects."
+  },
+  {
+    tag: "Canonical Correlation",
+    q: "The logical multivariate extension of multiple regression that analyzes relations between a set of multiple independent variables and a set of multiple dependent variables simultaneously is:",
+    opts: ["Discriminant analysis", "Canonical Correlation", "Factor analysis", "MANOVA"],
+    ans: 1,
+    exp: "Canonical correlation links multiple predictors with multiple criterion variables simultaneously."
+  },
+
+  // Page 183
+  {
+    tag: "Parametric vs Non-Parametric Assumptions",
+    q: "Which assumption is mandatory for applying Parametric tests (such as t-test and ANOVA)?",
+    opts: [
+      "Data must be on nominal scales only",
+      "Normal distribution of population, homogeneity of variance, and interval/ratio measurement",
+      "Sample size must always be less than 5",
+      "Complete absence of variance"
+    ],
+    ans: 1,
+    exp: "Parametric statistics assume normality, variance homogeneity, and continuous measurement."
+  },
+  {
+    tag: "Non-Parametric Equivalents",
+    q: "Match the parametric statistical test with its non-parametric distribution-free counterpart:\n1. Independent two-sample t-test\n2. Paired t-test\n3. One-way ANOVA (F-test)\n4. Two-way ANOVA",
+    opts: [
+      "1-Mann-Whitney U test; 2-Wilcoxon signed-rank test; 3-Kruskal-Wallis H test; 4-Friedman test",
+      "1-Wilcoxon test; 2-Mann-Whitney; 3-Friedman; 4-Kruskal-Wallis",
+      "1-Kruskal-Wallis; 2-Friedman; 3-Mann-Whitney; 4-Wilcoxon",
+      "1-Chi-square; 2-Z-test; 3-Quade test; 4-Kendall test"
+    ],
+    ans: 0,
+    exp: "Mann-Whitney replaces independent t; Wilcoxon replaces paired t; Kruskal-Wallis replaces 1-way ANOVA; Friedman replaces 2-way ANOVA."
+  },
+  {
+    tag: "Test of Randomness",
+    q: "Which non-parametric test is explicitly employed to test the randomness of a sample sequence?",
+    opts: ["Run test", "Sign test", "Median test", "McNemar test"],
+    ans: 0,
+    exp: "The Run test evaluates whether sequential sample events occur randomly."
+  },
+  {
+    tag: "McNemar Test Scope",
+    q: "Which non-parametric test is applicable for analyzing 2x2 nominal data in a 'before-and-after' design involving paired subjects?",
+    opts: ["McNemar test", "Mann-Whitney U test", "Kruskal-Wallis test", "Kolmogorov-Smirnov test"],
+    ans: 0,
+    exp: "The McNemar test analyzes nominal changes in paired, before-and-after designs."
+  },
+
+  // Page 184
+  {
+    tag: "SRF 2020 PYQ: Type I Error",
+    q: "The error committed when a researcher REJECTS a Null Hypothesis (H0) that is actually TRUE is a:",
+    opts: ["Type I Error (Alpha error)", "Type II Error (Beta error)", "Sampling error", "Standard error"],
+    ans: 0,
+    exp: "Rejecting a true null hypothesis is a Type I (alpha) error."
+  },
+  {
+    tag: "Type II Error",
+    q: "The error committed when a researcher FAILS TO REJECT (accepts) a Null Hypothesis that is actually FALSE is a:",
+    opts: ["Type I Error", "Type II Error (Beta error)", "Standard error", "Measurement error"],
+    ans: 1,
+    exp: "Failing to reject a false null hypothesis constitutes a Type II (beta) error."
+  },
+  {
+    tag: "Sampling Frame Definition",
+    q: "The complete, operational list of all individual elements or units in a population from which a sample is drawn is the:",
+    opts: ["Sampling Frame", "Sampling Unit", "Universe", "Strata"],
+    ans: 0,
+    exp: "A sampling frame is the actual master list used to extract sample units."
+  },
+
+  // Page 185
+  {
+    tag: "Pioneer in Random Sampling",
+    q: "Simple Random Sampling techniques were first systematically introduced into social science inquiries by:",
+    opts: ["A. L. Bowley", "Karl Pearson", "R. A. Fisher", "William Gosset"],
+    ans: 0,
+    exp: "Sir Arthur Lyon Bowley pioneered random sampling in social surveys."
+  },
+  {
+    tag: "Disproportionate Stratified Sampling",
+    q: "When an investigator samples different strata in varying proportions rather than matching population distributions, it introduces the hazard of:",
+    opts: ["Complete loss of variance", "Overrepresentation and underrepresentation of certain strata", "Elimination of sampling error", "Zero standard deviation"],
+    ans: 1,
+    exp: "Disproportionate sampling risks over- or under-representing specific population segments."
+  },
+  {
+    tag: "Multistage Sampling",
+    q: "A complex form of cluster sampling where units are selected sequentially across hierarchical levels (e.g., Districts -> Blocks -> Villages -> Households) is:",
+    opts: ["Systematic sampling", "Multistage sampling", "Quota sampling", "Purposive sampling"],
+    ans: 1,
+    exp: "Multistage sampling embeds hierarchical sampling units across multiple stages."
+  },
+  {
+    tag: "Systematic Sampling Formula",
+    q: "Selecting every 'nth' element from a numbered list after a random start between 1 and n is:",
+    opts: ["Simple random sampling", "Systematic sampling", "Cluster sampling", "Snowball sampling"],
+    ans: 1,
+    exp: "Systematic sampling draws elements at fixed intervals across an ordered list."
+  },
+  {
+    tag: "Cluster Sampling Efficiency",
+    q: "Cluster sampling is statistically most effective and precise when clusters possess:",
+    opts: [
+      "Maximum heterogeneity (largest variation) WITHIN clusters, and homogeneity BETWEEN clusters",
+      "Maximum homogeneity within clusters and heterogeneity between clusters",
+      "Only 2 elements per cluster",
+      "Zero internal variance"
+    ],
+    ans: 0,
+    exp: "Cluster sampling works best when individual clusters capture diverse internal variance."
+  },
+  {
+    tag: "Sample Size vs Sampling Error",
+    q: "What is the mathematical relationship between Sample Size and Sampling Error?",
+    opts: ["Directly proportional", "Inversely proportional (Negative relationship)", "Uncorrelated", "Exponentially accelerating"],
+    ans: 1,
+    exp: "As sample size increases, sampling error diminishes inversely."
+  },
+
+  // Page 186
+  {
+    tag: "Quota Sampling",
+    q: "A non-probability sampling technique where respondents are chosen according to convenience until pre-set demographic quotas are filled is:",
+    opts: ["Stratified random sampling", "Quota sampling", "Systematic sampling", "Cluster sampling"],
+    ans: 1,
+    exp: "Quota sampling fills demographic interview targets without randomized selection."
+  },
+  {
+    tag: "Snowball Sampling",
+    q: "The non-probability sampling technique where initial informants identify further participants through their social networks is:",
+    opts: ["Snowball / Sociometric / Chain-referral sampling", "Simple random sampling", "Systematic sampling", "Panel sampling"],
+    ans: 0,
+    exp: "Snowball sampling uses informant referrals to access hidden or specialized populations."
+  },
+  {
+    tag: "Funnel Sequencing in Interviews",
+    q: "In an interview schedule, a 'Funnel' sequence of questioning begins with:",
+    opts: [
+      "Broad, open-ended questions and narrows down progressively to specific points",
+      "Highly specific mathematical problems followed by general chat",
+      "Personal demographic inquiries followed by silence",
+      "Confrontational accusations"
+    ],
+    ans: 0,
+    exp: "Funnel structuring progresses from broad inquiries to targeted, specific prompts."
+  },
+  {
+    tag: "Double-Barreled Questions",
+    q: "In survey construction, a question that combines two separate issues while allowing only a single answer is termed:",
+    opts: ["Leading question", "Double-barreled question", "Dichotomous item", "Funnel item"],
+    ans: 1,
+    exp: "Double-barreled questions confuse respondents by packaging multiple issues into one prompt."
+  },
+
+  // Page 187
+  {
+    tag: "Thurstone's Attitude Definition",
+    q: "Louis L. Thurstone (1928) defined 'Attitude' as:",
+    opts: [
+      "The degree of positive or negative affect associated with some psychological object",
+      "An unalterable genetic response",
+      "The biological reflex of muscles",
+      "A purely financial disposition"
+    ],
+    ans: 0,
+    exp: "Thurstone defined attitude as positive or negative affect toward a psychological object."
+  },
+  {
+    tag: "Law of Comparative Judgment",
+    q: "The psychophysical scaling formulation providing a rationale for ordering stimuli along a psychological continuum based on comparative judgments was developed by:",
+    opts: ["L. L. Thurstone", "Rensis Likert", "Louis Guttman", "Charles Osgood"],
+    ans: 0,
+    exp: "Thurstone formulated the Law of Comparative Judgment to scale psychological stimuli."
+  },
+  {
+    tag: "Thurstone's Equal-Appearing Intervals",
+    q: "Thurstone and Chave's Method of Equal-Appearing Intervals uses an attitude scale consisting of how many scale points?",
+    opts: ["5 points", "7 points", "11 points", "3 points"],
+    ans: 2,
+    exp: "Thurstone's equal-appearing interval scale utilizes an 11-point continuum sorted by judges."
+  },
+
+  // Page 188
+  {
+    tag: "Likert's Summated Rating Scale",
+    q: "Rensis Likert (1932) developed the Summated Rating Scale, which is conventionally arranged across how many response categories?",
+    opts: ["3 points", "5 points", "11 points", "9 points"],
+    ans: 1,
+    exp: "The classic Likert format uses a 5-point agreement continuum."
+  },
+  {
+    tag: "Scale Item Selection Criteria",
+    q: "In Likert scale construction, the criterion used to evaluate and reject ambiguous or non-discriminating statements is:",
+    opts: ["Scale value median", "Item Analysis (using 't'-test; t >= 1.75)", "Q-value interquartile range", "Parallel form correlation"],
+    ans: 1,
+    exp: "Likert scales evaluate item discrimination via item analysis, selecting statements where t >= 1.75."
+  },
+  {
+    tag: "Difficulty Index Range",
+    q: "In standardizing a Knowledge Test, item difficulty indices that yield maximum discrimination across examinees should fall between:",
+    opts: ["0.0 to 0.1", "0.2 to 0.8 (ideal range 0.4 to 0.6)", "0.9 to 1.0", "Negative values"],
+    ans: 1,
+    exp: "Effective knowledge items maintain difficulty indices between 0.2 and 0.8."
+  },
+
+  // Page 189
+  {
+    tag: "Guttman's Scalogram Analysis",
+    q: "A scale is Uni-dimensional and Cumulative if endorsing an extreme item implies endorsing all preceding less extreme items. This describes the:",
+    opts: ["Likert scale", "Thurstone scale", "Guttman Scalogram", "Semantic Differential scale"],
+    ans: 2,
+    exp: "Guttman scalograms represent cumulative, unidimensional attitude structures."
+  },
+  {
+    tag: "Bogardus Social Distance Scale",
+    q: "Which scale measures an individual's willingness to admit members of various social or ethnic groups to varying degrees of social closeness?",
+    opts: ["Bogardus Social Distance Scale", "Likert scale", "Thurstone scale", "Stouffer scale"],
+    ans: 0,
+    exp: "Emory Bogardus developed the Social Distance Scale to assess social acceptance."
+  },
+
+  // Page 190
+  {
+    tag: "SRF 2016 & 2021: Semantic Differential Scale",
+    q: "The Semantic Differential (SD) scale, designed to measure the psychological meaning of concepts using 7-point bipolar adjective pairs, was developed by:",
+    opts: ["Charles E. Osgood", "William Stephenson", "Rensis Likert", "Louis Guttman"],
+    ans: 0,
+    exp: "Charles Osgood developed the 7-point Semantic Differential scale."
+  },
+  {
+    tag: "Three Dimensions of SD Scale",
+    q: "Factor analysis demonstrates that Osgood's Semantic Differential scale evaluates meaning across which three primary dimensions?",
+    opts: [
+      "Evaluation, Potency, and Activity (EPA)",
+      "Cognition, Affect, and Conation",
+      "Truth, Beauty, and Goodness",
+      "Lightness, Chroma, and Hue"
+    ],
+    ans: 0,
+    exp: "Semantic space is mapped across Evaluation (good-bad), Potency (strong-weak), and Activity (active-passive)."
+  },
+  {
+    tag: "Q-Methodology Developer",
+    q: "Q-Methodology, which involves sorting cards containing homogeneous statements into a quasi-normal distribution to study subjectivity, was created by:",
+    opts: ["William Stephenson", "Louis Thurstone", "Charles Osgood", "Fred Kerlinger"],
+    ans: 0,
+    exp: "William Stephenson developed Q-methodology in 1935."
+  },
+  {
+    tag: "Card Count in Q-Sort",
+    q: "For statistical reliability and practical execution, a typical Q-sort deck should contain how many cards?",
+    opts: ["10 to 12 cards", "60 to 120 cards (ideal ~90 cards)", "5 to 10 cards", "Over 500 cards"],
+    ans: 1,
+    exp: "Q-sort decks contain 60 to 120 cards to enable robust sorting distributions."
+  },
+
+  // Page 191
+  {
+    tag: "Halo Effect in Rating Scales",
+    q: "The psychological bias where an observer's general favorable or unfavorable impression of an individual influences ratings across all specific traits is the:",
+    opts: ["Halo Effect", "Error of Central Tendency", "Error of Leniency", "Hawthorne Effect"],
+    ans: 0,
+    exp: "Edward Thorndike identified the Halo Effect, where global impressions skew specific trait ratings."
+  },
+  {
+    tag: "Rating Scale Errors",
+    q: "The tendency of evaluators to avoid extreme scores and rate all individuals near the midpoint of a scale is termed:",
+    opts: ["Error of Severity", "Error of Leniency", "Error of Central Tendency", "Pygmalion error"],
+    ans: 2,
+    exp: "The Error of Central Tendency leads raters to cluster evaluations around the middle rating."
+  },
+
+  // Page 192
+  {
+    tag: "Impact Assessment Logic",
+    q: "In impact evaluation logic, what represents the critical analytical counterfactual question?",
+    opts: [
+      "What were the financial receipts of the project?",
+      "What would have happened to the beneficiaries in the absence of the intervention?",
+      "How many staff members attended field camps?",
+      "Did politicians attend the opening ceremony?"
+    ],
+    ans: 1,
+    exp: "Impact evaluation hinges on comparing observed outcomes against an unobserved counterfactual baseline."
+  },
+  {
+    tag: "Heckman Two-Step Model",
+    q: "The econometric model that utilizes an Inverse Mills Ratio (IMR) to correct for sample selection bias in impact assessments is the:",
+    opts: ["Heckman Two-Step Model", "Randomized Control Trial", "Difference-in-Differences", "Simple OLS Regression"],
+    ans: 0,
+    exp: "James Heckman developed the two-step selection-correction model using the Inverse Mills Ratio."
+  },
+
+  // Page 193
+  {
+    tag: "Difference-in-Differences (DiD)",
+    q: "The Difference-in-Differences (DiD) evaluation technique calculates program impact by:",
+    opts: [
+      "Comparing the change in outcomes over time between a treatment group and a comparison group",
+      "Administering a single test after the project ends",
+      "Correlating baseline income with age",
+      "Interviewing program managers exclusively"
+    ],
+    ans: 0,
+    exp: "DiD subtracts the pre-post change in a control group from the pre-post change in the treated group."
+  },
+  {
+    tag: "Projective Techniques Premise",
+    q: "Projective techniques (e.g., Rorschach Inkblot Test, TAT) reveal personality dynamics by presenting subjects with stimuli that are deliberately:",
+    opts: ["Unstructured and ambiguous", "Highly structured and clear", "Numerical and mathematical", "Legally binding"],
+    ans: 0,
+    exp: "Projective methods use ambiguous, unstructured stimuli to evoke unconscious personality projections."
+  },
+  {
+    tag: "SRF 2019 PYQ: Thematic Apperception Test",
+    q: "The Thematic Apperception Test (TAT), widely used to evaluate Achievement Motivation (nAch), was developed by:",
+    opts: ["Henry A. Murray", "Hermann Rorschach", "David McClelland", "Gardner Lindzey"],
+    ans: 0,
+    exp: "Henry Murray (and Christiana Morgan) created the Thematic Apperception Test."
+  },
+  {
+    tag: "Dogmatism Scale (D-Scale)",
+    q: "The D-Scale, designed to measure open- versus closed-mindedness and authoritarian belief systems, was created by:",
+    opts: ["Milton Rokeach", "Theodor Adorno", "Louis Guttman", "Udai Pareek"],
+    ans: 0,
+    exp: "Milton Rokeach developed the Dogmatism Scale (D-Scale)."
+  },
+
+  // Page 194
+  {
+    tag: "Pareek & Trivedi Scale",
+    q: "In Indian rural extension research, the standard Socio-Economic Status (SES) Scale for rural households was developed by:",
+    opts: ["Udai Pareek and G. Trivedi", "K. N. Singh and Pareek", "A. S. Patel", "Adivi Reddy"],
+    ans: 0,
+    exp: "Pareek and Trivedi (1964) designed the classic rural Socio-Economic Status Scale."
+  },
+  {
+    tag: "Index Construction Steps",
+    q: "What is the recommended multivariate technique used to evaluate the suitability of indicators and calculate weights during composite index construction?",
+    opts: ["Principal Component Analysis (PCA) / Factor Analysis", "Paired t-test", "Chi-square contingency", "Run test"],
+    ans: 0,
+    exp: "PCA and factor analysis are standard tools for weighting indicators in composite index construction."
+  },
+
+  // Page 195
+  {
+    tag: "Content Analysis Units (Berelson)",
+    q: "Bernard Berelson identified five primary recording units in Content Analysis. What is the SMALLEST unit among them?",
+    opts: ["Word", "Theme", "Character", "Item"],
+    ans: 0,
+    exp: "The word is the smallest recording unit in text content analysis."
+  },
+  {
+    tag: "ARS NET 2021 PYQ: Sociometry",
+    q: "Sociometry—the empirical measurement of social choices, interpersonal attractions, and communication structures in groups—was founded by:",
+    opts: ["Jacob L. Moreno", "Kurt Lewin", "Charles Cooley", "George Homans"],
+    ans: 0,
+    exp: "J. L. Moreno created sociometry and sociogram network mapping."
+  },
+  {
+    tag: "Sociogram Defined",
+    q: "A diagrammatic chart depicting choices, attractions, and lines of communication within a group is a:",
+    opts: ["Sociogram", "Histogram", "Scattergram", "Dendrogram"],
+    ans: 0,
+    exp: "A sociogram is a network graph showing interpersonal attractions and sociometric ties."
+  },
+
+  // Page 196
+  {
+    tag: "Gunning Fog Index (1952)",
+    q: "The Gunning Fog Index calculates the readability of written text, estimating the years of formal education required to understand it. What is the ideal readability score for general audiences?",
+    opts: ["Score of 7 or 8", "Score of 18", "Score of 25", "Score of 0"],
+    ans: 0,
+    exp: "A Fog Index score of 7 to 8 represents plain, highly readable English for public comprehension."
+  },
+  {
+    tag: "SMOG Formula Meaning",
+    q: "In readability testing, the acronym 'SMOG' stands for:",
+    opts: [
+      "Simple Measure of Gobbledygook",
+      "Standard Method of Grammar",
+      "Scientific Measurement of Growth",
+      "Systematic Monitoring of Grades"
+    ],
+    ans: 0,
+    exp: "SMOG stands for 'Simple Measure of Gobbledygook'."
+  },
+  {
+    tag: "SQ3R Reading Formula",
+    q: "The SQ3R reading comprehension technique (Survey, Question, Read, Recite, Review) was formulated by:",
+    opts: ["Francis P. Robinson (1946)", "Robert Gunning", "Rudolf Flesch", "John Dewey"],
+    ans: 0,
+    exp: "Francis P. Robinson introduced the SQ3R study method in 1946."
+  },
+  {
+    tag: "Critical Incident Technique",
+    q: "The Critical Incident Technique (CIT), which gathers reports of memorable behaviors that determine job success or failure, was developed by:",
+    opts: ["John C. Flanagan", "Francis Galton", "Fred Kerlinger", "David McClelland"],
+    ans: 0,
+    exp: "John C. Flanagan formulated the Critical Incident Technique for job and task analysis."
+  },
+
+  // Page 197-200 (Foundational Texts & PYQ Synthesis)
+  {
+    tag: "Classic Research Text",
+    q: "'Foundations of Behavioral Research'—the authoritative reference text on methodology and psychometrics—was authored by:",
+    opts: ["Fred N. Kerlinger", "William J. Goode and Paul K. Hatt", "Pauline V. Young", "Allen L. Edwards"],
+    ans: 0,
+    exp: "Fred N. Kerlinger authored 'Foundations of Behavioral Research'."
+  },
+  {
+    tag: "Good & Hatt Classic",
+    q: "The classic social science research guide 'Methods in Social Research' (1952) was written by:",
+    opts: ["W. J. Goode and P. K. Hatt", "Fred Kerlinger", "C. R. Kothari", "J. P. Guilford"],
+    ans: 0,
+    exp: "William J. Goode and Paul K. Hatt authored 'Methods in Social Research'."
+  },
+  {
+    tag: "ICAR SRF 2022 PYQ: Thematic Analysis",
+    q: "In qualitative extension research, Thematic Analysis is primarily used for:",
+    opts: [
+      "Delineating underlying theoretical constructs from text",
+      "Calculating partial correlation coefficients",
+      "Determining sample size frames",
+      "Inverting regression matrices"
+    ],
+    ans: 0,
+    exp: "Thematic analysis categorizes and delineates core qualitative constructs from field data."
+  },
+  {
+    tag: "ICAR SRF 2021 PYQ: Latent Structure",
+    q: "Which multivariate analytical technique is specifically designed to identify the unobserved 'latent structure' underlying empirical data?",
+    opts: ["Factor Analysis", "Chi-square test", "Paired t-test", "Spearman rank correlation"],
+    ans: 0,
+    exp: "Factor analysis simplifies observed variables into underlying latent dimensions."
+  },
+  {
+    tag: "ARS NET 2021 PYQ: Correlation Invariance",
+    q: "The Pearson product-moment correlation coefficient (r) is statistically independent of:",
+    opts: [
+      "Both change of scale and change of origin",
+      "Only change of origin",
+      "Only change of scale",
+      "Sample size variance"
+    ],
+    ans: 0,
+    exp: "Correlation coefficients are mathematically invariant to both origin shifts and scale changes."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You demonstrate complete mastery over Research Methodology, Psychometrics, and Statistical Tests.";
+  else if (pct >= 70) assessment = "Good effort! Revise the non-parametric tests, internal validity threats, and attitude scaling techniques.";
+  else assessment = "Requires thorough revision of Chapter 7. Re-read psychometric scales and statistical assumptions, then retake the test.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

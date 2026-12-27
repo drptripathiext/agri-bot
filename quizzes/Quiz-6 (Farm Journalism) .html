@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 5 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 5: Farm Journalism, Mass Media & Press Systems</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 92
+  {
+    tag: "Etymology & Anatomy of Newspaper",
+    q: "The word 'Journalism' originates from the Latin root 'diurnalis' meaning 'belonging to a day'. In the anatomy of a newspaper, which parts represent its lifeblood, heart, and soul respectively?",
+    opts: [
+      "News is lifeblood; Editorials are heart; Features are soul",
+      "Editorials are lifeblood; Advertisements are heart; News is soul",
+      "Features are lifeblood; Headlines are heart; Editorials are soul",
+      "Photographs are lifeblood; News is heart; Byline is soul"
+    ],
+    ans: 0,
+    exp: "News is considered the lifeblood of a newspaper, Editorials its heart, and Features its soul."
+  },
+  {
+    tag: "Ethical Standards: RISAT",
+    q: "In professional journalism standards, the operational code 'RISAT' expands to:",
+    opts: [
+      "Responsibility, Independence, Sincerity, Accuracy, Truthfulness",
+      "Research, Investigation, Speed, Authenticity, Timeliness",
+      "Reporting, Interviewing, Structure, Appeal, Transparency",
+      "Readership, Interest, Source, Alignment, Transmission"
+    ],
+    ans: 0,
+    exp: "RISAT stands for Responsibility, Independence, Sincerity, Accuracy, and Truthfulness."
+  },
+  {
+    tag: "NET 2015, 2016 PYQ: Yellow Journalism",
+    q: "The use of lurid features, scandal-mongering, and sensationalized reporting to attract readership and boost circulation is termed:",
+    opts: ["Development journalism", "Investigative journalism", "Yellow journalism (Tabloid journalism)", "Advocacy journalism"],
+    ans: 2,
+    exp: "Yellow journalism (or Tabloid journalism) relies on sensationalism and lurid distortion to inflate sales."
+  },
+  {
+    tag: "Tabloid Practices",
+    q: "When tabloid journalists pay monetary bribes to news subjects in exchange for confidential confessions or exclusive scandals, it is called:",
+    opts: ["Gonzo journalism", "Chequebook journalism / Keyhole journalism", "Ambush journalism", "Interpretative journalism"],
+    ans: 1,
+    exp: "Paying subjects for confidential disclosures is known as Chequebook or Keyhole journalism."
+  },
+  {
+    tag: "ARS NET 2021 PYQ: Development Journalism",
+    q: "Journalism that focuses systematically on 'what is happening over time' rather than isolated static events at a single point in time is:",
+    opts: ["Yellow journalism", "Development journalism", "Ambush journalism", "Gonzo journalism"],
+    ans: 1,
+    exp: "Development journalism evaluates continuous socio-economic processes over time rather than isolated flash points."
+  },
+  {
+    tag: "Specialized Journalistic Styles",
+    q: "Match the journalistic style with its defining operational practice:\n1. Gonzo journalism\n2. Ambush journalism\n3. Convergence journalism",
+    opts: [
+      "1-First-person non-objective narrative; 2-Sudden confrontational questioning of unwilling subjects; 3-Blending print, photo, and video onto a single platform",
+      "1-Paying for sources; 2-Sensationalizing news; 3-In-depth investigative tracking",
+      "1-Reporting in verse; 2-Writing past-tense news; 3-Publishing tabloid gossip",
+      "1-Audio reporting; 2-Covering wars; 3-Editing farm magazines"
+    ],
+    ans: 0,
+    exp: "Gonzo is subjective first-person reporting; Ambush is aggressive confrontation; Convergence blends print, photo, and digital video."
+  },
+
+  // Page 93
+  {
+    tag: "Advocacy Journalism",
+    q: "Journalism that intentionally and transparently adopts a non-objective viewpoint to champion a specific social or political cause while remaining factual is:",
+    opts: ["Yellow journalism", "Propaganda", "Advocacy journalism", "Chequebook journalism"],
+    ans: 2,
+    exp: "Advocacy journalism transparently supports a public issue based on factual grounding, differentiating it from manipulative propaganda."
+  },
+  {
+    tag: "Feature Writing Scope",
+    q: "A Feature story differs from a routine news report because it:",
+    opts: [
+      "Is always written in passive voice without facts",
+      "Is longer, gives background analysis, and explores an issue in greater depth from human interest angles",
+      "Must never exceed 50 words",
+      "Deals exclusively with catastrophic natural disasters"
+    ],
+    ans: 1,
+    exp: "A feature is an in-depth non-fiction piece exploring the context, background, and human dimensions behind the news."
+  },
+  {
+    tag: "NET 2016 PYQ: Hard News",
+    q: "Reports covering recent, urgent, high-consequence events such as earthquakes, floods, plane crashes, or wars are categorized as:",
+    opts: ["Soft news", "Hard news", "Trend story", "Anecdote"],
+    ans: 1,
+    exp: "Hard news covers timely, urgent, and disruptive events where consequences are immediately significant."
+  },
+  {
+    tag: "ARS 2021 PYQ: Soft News",
+    q: "News stories covering education, farm technology, employment tips, health, and environmental conservation are classified as:",
+    opts: ["Hard news", "Soft news", "Yellow journalism", "Flash news"],
+    ans: 1,
+    exp: "Informational, lifestyle, scientific, and educational features are designated as Soft news."
+  },
+  {
+    tag: "SRF 2021 PYQ: Tenses in Journalism",
+    q: "In professional journalistic writing, Straight News and Trend Stories are conventionally written in which grammatical tenses respectively?",
+    opts: [
+      "Straight news in Past tense; Trend stories in Present tense",
+      "Straight news in Present tense; Trend stories in Past tense",
+      "Both in Future tense",
+      "Both strictly in Past continuous tense"
+    ],
+    ans: 0,
+    exp: "Straight news is drafted in the Past tense (describing what occurred), whereas Trend stories use the Present tense."
+  },
+  {
+    tag: "NET 2013 PYQ: News Structure",
+    q: "The standard structural format adopted for organizing and drafting a news story is the:",
+    opts: ["Chronological narrative style", "Inverted Pyramid style (Lead, Body, Tail)", "Stream of consciousness style", "Dramatic monologue style"],
+    ans: 1,
+    exp: "News writing follows the Inverted Pyramid format, placing essential information at the top."
+  },
+
+  // Page 94
+  {
+    tag: "Headline as Show Window",
+    q: "Which element of a printed newspaper or article is figuratively regarded as its 'Show Window'?",
+    opts: ["Editorial column", "Headline", "Byline", "Dateline"],
+    ans: 1,
+    exp: "The headline serves as the display window that attracts reader attention."
+  },
+  {
+    tag: "NET 2016 PYQ: Lead Placement",
+    q: "The most important, decisive news stories ('Lead news') are positioned in which section of a newspaper?",
+    opts: ["Bottom of the editorial page", "Top of the front page", "Middle fold of sports page", "Extreme back page"],
+    ans: 1,
+    exp: "The top of the front page is reserved for lead news items."
+  },
+  {
+    tag: "SRF 2018 PYQ: Printing Colors",
+    q: "What are the primary or basic colors of pigments utilized in professional color printing?",
+    opts: ["Red, Green, Blue (RGB)", "Cyan, Magenta, Red/Yellow (CMR/CMY)", "White, Black, Grey", "Orange, Violet, Indigo"],
+    ans: 1,
+    exp: "Printing processes utilize Cyan, Magenta, and Red/Yellow as primary subtractive pigment colors."
+  },
+  {
+    tag: "First Printing Press in India",
+    q: "The first printing press in India was introduced by Portuguese Jesuit missionaries in Goa in the year:",
+    opts: ["1556", "1780", "1826", "1905"],
+    ans: 0,
+    exp: "The first printing press in India was brought to Goa in 1556."
+  },
+  {
+    tag: "Printing Alloy Composition",
+    q: "Traditional metallic printing ink and moveable types historically consisted of which metallic alloys?",
+    opts: ["Copper, Zinc, Iron", "Lead, Tin, Antimony", "Aluminum, Nickel, Chromium", "Silver, Brass, Carbon"],
+    ans: 1,
+    exp: "Type metal was composed of Lead, Tin, and Antimony."
+  },
+  {
+    tag: "News-Worthiness Ingredients",
+    q: "According to Behrens and Evans, which six core elements determine the news-worthiness of agricultural information?",
+    opts: [
+      "Timeliness, Nearness, Consequence, Human Interest, Prominence, Editorial policy",
+      "Cost, Paper quality, Font size, Headline length, Author popularity, Color",
+      "Accuracy, Brevity, Clarity, Logic, Sincerity, Speed",
+      "Who, What, Where, When, Why, How"
+    ],
+    ans: 0,
+    exp: "Behrens and Evans defined news-worthiness via: Timeliness, Nearness, Consequence, Human Interest, Prominence, and Editorial Policy."
+  },
+  {
+    tag: "Electronic vs Print Perception",
+    q: "While consuming news via Print media (Newspapers/Magazines), which sensory dimensions does the audience miss that are present in Electronic media?",
+    opts: [
+      "Written vocabulary and spelling",
+      "Tone of voice, inflection, physical appearance, and dress",
+      "Subject factual data",
+      "Reading speed control"
+    ],
+    ans: 1,
+    exp: "Print media eliminates vocal inflection, posture, facial expressions, and clothing cues."
+  },
+
+  // Page 95
+  {
+    tag: "SRDS Acronym",
+    q: "The media reference guide acronym 'SRDS', which classifies periodicals into categories for planners, stands for:",
+    opts: ["Standard Rate and Data Service", "Scientific Report and Documentation System", "State Rural Development Scheme", "Social Research and Demographic Survey"],
+    ans: 0,
+    exp: "SRDS stands for Standard Rate and Data Service."
+  },
+  {
+    tag: "Journal vs Magazine",
+    q: "Which parameter accurately differentiates an Academic Journal from a Commercial Magazine?",
+    opts: [
+      "Journals undergo peer-review, are authored by researchers, and are permanently archived; Magazines target the general public without peer-review",
+      "Journals are authored by journalists; Magazines are authored by scientists",
+      "Journals contain only colorful advertisements; Magazines contain primary empirical data",
+      "Magazines have no publication deadlines; Journals are published hourly"
+    ],
+    ans: 0,
+    exp: "Journals contain peer-reviewed research for specialists; magazines feature general-interest articles for the public."
+  },
+  {
+    tag: "First Newspaper of India",
+    q: "The first printed newspaper in India was 'Bengal Gazette' (The Calcutta General Advertiser), founded on January 29, 1780 by:",
+    opts: ["James Augustus Hicky", "James Silk Buckingham", "William Carey", "Raja Ram Mohan Roy"],
+    ans: 0,
+    exp: "James Augustus Hicky founded the Bengal Gazette on January 29, 1780."
+  },
+  {
+    tag: "Father of Indian Press",
+    q: "Who is known as the 'Father of the Indian Press' and was the driving inspiration behind Indian investigative journalism?",
+    opts: ["James Silk Buckingham", "James Augustus Hicky", "Sir Charles Metcalfe", "J. C. Marshman"],
+    ans: 0,
+    exp: "James Silk Buckingham is acclaimed as the Father of the Indian Press."
+  },
+  {
+    tag: "Liberator of Indian Press",
+    q: "Which British Governor-General is celebrated as the 'Liberator of the Indian Press' for abolishing restrictive vernacular press licensing through the Press Act of 1835?",
+    opts: ["Lord Wellesley", "Lord Minto", "Sir Charles Metcalfe", "Lord Curzon"],
+    ans: 2,
+    exp: "Sir Charles Metcalfe repealed the 1823 licensing regulations and is honored as the Liberator of the Indian Press."
+  },
+  {
+    tag: "First Indian Daily Newspaper",
+    q: "The first daily newspaper published in India was the:",
+    opts: ["Calcutta Journal / Calcutta Chronicle (1818)", "Bengal Gazette (1780)", "The Times of India (1838)", "The Hindu (1878)"],
+    ans: 0,
+    exp: "The Calcutta Journal (edited by James Silk Buckingham in 1818) was the first Indian daily newspaper."
+  },
+  {
+    tag: "Father of Indian Language Press",
+    q: "Who is regarded as the 'Father of Indian Language Journalism' after launching the Bengali weekly 'Sambad Kaumudi' in 1821?",
+    opts: ["Raja Ram Mohan Roy", "Ishwar Chandra Vidyasagar", "Rabindranath Tagore", "Bal Gangadhar Tilak"],
+    ans: 0,
+    exp: "Raja Ram Mohan Roy founded Sambad Kaumudi (1821) and Mirat-ul-Akhbar."
+  },
+  {
+    tag: "SRF 2018 PYQ: Samachar Darpan",
+    q: "The first Indian-language newspaper, 'Samachar Darpan' (1818), was published in which language, from where, and by which agency?",
+    opts: [
+      "Bengali, Serampore, Baptist Missionary Society",
+      "Hindi, Calcutta, Jugal Kishore Shukla",
+      "Marathi, Pune, Balshastri Jambhekar",
+      "Tamil, Madras, Christian Literature Society"
+    ],
+    ans: 0,
+    exp: "Samachar Darpan was published in Bengali in May 1818 by the Baptist Missionary Society in Serampore."
+  },
+  {
+    tag: "World's First Farm Journal",
+    q: "The world's first specialized farm journal, 'Gazette du commerce', was published in 1763 from:",
+    opts: ["London, England", "Paris, France", "Philadelphia, USA", "Berlin, Germany"],
+    ans: 1,
+    exp: "Gazette du commerce was published in Paris, France in 1763."
+  },
+
+  // Page 96
+  {
+    tag: "First Hindi Newspaper",
+    q: "The first Hindi-language newspaper in India, 'Udant Martand', was launched on May 30, 1826 from Calcutta by:",
+    opts: ["Pt. Jugal Kishore Shukla", "Babu Devaki Nandan", "Bharatendu Harishchandra", "Madan Mohan Malaviya"],
+    ans: 0,
+    exp: "Pt. Jugal Kishore Shukla published Udant Martand from Calcutta on May 30, 1826."
+  },
+  {
+    tag: "SRF 2021 PYQ: First Extension Journal",
+    q: "The first specialized extension journal published in the world was:",
+    opts: [
+      "The Journal of Cooperative Extension",
+      "Indian Journal of Extension Education",
+      "Journal of Agricultural Education and Extension",
+      "Extension Service Review"
+    ],
+    ans: 0,
+    exp: "The Journal of Cooperative Extension was the pioneer extension journal globally."
+  },
+  {
+    tag: "First Hindi Farm Periodical",
+    q: "The first agricultural periodical published in Hindi was 'Krishi Sudhar' (1914), launched from:",
+    opts: ["Agra", "Kanpur", "Varanasi", "Allahabad"],
+    ans: 0,
+    exp: "Krishi Sudhar was published from Agra in 1914."
+  },
+  {
+    tag: "First English Farm Journal in India",
+    q: "The first English farm journal in India, 'Transactions of the Agricultural and Horticultural Society of India' (1837), was published from:",
+    opts: ["Calcutta", "Madras", "Bombay", "Delhi"],
+    ans: 0,
+    exp: "Published from Calcutta in 1837 by the Agricultural and Horticultural Society of India."
+  },
+  {
+    tag: "Madras Agricultural Journal",
+    q: "The Madras Agricultural Journal (MAJ), established in 1913 by the Madras Agricultural Students Union (MASU), is currently renamed as:",
+    opts: [
+      "Journal of Current Crop Science and Technology",
+      "South Indian Agriculture Review",
+      "Indian Agronomy Letters",
+      "Tamil Nadu Farm Gazette"
+    ],
+    ans: 0,
+    exp: "MAJ is now titled the Journal of Current Crop Science and Technology."
+  },
+  {
+    tag: "First Govt Farm Journal",
+    q: "The first agricultural periodical published by an Indian government body was 'Agriculture and Livestock in India' (1931), launched by:",
+    opts: ["Imperial (now Indian) Council of Agricultural Research (ICAR)", "Ministry of Food and Agriculture", "Planning Commission", "Royal Commission on Agriculture"],
+    ans: 0,
+    exp: "ICAR launched Agriculture and Livestock in India in 1931."
+  },
+  {
+    tag: "NET 2020 PYQ: First Regional Bulletin",
+    q: "The first regional agricultural bulletin in India, 'Zamin Ryot' (1928), was published from:",
+    opts: ["Nellore, Andhra Pradesh", "Ludhiana, Punjab", "Nagpur, Maharashtra", "Coimbatore, Tamil Nadu"],
+    ans: 0,
+    exp: "Zamin Ryot was established in 1928 in Nellore, Andhra Pradesh."
+  },
+  {
+    tag: "Gandhian Journalism",
+    q: "Mahatma Gandhi edited 'Indian Opinion' (1904) in South Africa, and later launched which trio of weeklies in India in 1933?",
+    opts: [
+      "Harijan (English), Harijan Sevak (Hindi), and Harijan Bandhu (Gujarati)",
+      "Young India, Navjivan, and Kesari",
+      "The Leader, Swarajya, and Karmaveer",
+      "Satyagraha, Bapu Gazette, and Hind Swaraj"
+    ],
+    ans: 0,
+    exp: "Gandhi founded Harijan (English), Harijan Sevak (Hindi), and Harijan Bandhu (Gujarati) in 1933."
+  },
+
+  // Page 97
+  {
+    tag: "SRF 2017 PYQ: Ag-News Space",
+    q: "What percentage of overall space in Indian mainstream commercial newspapers is typically devoted to agricultural news?",
+    opts: ["3% to 5%", "10% to 15%", "20% to 25%", "Less than 0.5%"],
+    ans: 0,
+    exp: "Empirical content analyses indicate that agricultural news occupies only 3% to 5% of total newspaper space."
+  },
+  {
+    tag: "National Press Day",
+    q: "National Press Day is celebrated annually in India on:",
+    opts: ["16th November", "3rd May", "15th August", "2nd October"],
+    ans: 0,
+    exp: "National Press Day is observed on November 16 (commemorating the inception of the Press Council of India)."
+  },
+  {
+    tag: "First Ag Daily in the World",
+    q: "The world's first daily newspaper devoted exclusively to agriculture is 'Agrowon', launched in 2005 in Marathi by:",
+    opts: ["Sakal Media Group, Pune", "Lokmat Group, Nagpur", "Maharashtra Times", "Pudhari Publications"],
+    ans: 0,
+    exp: "Agrowon was launched in 2005 by the Sakal Media Group in Pune."
+  },
+  {
+    tag: "Surveillance Function",
+    q: "The news and information gathering role of mass media that monitors the social, economic, and political environment is termed the:",
+    opts: ["Surveillance function", "Correlation function", "Transmission function", "Entertainment function"],
+    ans: 0,
+    exp: "Harold Lasswell defined the news-monitoring role as the Surveillance function of mass media."
+  },
+  {
+    tag: "RNI Creation",
+    q: "The Office of the Registrar of Newspapers for India (RNI), which regulates newspaper registration, was set up on:",
+    opts: ["1 July 1956", "15 August 1947", "26 January 1950", "1 April 1976"],
+    ans: 0,
+    exp: "The Office of RNI was established on July 1, 1956 under the Press and Registration of Books Act."
+  },
+  {
+    tag: "First Indian News Agency",
+    q: "The first indigenous news agency in India was 'The Free Press of India' (FPI), founded in 1925 by:",
+    opts: ["S. Sadanand", "K. C. Roy", "G. D. Birla", "Motilal Nehru"],
+    ans: 0,
+    exp: "Swaminathan Sadanand founded The Free Press of India in 1925."
+  },
+  {
+    tag: "PTI and UNI Milestones",
+    q: "Press Trust of India (PTI) was registered in 1947 and began operations in 1949. United News of India (UNI) was incorporated on:",
+    opts: ["21 March 1961", "15 August 1947", "26 January 1950", "1 May 1975"],
+    ans: 0,
+    exp: "UNI commenced commercial news operations on March 21, 1961."
+  },
+  {
+    tag: "IIMC Establishment",
+    q: "The Indian Institute of Mass Communication (IIMC) was established in New Delhi in 1965 on the recommendations of:",
+    opts: ["UNESCO and Ford Foundation", "World Bank and FAO", "Rockefeller Foundation", "Planning Commission"],
+    ans: 0,
+    exp: "IIMC was established in August 1965 following recommendations from UNESCO and the Ford Foundation."
+  },
+  {
+    tag: "PIB Mandate",
+    q: "The nodal agency and operational gateway responsible for communicating Government of India policies and press releases is the:",
+    opts: ["Press Information Bureau (PIB, 1919)", "Audit Bureau of Circulations (ABC)", "Press Trust of India (PTI)", "Doordarshan News"],
+    ans: 0,
+    exp: "PIB (established in 1919) is the official information conduit for the Government of India."
+  },
+
+  // Page 98
+  {
+    tag: "Radio as Electronic Medium",
+    q: "Which electronic mass medium is universally regarded as the cheapest, fastest, and farthest reaching for rural populations?",
+    opts: ["Television", "Radio", "Daily newspapers", "Extension monographs"],
+    ans: 1,
+    exp: "Radio is the most economical and portable medium capable of overcoming geographical and literacy barriers."
+  },
+  {
+    tag: "Broadcasting Genesis in India",
+    q: "Organized radio broadcasting in India commenced on July 23, 1927 under the Indian Broadcasting Company from:",
+    opts: ["Bombay (Mumbai)", "Calcutta (Kolkata)", "Madras (Chennai)", "Delhi"],
+    ans: 0,
+    exp: "Commercial radio broadcasting was initiated in Bombay on July 23, 1927."
+  },
+  {
+    tag: "Akashvani Nomenclature",
+    q: "The term 'Akashvani' was first used for a radio station in 1936 in Mysore by M. V. Gopalaswami, and was officially adopted for All India Radio in:",
+    opts: ["1957", "1936", "1947", "1966"],
+    ans: 0,
+    exp: "All India Radio officially adopted the name 'Akashvani' in 1957."
+  },
+  {
+    tag: "ARS NET 2021 PYQ: Farm & Home Units",
+    q: "All India Radio (AIR) established specialized 'Farm and Home Units' in selected stations in which year to support IADP and HYVP?",
+    opts: ["1966", "1952", "1974", "1982"],
+    ans: 0,
+    exp: "Farm and Home Units were set up by AIR in 1966 to broadcast technical support for high-yielding variety packages."
+  },
+  {
+    tag: "Farm School on the AIR",
+    q: "The radio-based instructional program 'Farm School on the AIR', delivering structured agricultural courses in serial episodes, was initiated in:",
+    opts: ["1973", "1960", "1985", "2004"],
+    ans: 0,
+    exp: "Farm School on the AIR was launched in 1973."
+  },
+  {
+    tag: "Kisan Vani Scheme (2004)",
+    q: "The Ministry of Agriculture collaborated with AIR to launch the daily agricultural market and technical broadcast 'Kisan Vani' in:",
+    opts: ["15 February 2004", "2 October 1998", "15 August 2010", "26 January 2000"],
+    ans: 0,
+    exp: "Kisan Vani was launched over AIR on February 15, 2004 under the Mass Media Support to Agriculture Extension scheme."
+  },
+  {
+    tag: "Delivery Rate in Radio Talks",
+    q: "The ideal, effective rate of speech delivery for an agricultural radio talk is:",
+    opts: ["120 to 140 words per minute", "60 to 80 words per minute", "180 to 220 words per minute", "Over 250 words per minute"],
+    ans: 0,
+    exp: "Radio presenters maintain an optimal conversational cadence of 120 to 140 words per minute."
+  },
+  {
+    tag: "Hot vs Cool Media (McLuhan)",
+    q: "According to Marshall McLuhan, media that provide high sensory definition and demand lower sensory completion (like Radio and Cinema) are:",
+    opts: ["Hot media", "Cool media", "Warm media", "Neutral media"],
+    ans: 0,
+    exp: "McLuhan classified high-definition media (Radio, Print, Cinema) as Hot media, and low-definition, participatory media (TV, Telephone) as Cool media."
+  },
+  {
+    tag: "Gyan Vani FM",
+    q: "The dedicated educational FM radio network 'Gyan Vani' was established through a joint initiative between MHRD, I&B Ministry, Prasar Bharati, and:",
+    opts: ["IGNOU", "ICAR", "NCERT", "UGC"],
+    ans: 0,
+    exp: "Gyan Vani was established as an educational FM station operated by IGNOU."
+  },
+
+  // Page 99
+  {
+    tag: "SRF 2020 PYQ: Radio Rural Forum",
+    q: "The pilot 'Radio Rural Forum' (Charcha Mandal) project, combining mass broadcasts with organized group discussions, was launched in 1956 in:",
+    opts: ["Bombay State (supported by UNESCO)", "Punjab (supported by Ford Foundation)", "Madras (supported by FAO)", "Bihar (supported by ICAR)"],
+    ans: 0,
+    exp: "The Radio Rural Forum project was piloted in Poona/Bombay State in 1956 with UNESCO assistance."
+  },
+  {
+    tag: "Origin of Media Forums",
+    q: "Farm Radio Forums (media forums) integrating weekly group listening and action discussions originated internationally in:",
+    opts: ["Canada (Farm Radio Forum)", "United Kingdom", "Australia", "United States"],
+    ans: 0,
+    exp: "Canada pioneered Farm Radio Forums in the 1940s."
+  },
+  {
+    tag: "International Rural Forums",
+    q: "Match the country with its historic rural media forum initiative:\n1. Brazil\n2. Italy\n3. Latin America",
+    opts: [
+      "1-Cruzada ABC; 2-Telescuola; 3-Radiophonics",
+      "1-Telescuola; 2-Cruzada ABC; 3-Radiophonics",
+      "1-Radiophonics; 2-Telescuola; 3-Cruzada ABC",
+      "1-Cruzada ABC; 2-Radiophonics; 3-Telescuola"
+    ],
+    ans: 0,
+    exp: "Cruzada ABC operated in Brazil, Telescuola in Italy, and Radiophonics across Latin America."
+  },
+  {
+    tag: "Radio Talk Specifications",
+    q: "What is the recommended ideal duration and script length for a focused farm radio talk?",
+    opts: [
+      "Duration: 5 minutes; Script: ~600 words (at ~120 words/minute)",
+      "Duration: 30 minutes; Script: 5000 words",
+      "Duration: 1 minute; Script: 50 words",
+      "Duration: 45 minutes; Script: 3000 words"
+    ],
+    ans: 0,
+    exp: "The standard format for a targeted radio talk is 5 minutes, running approximately 600 words."
+  },
+  {
+    tag: "ARS NET 2021 PYQ: Community Radio Radius",
+    q: "Under Government of India policy guidelines, what is the standard coverage radius permitted for a Community Radio Station (CRS)?",
+    opts: ["12 km", "50 km", "100 km", "2 km"],
+    ans: 0,
+    exp: "Community Radio Stations operate with a localized coverage radius of roughly 12 km."
+  },
+  {
+    tag: "CRS Operating Parameters",
+    q: "What are the regulatory maximum antenna height and effective radiated transmitter power (ERP) permitted for a CRS in India?",
+    opts: [
+      "Antenna: 30 meters; Power: 100 Watts",
+      "Antenna: 100 meters; Power: 1000 Watts",
+      "Antenna: 10 meters; Power: 10 Watts",
+      "Antenna: 50 meters; Power: 500 Watts"
+    ],
+    ans: 0,
+    exp: "CRS regulations permit an antenna height up to 30 meters and transmitter power up to 100 Watts ERP."
+  },
+
+  // Page 100
+  {
+    tag: "First Campus CRS in India",
+    q: "India's first campus-based Community Radio Station was inaugurated in 2004 at:",
+    opts: ["Anna University, Tamil Nadu", "PAU Ludhiana", "GBPUAT Pantnagar", "IARI New Delhi"],
+    ans: 0,
+    exp: "Anna University launched India's first campus CRS in 2004."
+  },
+  {
+    tag: "First NGO Community Radio",
+    q: "The first community radio station operated by an NGO in India was 'Sangham Radio' (Deccan Development Society), launched in 2008 in:",
+    opts: ["Pastapur village, Medak district (erstwhile AP)", "Wayanad, Kerala", "Ralegan Siddhi, Maharashtra", "Kutch, Gujarat"],
+    ans: 0,
+    exp: "Sangham Radio was established in Pastapur village by Dalit women of the Deccan Development Society."
+  },
+  {
+    tag: "SRF 2022 PYQ: Community Radio Matching",
+    q: "Match the Community Radio Station with its respective operating Indian state:\n1. Jnan Taranga\n2. Shyamalavani\n3. Radio Raman\n4. Vidyavani",
+    opts: [
+      "1-Assam; 2-Tamil Nadu; 3-Chhattisgarh; 4-Maharashtra",
+      "1-Maharashtra; 2-Assam; 3-Tamil Nadu; 4-Chhattisgarh",
+      "1-Chhattisgarh; 2-Maharashtra; 3-Assam; 4-Tamil Nadu",
+      "1-Tamil Nadu; 2-Chhattisgarh; 3-Maharashtra; 4-Assam"
+    ],
+    ans: 0,
+    exp: "Jnan Taranga operates in Assam, Shyamalavani in Tamil Nadu, Radio Raman in Chhattisgarh, and Vidyavani in Maharashtra."
+  },
+  {
+    tag: "Television Inception in India",
+    q: "Terrestrial television broadcasting in India commenced on an experimental basis in New Delhi on:",
+    opts: ["September 15, 1959", "January 26, 1950", "August 15, 1947", "October 2, 1965"],
+    ans: 0,
+    exp: "Experimental television telecasts began in New Delhi on September 15, 1959 with UNESCO assistance."
+  },
+  {
+    tag: "Doordarshan Autonomy",
+    q: "Television was formally delinked from All India Radio and established as an independent organization (Doordarshan) on:",
+    opts: ["April 1, 1976", "August 15, 1982", "November 23, 1997", "January 26, 1970"],
+    ans: 0,
+    exp: "Doordarshan became a separate departmental entity on April 1, 1976."
+  },
+  {
+    tag: "Color TV Introduction",
+    q: "Regular color television broadcasts and national network transmission were introduced in India on August 15, 1982 to broadcast the:",
+    opts: ["New Delhi Asian Games", "Cricket World Cup", "Republic Day Parade", "Commonwealth Games"],
+    ans: 0,
+    exp: "Color TV was rolled out on August 15, 1982, coinciding with the 9th Asian Games in New Delhi."
+  },
+  {
+    tag: "Prasar Bharati Inception",
+    q: "Prasar Bharati (Broadcasting Corporation of India), the public service broadcasting umbrella, was statutory constituted on:",
+    opts: ["November 23, 1997", "August 15, 1982", "April 1, 1976", "January 1, 2000"],
+    ans: 0,
+    exp: "The Prasar Bharati Act came into force on November 23, 1997."
+  },
+  {
+    tag: "Krishi Darshan Inception",
+    q: "The legendary agricultural television program 'Krishi Darshan' was conceived by Dr. Vikram Sarabhai and first telecast on:",
+    opts: ["January 26, 1967", "August 15, 1969", "October 2, 1972", "January 1, 1975"],
+    ans: 0,
+    exp: "Krishi Darshan debuted on January 26, 1967 across 80 community tele-clubs around Delhi."
+  },
+
+  // Page 101
+  {
+    tag: "ARIC to DIPA Evolution",
+    q: "The Agricultural Research Information Centre (ARIC), established by ICAR in 1967, was subsequently upgraded into the:",
+    opts: [
+      "Directorate of Information and Publications of Agriculture (DIPA) / DKMA",
+      "National Agricultural Innovation Project",
+      "Agricultural Technology Management Agency",
+      "Central Institute for Agricultural Informatics"
+    ],
+    ans: 0,
+    exp: "ARIC was reorganized into DIPA, which was later redesignated as DKMA."
+  },
+  {
+    tag: "NET 2016 PYQ: DTH Service",
+    q: "India's free-to-air Direct-to-Home (DD Free Dish) satellite service was launched by Prasar Bharati on:",
+    opts: ["December 16, 2004", "January 1, 2000", "August 15, 2002", "March 21, 2008"],
+    ans: 0,
+    exp: "DD Free Dish DTH was launched on December 16, 2004."
+  },
+  {
+    tag: "SRF 2015 PYQ: DD Kisan",
+    q: "The 24-hour dedicated national agricultural television channel 'DD Kisan' was launched by the Government of India on:",
+    opts: ["May 26, 2015", "December 25, 2014", "August 15, 2016", "January 26, 2015"],
+    ans: 0,
+    exp: "DD Kisan was dedicated to the nation on May 26, 2015."
+  },
+  {
+    tag: "SITE Experiment (1975-76)",
+    q: "The Satellite Instructional Television Experiment (SITE), executed jointly by ISRO and NASA across 2,400 villages in 6 states, ran from:",
+    opts: [
+      "August 1, 1975 to July 31, 1976",
+      "January 1, 1972 to December 31, 1972",
+      "October 2, 1978 to October 1, 1979",
+      "August 15, 1980 to August 14, 1981"
+    ],
+    ans: 0,
+    exp: "The SITE project operated between August 1, 1975 and July 31, 1976 using the ATS-6 satellite."
+  },
+  {
+    tag: "SRF 2021 PYQ: SWAYAM Prabha",
+    q: "SWAYAM Prabha, an educational initiative beaming 32 high-quality educational channels via GSAT-15, was launched on:",
+    opts: ["July 9, 2017", "August 15, 2015", "January 26, 2018", "October 2, 2016"],
+    ans: 0,
+    exp: "SWAYAM Prabha was dedicated on July 9, 2017."
+  },
+  {
+    tag: "First Online Newspaper in India",
+    q: "Which was the first Indian daily newspaper to launch an official online internet edition in 1995-96?",
+    opts: ["The Hindu", "The Times of India", "The Indian Express", "Dainik Jagran"],
+    ans: 0,
+    exp: "The Hindu was the first Indian newspaper to establish a web presence (1995)."
+  },
+
+  // Page 102
+  {
+    tag: "NET 2019 PYQ: Banner Headline",
+    q: "A prominent headline stretching across all columns at the top of a newspaper's front page is called a:",
+    opts: ["Banner / Streamer", "Kicker", "Deck", "Sub-head"],
+    ans: 0,
+    exp: "A banner (or streamer) runs across the top of the entire front page."
+  },
+  {
+    tag: "NET 2016 PYQ: Lead Definition",
+    q: "The introductory sentence or paragraph of a news story that summarizes essential facts and links the headline to the narrative is the:",
+    opts: ["Lead (or Lede)", "Tail", "Byline", "Masthead"],
+    ans: 0,
+    exp: "The opening paragraph that provides the essential summary is the Lead."
+  },
+  {
+    tag: "SRF 2022 PYQ: Delayed Lead",
+    q: "A lead that does not state core news facts immediately, but instead sets a mood using a descriptive scene, anecdote, or quote is a:",
+    opts: ["Summary lead", "Delayed lead", "Bullet lead", "Direct address lead"],
+    ans: 1,
+    exp: "A Delayed lead builds narrative context before delivering the core news angle."
+  },
+  {
+    tag: "NET 2016 PYQ: Staccato Lead",
+    q: "A lead composed of short, abrupt, rhythmically punctuated sentences designed to emphasize sudden shock or tragedy is a:",
+    opts: ["Staccato lead", "Descriptive lead", "Question lead", "Quotation lead"],
+    ans: 0,
+    exp: "A Staccato lead uses terse, rhythmic phrasing to convey drama or tragedy."
+  },
+  {
+    tag: "NET 2019 PYQ: Beat Reporter",
+    q: "A professional journalist assigned to cover a specific specialized topic or geographic territory (e.g., agriculture, crime, politics) is a:",
+    opts: ["Beat reporter", "Stringer", "Freelancer", "Copy editor"],
+    ans: 0,
+    exp: "A reporter dedicated to a defined thematic sector operates on a 'Beat'."
+  },
+  {
+    tag: "SRF 2021 PYQ: Stringers",
+    q: "Part-time or freelance regional journalists paid per published story to cover outlying or rural localities are termed:",
+    opts: ["Stringers", "Sub-editors", "Bureau chiefs", "Columnists"],
+    ans: 0,
+    exp: "Part-time regional correspondents paid per submitted contribution are called Stringers."
+  },
+  {
+    tag: "Dummy in Printing",
+    q: "A preliminary mock-up layout showing the intended spatial arrangement of text, headlines, and illustrations across a publication page is a:",
+    opts: ["Dummy", "Proof", "Galley", "Cut"],
+    ans: 0,
+    exp: "A Dummy is a structural diagram showing layout positioning prior to printing."
+  },
+  {
+    tag: "NET 2020 PYQ: Layout Qualities",
+    q: "The two primary visual qualities required for a balanced, functional page layout design are:",
+    opts: ["Balance and Appeal", "Density and Thickness", "Symmetry and Darkness", "Contrast and Length"],
+    ans: 0,
+    exp: "Effective page design relies fundamentally on visual Balance and Appeal."
+  },
+  {
+    tag: "Defamation: Libel vs Slander",
+    q: "Defamation published in permanent written, printed, or broadcast form is Libel; oral or spoken defamatory speech is legally classified as:",
+    opts: ["Slander", "Perjury", "Contempt", "Blurb"],
+    ans: 0,
+    exp: "Written defamation is Libel; spoken defamation is Slander."
+  },
+
+  // Page 103
+  {
+    tag: "SRF 2020 PYQ: ABC of Journalism",
+    q: "The fundamental 'ABC' principles of objective news writing stand for:",
+    opts: [
+      "Accuracy, Brevity, and Clarity",
+      "Attractive, Brief, and Clear",
+      "Attention, Belief, and Conviction",
+      "Audience, Balance, and Content"
+    ],
+    ans: 0,
+    exp: "The journalistic triad is Accuracy, Brevity, and Clarity. (Attractive, Brief, Clear applies to posters)."
+  },
+  {
+    tag: "Masthead vs Byline",
+    q: "While a Byline gives the name of the article's writer, a Masthead provides:",
+    opts: [
+      "The statement listing publication name, owner, editors, and operational offices",
+      "The headline running across the front page",
+      "The price tag of the daily paper",
+      "The advertisement space on page corners"
+    ],
+    ans: 0,
+    exp: "The Masthead lists editorial leadership, ownership, and publisher details."
+  },
+  {
+    tag: "Embargo Defined",
+    q: "A mandatory ban or fixed release time placed on a news release forbidding publication before a designated hour is an:",
+    opts: ["Embargo", "Deadline", "Scoop", "Off-the-record"],
+    ans: 0,
+    exp: "An Embargo instructs editors to withhold publication until an agreed-upon release date and time."
+  },
+  {
+    tag: "Front Page Ear",
+    q: "The small rectangular advertising or advisory spaces located at the top-left and top-right corners of a newspaper front page are called:",
+    opts: ["Ears", "Eyes", "Headers", "Vignettes"],
+    ans: 0,
+    exp: "The upper corner boxes on the front page flanking the nameplate are termed Ears."
+  },
+  {
+    tag: "Scoop in Reporting",
+    q: "An exclusive, important news report obtained and published ahead of all competing news organizations is a:",
+    opts: ["Scoop (or Beat)", "Puff", "Blurb", "Filler"],
+    ans: 0,
+    exp: "A Scoop is an exclusive report secured ahead of competitors."
+  },
+  {
+    tag: "Ghost Writer",
+    q: "A professional writer who crafts articles, speeches, or manuscripts published under another person's name without public credit is a:",
+    opts: ["Ghost writer", "Stringer", "Copy editor", "Proofreader"],
+    ans: 0,
+    exp: "A Ghost writer produces copy credited to another individual."
+  },
+  {
+    tag: "Printing Method: Offset Lithography",
+    q: "The commercial printing process where ink is transferred from an etched plate onto a rubber blanket and then onto paper is:",
+    opts: ["Offset Litho printing", "Letterpress printing", "Silk-screen printing", "Rotogravure"],
+    ans: 0,
+    exp: "Offset lithography transfers ink from plate to a rubber blanket cylinder before contacting paper."
+  },
+
+  // Page 104
+  {
+    tag: "Newspaper Circulation Tiers",
+    q: "The Registrar of Newspapers for India (RNI) categorizes newspapers by daily circulation into Small, Medium, and Large tiers. What is the circulation threshold for a 'Small Newspaper'?",
+    opts: ["Up to 25,000 copies", "25,001 to 75,000 copies", "Above 75,000 copies", "Under 5,000 copies"],
+    ans: 0,
+    exp: "Small: up to 25,000; Medium: 25,001 to 75,000; Large: exceeding 75,000 copies daily."
+  },
+  {
+    tag: "NET 2018 PYQ: Editorial Role",
+    q: "The institutional character of a newspaper editorial column is primarily:",
+    opts: ["Supporting and institutional advocacy", "Entertaining and sensational", "Commercial advertising", "Pure mathematical analysis"],
+    ans: 0,
+    exp: "Editorials express the supportive, guiding perspective of the publishing institution."
+  },
+  {
+    tag: "GL Ray's Writing Principles",
+    q: "In agricultural journalism (G.L. Ray), why should the most critical findings be placed at the top of a write-up?",
+    opts: [
+      "To follow the Inverted Pyramid structure and immediately orient the reader",
+      "Because printers charge lower fees for top sections",
+      "To hide technical shortcomings in the conclusion",
+      "To fill extra editorial space"
+    ],
+    ans: 0,
+    exp: "Placing critical facts first follows the Inverted Pyramid structure, ensuring key data is immediately absorbed."
+  },
+  {
+    tag: "Optimal Sentence Length",
+    q: "For farm journalism targeting rural readers, what is the recommended average sentence length for clear comprehension?",
+    opts: ["17 to 19 words", "35 to 40 words", "5 to 7 words", "Over 50 words"],
+    ans: 0,
+    exp: "Readability guidelines recommend sentence lengths of 17 to 19 words for general audiences."
+  },
+
+  // Page 105
+  {
+    tag: "Lead Components (5W & 1H)",
+    q: "A classic news summary lead provides concise answers to which core questions within approximately 30 words?",
+    opts: [
+      "Who, What, Where, When, Why, and How",
+      "Which, Whom, Whence, Wherefore, Whether",
+      "Cost, Benefit, Subsidy, Agency, Target",
+      "Accuracy, Brevity, Clarity, Consistency"
+    ],
+    ans: 0,
+    exp: "The Kipling method covers: Who, What, Where, When, Why, and How (5W & 1H)."
+  },
+  {
+    tag: "NET 2018 PYQ: CAAM Initiative",
+    q: "The Centre for Alternative Agricultural Media (CAAM) was instituted primarily to promote:",
+    opts: [
+      "Farmer-friendly, need-based alternative media and self-help farm journalism",
+      "Commercial television advertising",
+      "Automated printing technology",
+      "Import subsidies for paper mills"
+    ],
+    ans: 0,
+    exp: "CAAM fosters farmer-centric alternative communication channels and participatory rural journalism."
+  },
+
+  // Page 106
+  {
+    tag: "Four Theories of the Press (1956)",
+    q: "The foundational 'Normative Theories of the Press' (Authoritarian, Libertarian, Social Responsibility, and Soviet Media) were formulated by:",
+    opts: [
+      "Fred S. Siebert, Theodore Peterson, and Wilbur Schramm",
+      "Everett Rogers, David Berlo, and Paul Leagans",
+      "Harold Lasswell, Carl Hovland, and Paul Lazarsfeld",
+      "Marshall McLuhan and Walter Lippmann"
+    ],
+    ans: 0,
+    exp: "Siebert, Peterson, and Schramm authored 'Four Theories of the Press' in 1956."
+  },
+  {
+    tag: "ARS NET 2017 PYQ: Watchdog Role",
+    q: "The 'Watchdog view' of the press, asserting that media must serve the public interest while remaining free of censorship, is grounded in which theory?",
+    opts: ["Authoritarian Theory", "Social Responsibility Theory", "Soviet Communist Theory", "Totalitarian Theory"],
+    ans: 1,
+    exp: "The Social Responsibility Theory views the press as an independent public watchdog."
+  },
+  {
+    tag: "Agenda-Setting Theory (1972)",
+    q: "The Agenda-Setting Theory, establishing that news media dictate not what to think, but 'what to think about', was formulated by:",
+    opts: ["Maxwell McCombs and Donald Shaw", "Wilbur Schramm and Osgood", "David Berlo", "George Gerbner"],
+    ans: 0,
+    exp: "McCombs and Shaw demonstrated Agenda-Setting effects during the 1968 Chapel Hill election study."
+  },
+  {
+    tag: "SRF 2022 PYQ: Democratic-Participant Media",
+    q: "Which press theory emphasizes the right to communicate, access for grassroots citizens, and small-scale interactive media over centralized conglomerates?",
+    opts: ["Democratic-Participant Media Theory", "Authoritarian Theory", "Libertarian Theory", "Soviet Media Theory"],
+    ans: 0,
+    exp: "Democratic-Participant Media Theory promotes decentralized, participatory community media."
+  },
+
+  // Page 107
+  {
+    tag: "SRF 2020 PYQ: IMRD Format",
+    q: "In agricultural science and scientific reporting, the standard manuscript structural acronym 'IMRD' expands to:",
+    opts: [
+      "Introduction, Materials and Methods, Results, Discussion",
+      "Investigation, Measurement, Research, Dissemination",
+      "Information, Message, Receiver, Destination",
+      "Inquiry, Methodology, Review, Deduction"
+    ],
+    ans: 0,
+    exp: "Scientific manuscripts follow the IMRD format: Introduction, Materials and Methods, Results, and Discussion."
+  },
+  {
+    tag: "SRF 2022 PYQ: Abstract vs Summary",
+    q: "The 'Abstract' of a scientific journal paper is structurally comparable to which component of an executive project report?",
+    opts: ["Executive Summary", "Literature Review", "Financial Ledger", "Appendix"],
+    ans: 0,
+    exp: "The Abstract summarizes paper contents similarly to an Executive Summary in a project dossier."
+  },
+  {
+    tag: "4Rs of Farm Message",
+    q: "To ensure high adoption and relevance among farmers, an extension message must exhibit the '4Rs':",
+    opts: [
+      "Recent, Reliable, Realistic, and Relevant",
+      "Read, Recite, Review, and Recall",
+      "Rapid, Robust, Rigid, and Regulated",
+      "Radio, Reporter, Record, and Rural"
+    ],
+    ans: 0,
+    exp: "The 4Rs are: Recent, Reliable, Realistic, and Relevant."
+  },
+  {
+    tag: "NET 2013 PYQ: Success Story",
+    q: "A testimonial report highlighting how an improved innovation helped a farmer achieve high yields and profitability is a:",
+    opts: ["Success story / Case application story", "Straight news item", "News editorial", "Press communique"],
+    ans: 0,
+    exp: "Success stories document practical, real-world adoption triumphs to encourage peer adoption."
+  },
+  {
+    tag: "Scientific Paper Title Length",
+    q: "What is the recommended ideal length for a research paper title in agricultural journals?",
+    opts: ["10 to 12 words (not exceeding 20 words)", "At least 35 words", "1 to 2 words", "Exactly 50 words"],
+    ans: 0,
+    exp: "Titles should remain concise, ideally 10 to 12 words."
+  },
+
+  // Page 108
+  {
+    tag: "Adike Patrike Self-Help Journal",
+    q: "'Adike Patrike', a pioneering self-help farmer-owned agricultural monthly, was launched in 1989 in Kannada from Puttur by the:",
+    opts: ["All India Arecanut Growers Association", "Karnataka Milk Federation", "Coffee Board", "Spices Board"],
+    ans: 0,
+    exp: "Arecanut farmers in Puttur established Adike Patrike in 1989 as an independent grower-written publication."
+  },
+  {
+    tag: "Mathrubhoomi Ag Page",
+    q: "Which leading regional daily newspaper in Kerala launched a dedicated weekly agricultural page in collaboration with state agricultural scientists?",
+    opts: ["Mathrubhoomi", "Malayala Manorama", "Deshabhimani", "Kerala Kaumudi"],
+    ans: 0,
+    exp: "Mathrubhoomi established a dedicated weekly agricultural feature section with university specialists."
+  },
+  {
+    tag: "Batabaran Wall Newspaper",
+    q: "The environmental wall newspaper 'Batabaran' was launched in Nepal through a collaboration between NFEJ and:",
+    opts: ["IUCN", "FAO", "World Bank", "UNEP"],
+    ans: 0,
+    exp: "Batabaran was published jointly by Nepal Forum of Environmental Journalists and IUCN."
+  },
+  {
+    tag: "Byline Components",
+    q: "The two mandatory elements that constitute a proper journalistic 'Byline' are:",
+    opts: [
+      "Name of the author and Name of their institutional affiliation",
+      "Printing press location and Date of birth",
+      "Price of publication and Copyright year",
+      "Editor's signature and Office phone number"
+    ],
+    ans: 0,
+    exp: "A byline credits the author's identity and institutional affiliation."
+  },
+  {
+    tag: "Father of Library Science in India",
+    q: "Who is celebrated as the 'Father of Library Science in India'?",
+    opts: ["Dr. S. R. Ranganathan", "Dr. B. S. Kesavan", "Dr. M. S. Swaminathan", "Dr. K. N. Singh"],
+    ans: 0,
+    exp: "Dr. S. R. Ranganathan formulated the Five Laws of Library Science."
+  },
+
+  // Page 109
+  {
+    tag: "Television Rating Point (TRP)",
+    q: "Television Rating Point (TRP) measures the percentage of target audience impressions reached by a broadcast. What electronic hardware is installed to measure this?",
+    opts: ["People Meter device", "Transponder sensor", "Spectrophotometer", "Modem splitter"],
+    ans: 0,
+    exp: "A People Meter tracks channel viewership across sample households."
+  },
+  {
+    tag: "DKMA Inception",
+    q: "The official publication, media, and knowledge-dissemination wing of ICAR headquartered in New Delhi is the:",
+    opts: [
+      "Directorate of Knowledge Management in Agriculture (DKMA)",
+      "Directorate of Extension Education (DOEE)",
+      "Central Institute of Agricultural Media (CIAM)",
+      "National Agricultural Information Centre (NAIC)"
+    ],
+    ans: 0,
+    exp: "DKMA oversees print, publishing, and digital knowledge systems for ICAR."
+  },
+  {
+    tag: "ICAR English Periodicals",
+    q: "'Indian Journal of Agricultural Sciences' (monthly) and 'Indian Farming' (monthly) were established by ICAR in which years respectively?",
+    opts: ["1931 and 1940", "1950 and 1960", "1928 and 1935", "1947 and 1956"],
+    ans: 0,
+    exp: "Indian Journal of Agricultural Sciences began in 1931; Indian Farming followed in 1940."
+  },
+  {
+    tag: "Kheti Magazine (1948)",
+    q: "'Kheti', ICAR's premier Hindi agricultural monthly magazine, was established in:",
+    opts: ["1948", "1931", "1956", "1979"],
+    ans: 0,
+    exp: "Kheti debuted as ICAR's flagship Hindi farm magazine in 1948."
+  },
+  {
+    tag: "NET 2014 PYQ: Krishi Chanakya",
+    q: "The first Hindi quarterly magazine published by ICAR was 'Krishi Chanakya', launched in:",
+    opts: ["1979", "1965", "1982", "1995"],
+    ans: 0,
+    exp: "Krishi Chanakya was published by ICAR in 1979."
+  },
+  {
+    tag: "IARI Publication: Prasardoot",
+    q: "'Prasardoot' is a Hindi extension quarterly periodical published by:",
+    opts: ["ICAR-IARI, New Delhi", "ICAR-NDRI, Karnal", "ICAR-IVRI, Izatnagar", "MANAGE, Hyderabad"],
+    ans: 0,
+    exp: "Prasardoot is published by the Division of Agricultural Extension, IARI."
+  },
+
+  // Page 110
+  {
+    tag: "Institutional Periodicals",
+    q: "Match the rural development periodical with its publishing ministry/institution:\n1. Journal of Agricultural Extension Management\n2. Journal of Rural Development\n3. Kurukshetra\n4. Yojana",
+    opts: [
+      "1-MANAGE; 2-NIRDPR; 3-Ministry of Rural Development; 4-Ministry of I&B (Publications Division)",
+      "1-NIRDPR; 2-MANAGE; 3-Ministry of I&B; 4-Ministry of Rural Development",
+      "1-ICAR; 2-IARI; 3-CSIR; 4-UGC",
+      "1-GBPUAT; 2-PAU; 3-TNAU; 4-IIMC"
+    ],
+    ans: 0,
+    exp: "MANAGE publishes JAEM; NIRDPR issues JRD; Rural Development prints Kurukshetra; I&B prints Yojana in 22 languages."
+  },
+  {
+    tag: "State Ag University Magazines",
+    q: "'Indian Farmers Digest' and 'Kisan Bharati' are flagship publications of which pioneer agricultural university?",
+    opts: ["GBPUAT, Pantnagar", "PAU, Ludhiana", "HAU, Hisar", "TNAU, Coimbatore"],
+    ans: 0,
+    exp: "Indian Farmers Digest (English) and Kisan Bharati (Hindi) are published by GBPUAT Pantnagar."
+  },
+  {
+    tag: "PAU Farm Magazine",
+    q: "The widely read Punjabi monthly agricultural magazine 'Changi Kheti' is published by:",
+    opts: ["Punjab Agricultural University, Ludhiana", "CCS HAU, Hisar", "SKUAST, Jammu", "IARI, New Delhi"],
+    ans: 0,
+    exp: "Changi Kheti is published by PAU Ludhiana."
+  },
+  {
+    tag: "Extension Journal NAAS Ratings",
+    q: "Which Indian extension journal is published quarterly by the Indian Society of Extension Education (ISEE) from New Delhi?",
+    opts: [
+      "Indian Journal of Extension Education (IJEE)",
+      "Gujarat Journal of Extension Education",
+      "Rajasthan Journal of Extension Education",
+      "Maharashtra Journal of Agricultural Economics"
+    ],
+    ans: 0,
+    exp: "IJEE is the flagship quarterly journal of ISEE, New Delhi."
+  },
+
+  // Page 111-112
+  {
+    tag: "FAO Flagship Publications",
+    q: "Which of the following is NOT one of the official global 'State of the World' flagship reports published by FAO?",
+    opts: [
+      "The State of Food and Agriculture (SOFA)",
+      "The State of World Fisheries and Aquaculture (SOFIA)",
+      "The State of the World's Forests (SOFO)",
+      "The State of Global Chemical Fertilizer Subsidies"
+    ],
+    ans: 3,
+    exp: "FAO flagships include SOFA, SOFIA, SOFO, SOFI, etc., covering natural resources and food security."
+  },
+  {
+    tag: "Historic Indian Newspapers",
+    q: "Match the historic Indian daily newspaper with its founding year and city:\n1. Bombay Samachar\n2. The Times of India\n3. The Statesman\n4. The Hindu",
+    opts: [
+      "1-1822 (Mumbai); 2-1838 (Mumbai); 3-1875 (Kolkata); 4-1878 (Chennai)",
+      "1-1838; 2-1822; 3-1878; 4-1875",
+      "1-1875; 2-1878; 3-1822; 4-1838",
+      "1-1878; 2-1875; 3-1838; 4-1822"
+    ],
+    ans: 0,
+    exp: "Bombay Samachar (1822), The Times of India (1838), The Statesman (1875), and The Hindu (1878)."
+  },
+  {
+    tag: "JRF 2019 PYQ: Media Days",
+    q: "World Radio Day is celebrated annually across the globe on:",
+    opts: ["13th February", "21st November", "19th August", "3rd May"],
+    ans: 0,
+    exp: "UNESCO designated February 13 as World Radio Day."
+  },
+  {
+    tag: "Celebration Calendar",
+    q: "World Photography Day and World Television Day are observed on which dates respectively?",
+    opts: [
+      "August 19 and November 21",
+      "May 3 and October 2",
+      "January 26 and August 15",
+      "September 15 and December 23"
+    ],
+    ans: 0,
+    exp: "World Photography Day is August 19; World Television Day is November 21."
+  },
+  {
+    tag: "World Press Freedom Day",
+    q: "World Press Freedom Day is recognized by the United Nations on:",
+    opts: ["3rd May", "16th November", "10th December", "21st June"],
+    ans: 0,
+    exp: "May 3 is observed as World Press Freedom Day."
+  },
+
+  // Page 113
+  {
+    tag: "Linguistic Concepts",
+    q: "Words that share the same pronunciation but differ in meaning and spelling (e.g., 'to', 'two', 'too') are classified as:",
+    opts: ["Homophones", "Homographs", "Acronyms", "Synonyms"],
+    ans: 0,
+    exp: "Homophones share identical sound but carry different meanings and spellings."
+  },
+  {
+    tag: "Homograph Definition",
+    q: "A word that shares identical spelling with another word but has a different sound and meaning (e.g., 'lead' - to guide vs. 'lead' - the heavy metal) is a:",
+    opts: ["Homograph", "Homophone", "Antonym", "Syllable"],
+    ans: 0,
+    exp: "Homographs share identical orthographic spelling but differ in meaning or pronunciation."
+  },
+  {
+    tag: "Hard Words Criterion",
+    q: "In readability testing of farm literature (e.g., Flesch-Kincaid / Gunning Fog), 'Hard Words' are defined as words containing:",
+    opts: ["Three or more syllables", "More than 5 letters", "Latin or Greek prefixes", "Special punctuation marks"],
+    ans: 0,
+    exp: "Words with three or more syllables are evaluated as complex polysyllabic hard words."
+  },
+  {
+    tag: "ISBN Digits",
+    q: "Since January 1, 2007, an International Standard Book Number (ISBN) assigned to published monographs comprises how many digits?",
+    opts: ["13 digits", "10 digits", "12 digits", "16 digits"],
+    ans: 0,
+    exp: "Modern ISBN numbers contain 13 digits (grouped into five prefixes)."
+  },
+  {
+    tag: "Folk Media Matching",
+    q: "Match the traditional folk media dance/drama with its originating Indian state:\n1. Burra Katha\n2. Jat-Jatin\n3. Jatra\n4. Ram Leela",
+    opts: [
+      "1-Andhra Pradesh; 2-Bihar; 3-West Bengal; 4-Uttar Pradesh",
+      "1-Bihar; 2-Andhra Pradesh; 3-Uttar Pradesh; 4-West Bengal",
+      "1-West Bengal; 2-Uttar Pradesh; 3-Andhra Pradesh; 4-Bihar",
+      "1-Uttar Pradesh; 2-West Bengal; 3-Bihar; 4-Andhra Pradesh"
+    ],
+    ans: 0,
+    exp: "Burra Katha belongs to Andhra Pradesh, Jat-Jatin to Bihar, Jatra to West Bengal, and Ram Leela to Uttar Pradesh."
+  },
+
+  // Page 114-115
+  {
+    tag: "NET 2013 PYQ: Rural India",
+    q: "The long-standing socio-agricultural journal 'Rural India' was historically published from:",
+    opts: ["Pune (Poona)", "Bombay", "Nagpur", "Calcutta"],
+    ans: 0,
+    exp: "Rural India was published from Poona."
+  },
+  {
+    tag: "NET 2013 PYQ: CeRA Platform",
+    q: "Consortium for e-Resources in Agriculture (CeRA), providing online access to agricultural journals across NARES, is maintained by:",
+    opts: ["ICAR-IARI, New Delhi", "ICAR-IASRI, New Delhi", "NAARM, Hyderabad", "DKMA, New Delhi"],
+    ans: 0,
+    exp: "CeRA is housed at ICAR-IARI, New Delhi."
+  },
+  {
+    tag: "NET 2019 PYQ: Television Adoption Role",
+    q: "In the adoption of agricultural innovations, Television serves as a powerful mass medium most effective at which stage?",
+    opts: ["Awareness stage", "Trial stage", "Action stage", "Confirmation stage"],
+    ans: 0,
+    exp: "Television generates broad initial awareness."
+  },
+  {
+    tag: "NET 2017 PYQ: Continuous Contact",
+    q: "Which extension publication medium is best suited for maintaining continuous, recurring instructional contact with registered farmers?",
+    opts: ["Circular letter", "Pamphlet", "Bulletin", "Poster"],
+    ans: 0,
+    exp: "Circular letters maintain ongoing contact over successive production seasons."
+  },
+  {
+    tag: "SRF 2021 PYQ: Statement Analysis",
+    q: "Statement I: Indian Journal of Extension Education (IJEE) is published by the Indian Society of Extension Education (ISEE), New Delhi.\nStatement II: Society for Extension Education, Agra publishes Indian Research Journal of Extension Education (IRJEE).\nChoose the correct verdict:",
+    opts: [
+      "Both Statement I and Statement II are true",
+      "Statement I is true but Statement II is false",
+      "Statement I is false but Statement II is true",
+      "Both Statement I and Statement II are false"
+    ],
+    ans: 0,
+    exp: "Both statements are correct: ISEE publishes IJEE, while SEEA publishes IRJEE."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You demonstrate exceptional command of Farm Journalism, Media History, and Print Technologies.";
+  else if (pct >= 70) assessment = "Solid performance. Review the historic milestones of radio, community broadcasting, and newspaper dates.";
+  else assessment = "Requires thorough revision of Chapter 5. Re-read the publication tables and retake the test.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

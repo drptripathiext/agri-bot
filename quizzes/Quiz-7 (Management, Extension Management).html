@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 6 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: var(--danger); border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 6: Management in Agricultural Extension</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 116
+  {
+    tag: "Etymology & Concept",
+    q: "The term 'Management' is derived from the French word 'Ménage' which means:",
+    opts: ["Housekeeping", "Bookkeeping", "Leadership", "Supervision"],
+    ans: 0,
+    exp: "Management is derived from the French word 'Ménage' meaning 'housekeeping'."
+  },
+  {
+    tag: "Classic Definitions",
+    q: "Who defined management as 'the art of getting things done through other people'?",
+    opts: ["Henri Fayol", "Mary Parker Follett", "Frederick W. Taylor", "Peter Drucker"],
+    ans: 1,
+    exp: "Mary Parker Follett defined management as the art of getting things done through people."
+  },
+  {
+    tag: "SRF 2015 PYQ: Siamese Twins",
+    q: "Which two managerial functions are known as the 'Siamese twins' of management?",
+    opts: [
+      "Planning and Controlling",
+      "Organizing and Staffing",
+      "Directing and Coordinating",
+      "Reporting and Budgeting"
+    ],
+    ans: 0,
+    exp: "Planning and Controlling are designated as the inseparable Siamese twins of management."
+  },
+  {
+    tag: "Managerial Skills (Fayol & Katz)",
+    q: "The three basic managerial skills (Technical, Human, and Conceptual) were popularized by Robert Katz. Which skill is required equally at ALL levels of management?",
+    opts: ["Technical skill", "Human skill", "Conceptual skill", "Design skill"],
+    ans: 1,
+    exp: "Human skills are vital across all organizational levels for working with and motivating people."
+  },
+  {
+    tag: "Top Management Skills",
+    q: "At the top level of management, which combination of skills is predominantly required?",
+    opts: [
+      "Technical and Supervisory skills",
+      "Conceptual, Design, and Human skills",
+      "Only Technical skills",
+      "Operational skills"
+    ],
+    ans: 1,
+    exp: "Top managers require Conceptual and Design skills to plan strategic integration, alongside Human skills."
+  },
+  {
+    tag: "POSDCORB Acronym",
+    q: "The management function acronym 'POSDCORB' symbolizing administrative activities was developed by:",
+    opts: ["Luther Gulick and Lyndall Urwick", "Henri Fayol", "Frederick W. Taylor", "Max Weber"],
+    ans: 0,
+    exp: "Luther Gulick (1937) framed POSDCORB to summarize administrative functions."
+  },
+
+  // Page 117
+  {
+    tag: "Essence of Managership",
+    q: "What is considered the core essence and primary coordinating purpose of managership?",
+    opts: ["Departmentation", "Coordination", "Supervision", "Discipline"],
+    ans: 1,
+    exp: "Coordination is regarded as the essence of managership, integrating all individual efforts."
+  },
+  {
+    tag: "Development Administration",
+    q: "The term 'Development Administration' was originally coined by:",
+    opts: ["George Gant and Fred W. Riggs", "Lyndall Urwick", "Peter Drucker", "Herbert Simon"],
+    ans: 0,
+    exp: "The term 'Development Administration' was coined by George Gant and elaborated by Fred W. Riggs."
+  },
+  {
+    tag: "Classical Theories Framework",
+    q: "Match the classical theory of management with its primary proponent:\n1. Bureaucratic Model\n2. Administrative Process Theory\n3. Scientific Management",
+    opts: [
+      "1-Max Weber; 2-Henri Fayol; 3-Frederick W. Taylor",
+      "1-Henri Fayol; 2-Max Weber; 3-Elton Mayo",
+      "1-Frederick Taylor; 2-Luther Gulick; 3-Chester Barnard",
+      "1-Elton Mayo; 2-Peter Drucker; 3-Max Weber"
+    ],
+    ans: 0,
+    exp: "Weber formulated Bureaucracy; Fayol developed Administrative Process; Taylor created Scientific Management."
+  },
+
+  // Page 118-120
+  {
+    tag: "Bureaucracy Dysfunction",
+    q: "According to Victor Thompson, the rigid, over-formalized, and pathological behavior observed in bureaucratic organizations is termed:",
+    opts: ["Bureaupathology", "Soldiering", "Red tape", "Empire building"],
+    ans: 0,
+    exp: "Thompson coined the term 'Bureaupathology' to describe pathological, rigid bureaucratic habits."
+  },
+  {
+    tag: "Taylorism: Soldiering",
+    q: "In Scientific Management, deliberate and planned restriction of work output by employees is termed:",
+    opts: ["Natural Soldiering", "Systematic Soldiering", "Bureaupathology", "Fatigue"],
+    ans: 1,
+    exp: "Systematic soldiering is deliberate, coordinated work restriction; natural soldiering arises from personal laziness."
+  },
+  {
+    tag: "Functional Foremanship",
+    q: "F. W. Taylor's concept of 'Functional Foremanship' (using multiple specialized supervisors) directly rejected which classic administrative principle?",
+    opts: ["Scalar chain", "Unity of Command", "Division of work", "Espirit de corps"],
+    ans: 1,
+    exp: "Functional Foremanship violates Unity of Command by subjecting workers to multiple specialized supervisors."
+  },
+  {
+    tag: "Management by Exception",
+    q: "The principle that managers should focus their attention only on significant deviations rather than routine operations is:",
+    opts: ["Management by Exception", "Management by Objectives", "Line management", "Gangplank principle"],
+    ans: 0,
+    exp: "Management by Exception directs managerial focus exclusively to major deviations from standard performance."
+  },
+
+  // Page 121
+  {
+    tag: "Gangplank Principle",
+    q: "Henri Fayol's 'Gangplank' (Bridge) principle permits level-jumping in emergencies by intentionally bypassing which formal principle?",
+    opts: ["Unity of Direction", "Scalar Chain (Chain of Command)", "Discipline", "Equity"],
+    ans: 1,
+    exp: "Gangplank allows direct cross-communication between peers across departments, bypassing the vertical Scalar Chain."
+  },
+  {
+    tag: "Taylor's Principles",
+    q: "Which of the following is NOT one of Frederick W. Taylor's core principles of Scientific Management?",
+    opts: [
+      "Development of Science, Not Rule of Thumb",
+      "Mental Revolution between managers and workers",
+      "Promotion of Class Conflict and Polarization",
+      "Scientific Selection and Training of Workers"
+    ],
+    ans: 2,
+    exp: "Taylor emphasized harmony, cooperation, and mutual prosperity, rejecting discord and conflict."
+  },
+
+  // Page 122
+  {
+    tag: "Hawthorne Studies",
+    q: "The Hawthorne Studies (1924-1932), which sparked the Human Relations Movement, were conducted by:",
+    opts: ["Elton Mayo and Fritz Roethlisberger", "Max Weber and Fayol", "Frederick Taylor and Gantt", "Chester Barnard"],
+    ans: 0,
+    exp: "Elton Mayo and Roethlisberger conducted the landmark Hawthorne experiments at Western Electric."
+  },
+  {
+    tag: "Hawthorne Effect",
+    q: "The primary finding of the Hawthorne experiments was that productivity increases because:",
+    opts: [
+      "Physical lighting was strictly maximized",
+      "Workers received special social attention and felt valued as a group",
+      "Financial piece-rates were reduced",
+      "Supervisors imposed authoritarian discipline"
+    ],
+    ans: 1,
+    exp: "The Hawthorne Effect established that social recognition, attention, and group dynamics drive worker productivity."
+  },
+  {
+    tag: "System Feedback Loops",
+    q: "In Modern Systems Theory, budgeting and forecasting are examples of which type of control information?",
+    opts: ["Feed-Forward / Preventive control", "Concurrent / Ongoing control", "Feed-Backward control", "Historical auditing"],
+    ans: 0,
+    exp: "Budgeting and forecasting anticipate future conditions proactively, functioning as Feed-Forward control."
+  },
+
+  // Page 123
+  {
+    tag: "Fayol's POCCC",
+    q: "Henri Fayol originally conceptualized managerial functions through the acronym 'POCCC', which stands for:",
+    opts: [
+      "Planning, Organizing, Commanding, Coordinating, and Controlling",
+      "Planning, Organizing, Communicating, Cooperating, and Counseling",
+      "Preparing, Ordering, Checking, Correcting, and Completing",
+      "Purchasing, Operating, Costing, Calculating, and Closing"
+    ],
+    ans: 0,
+    exp: "Fayol's original French formulation was POCCC: Prévoir, Organiser, Commander, Coordonner, Contrôler."
+  },
+  {
+    tag: "SRF 2016 PYQ: First Step of Planning",
+    q: "What is the initial, foundational step in the rational Planning Process?",
+    opts: [
+      "Being aware of opportunities",
+      "Setting organizational objectives",
+      "Formulating derivative plans",
+      "Quantifying plans through budgets"
+    ],
+    ans: 0,
+    exp: "The planning process begins with awareness of external and internal opportunities."
+  },
+  {
+    tag: "Vision vs Mission",
+    q: "While a 'Vision' describes the desired future state of an enterprise, a 'Mission' defines its:",
+    opts: [
+      "Day-to-day work schedule",
+      "Basic core purpose, business domain, and foundational task",
+      "Quantitative annual net profit budget",
+      "Standard operating disciplinary rules"
+    ],
+    ans: 1,
+    exp: "A Mission articulates the fundamental ongoing purpose, philosophy, and operational scope of an organization."
+  },
+
+  // Page 124
+  {
+    tag: "Single-Use vs Standing Plans",
+    q: "Which operational plans are categorized as 'Standing Plans' designed for repetitive activities?",
+    opts: [
+      "Programs and Budgets",
+      "Projects and Schedules",
+      "Policies, Procedures, Methods, and Rules",
+      "Campaigns and Minikits"
+    ],
+    ans: 2,
+    exp: "Policies, procedures, methods, and rules serve as ongoing Standing Plans for recurring situations."
+  },
+  {
+    tag: "Policy vs Rule Discretion",
+    q: "While Policies provide general guidelines for thinking and permit managerial discretion, Rules:",
+    opts: [
+      "Spell out required actions allowing NO discretion",
+      "Offer wide leeway depending on situation",
+      "Apply only to external clients",
+      "Are flexible guidelines for future projects"
+    ],
+    ans: 0,
+    exp: "Rules are rigid directives that prescribe exact actions without personal discretion."
+  },
+  {
+    tag: "SRF 2015 PYQ: Core of Planning",
+    q: "What constitutes the intellectual core and essence of the Planning process?",
+    opts: ["Budget allocation", "Decision-making", "Supervisory inspection", "Staff appraisal"],
+    ans: 1,
+    exp: "Decision-making—selecting the best course from available alternatives—is the core of planning."
+  },
+  {
+    tag: "Decision Types",
+    q: "Routine, structured decisions handled by lower-level management using established rules are 'Programmed Decisions', while novel, unstructured strategic choices made by top executives are:",
+    opts: ["Non-Programmed decisions", "Tactical decisions", "Operational decisions", "Derivative decisions"],
+    ans: 0,
+    exp: "Non-programmed decisions address unique, high-stake, unstructured strategic problems."
+  },
+
+  // Page 125
+  {
+    tag: "Span of Management",
+    q: "The number of direct subordinates that a manager can effectively supervise is known as the:",
+    opts: ["Unity of Command", "Span of Control / Span of Management", "Scalar Chain", "Delegation limit"],
+    ans: 1,
+    exp: "Span of Management designates the span of subordinates reporting directly to a supervisor."
+  },
+  {
+    tag: "Training vs Development",
+    q: "While Training programs are directed toward maintaining and improving current job performance, Development programs seek to:",
+    opts: [
+      "Penalize underperforming staff",
+      "Cultivate broader capabilities and competencies for future roles",
+      "Calculate terminal retirement gratuities",
+      "Audit daily work attendance"
+    ],
+    ans: 1,
+    exp: "Training enhances current job performance; Development prepares professionals for future roles."
+  },
+
+  // Page 126
+  {
+    tag: "Elements of Directing",
+    q: "The managerial function of Directing comprises four essential elements abbreviated as 'MLCS':",
+    opts: [
+      "Motivation, Leadership, Communication, Supervision",
+      "Management, Logistics, Control, Staffing",
+      "Monitoring, Line, Command, Strategy",
+      "Missions, Labor, Costs, Systems"
+    ],
+    ans: 0,
+    exp: "The four elements of Directing are Motivation, Leadership, Communication, and Supervision."
+  },
+  {
+    tag: "Zero-Based Budgeting",
+    q: "In which budgeting approach must every program expense be newly justified from scratch for each period, without carrying forward previous baselines?",
+    opts: ["Historical budgeting", "Zero-Based Budgeting (ZBB)", "Line-item incremental budgeting", "Performance budgeting"],
+    ans: 1,
+    exp: "Zero-Based Budgeting requires complete operational justification for every expenditure starting from a zero baseline."
+  },
+  {
+    tag: "Mintzberg's 10 Roles",
+    q: "Henry Mintzberg categorized managerial activity into 10 roles grouped under three broad clusters:",
+    opts: [
+      "Interpersonal, Informational, and Decisional roles",
+      "Technical, Human, and Conceptual roles",
+      "Executive, Legislative, and Judicial roles",
+      "Planning, Leading, and Controlling roles"
+    ],
+    ans: 0,
+    exp: "Mintzberg's three categories are Interpersonal, Informational, and Decisional roles."
+  },
+
+  // Page 127
+  {
+    tag: "Mintzberg Decisional Roles",
+    q: "Which of the following is classified under Mintzberg's Decisional Roles?",
+    opts: ["Figurehead", "Spokesperson", "Resource Allocator", "Liaison"],
+    ans: 2,
+    exp: "The Decisional roles are Entrepreneur, Disturbance Handler, Resource Allocator, and Negotiator."
+  },
+  {
+    tag: "SRF 2019 PYQ: Managerial Skills",
+    q: "A professional extension manager should possess which balanced combination of skills?",
+    opts: [
+      "Technical, Conceptual, Human, and Design skills",
+      "Only Technical and Financial skills",
+      "Purely Administrative and Legal skills",
+      "Only Mechanical and Agricultural skills"
+    ],
+    ans: 0,
+    exp: "Effective managers combine Technical, Conceptual, Human, and Design competencies."
+  },
+
+  // Page 128
+  {
+    tag: "Management Approaches",
+    q: "Match the management approach with its central theme:\n1. Total Quality Management (TQM)\n2. Re-engineering\n3. McKinsey's 7-S Framework",
+    opts: [
+      "1-Continuous customer-focused quality improvement; 2-Radical redesign of core processes; 3-Strategy, Structure, Systems, Shared values, Style, Staff, Skills",
+      "1-Radical redesign; 2-Continuous quality; 3-Mathematical modeling",
+      "1-Case study review; 2-Contingency planning; 3-Linear programming",
+      "1-Blue-collar focus; 2-Human relations; 3-Job enrichment"
+    ],
+    ans: 0,
+    exp: "TQM focuses on quality; Re-engineering seeks radical process redesign; McKinsey integrates 7 organizational elements."
+  },
+
+  // Page 129
+  {
+    tag: "Scalar Chain Defined",
+    q: "The unbroken line of authority and formal communication running from top executive leadership down to the lowest organizational rank is the:",
+    opts: ["Scalar Chain", "Span of Control", "Gangplank", "Unity of Direction"],
+    ans: 0,
+    exp: "The Scalar Chain defines the vertical hierarchy of authority and communication."
+  },
+  {
+    tag: "Unity of Direction vs Command",
+    q: "While Unity of Command asserts that an employee must receive orders from only one superior, Unity of Direction requires:",
+    opts: [
+      "One head and one comprehensive plan for activities sharing the same objective",
+      "All staff to be promoted concurrently",
+      "Orders to flow horizontally without supervisory input",
+      "Equal compensation across departments"
+    ],
+    ans: 0,
+    exp: "Unity of Direction states that operations sharing a single objective must be guided by one manager and one plan."
+  },
+  {
+    tag: "Espirit de Corps",
+    q: "Henri Fayol's principle of 'Esprit de Corps' emphasizes fostering:",
+    opts: [
+      "Strict autocratic compliance",
+      "Team spirit, unity, and harmony across the workforce",
+      "Individual piece-rate competition",
+      "Decentralized splintered authority"
+    ],
+    ans: 1,
+    exp: "Esprit de Corps highlights team cohesion, collective harmony, and collaborative morale."
+  },
+
+  // Page 130
+  {
+    tag: "Line vs Staff Authority",
+    q: "In an organization, Line managers are directly responsible for achieving core organizational goals, whereas Staff personnel:",
+    opts: [
+      "Exercise direct administrative command over line workers",
+      "Provide specialized advice, consultation, and advisory services to line managers",
+      "Hold sole legal authority over production budgets",
+      "Work exclusively in field extension units"
+    ],
+    ans: 1,
+    exp: "Staff personnel provide expert advice and advisory support to line executives."
+  },
+  {
+    tag: "Functional Authority",
+    q: "The specialized authority delegated to a staff specialist to control specific procedures or policies across other departments is:",
+    opts: ["Functional Authority", "Line Authority", "Charismatic Authority", "Splintered Authority"],
+    ans: 0,
+    exp: "Functional Authority delegates task-specific authority over defined technical matters across units."
+  },
+
+  // Page 131
+  {
+    tag: "SRF 2015 PYQ: Controlling Definition",
+    q: "Measuring and correcting individual and organizational performance to ensure that events conform to plans is the definition of:",
+    opts: ["Controlling", "Directing", "Staffing", "Organizing"],
+    ans: 0,
+    exp: "Controlling measures actual operations against planned targets and applies corrective measures."
+  },
+  {
+    tag: "NET 2016 PYQ: Virtual Organization",
+    q: "A network of geographically dispersed professionals or firms connected through information and communication technology is a:",
+    opts: ["Virtual Organization", "Bureaucratic Structure", "Scalar Chain", "Mechanistic Unit"],
+    ans: 0,
+    exp: "Virtual organizations link geographically distributed professionals through electronic networks."
+  },
+
+  // Page 132
+  {
+    tag: "Organization Culture vs Climate",
+    q: "While Organization Culture consists of deeply rooted shared beliefs and core values, Organization Climate represents:",
+    opts: [
+      "Atmospheric weather trends surrounding the office",
+      "Surface manifestations and employees' shared perceptions of ongoing policies and practices",
+      "Statutory government regulations",
+      "The physical architectural layout of buildings"
+    ],
+    ans: 1,
+    exp: "Climate represents the observable, shared psychological atmosphere reflecting organizational culture."
+  },
+  {
+    tag: "OCTAPACE Dimensions",
+    q: "T. V. Rao formulated the OCTAPACE profile for organizational development. What do the letters 'O' and 'C' stand for?",
+    opts: [
+      "Openness and Confrontation",
+      "Order and Control",
+      "Organization and Centralization",
+      "Objectives and Coordination"
+    ],
+    ans: 0,
+    exp: "OCTAPACE stands for Openness, Confrontation, Trust, Authenticity, Proaction, Autonomy, Collaboration, and Experimentation."
+  },
+
+  // Page 133
+  {
+    tag: "SRF 2016 PYQ: Great Man Theory",
+    q: "The Great Man Theory of leadership, which asserts that leaders are born with innate traits rather than made through training, was proposed by:",
+    opts: ["Thomas Carlyle", "Ralph M. Stogdill", "Fred E. Fiedler", "Robert House"],
+    ans: 0,
+    exp: "Thomas Carlyle formulated the Great Man Theory of leadership."
+  },
+  {
+    tag: "Fiedler's Contingency Model",
+    q: "In Fred Fiedler's Contingency Theory, leadership effectiveness depends on matching leadership style with situational favorableness, measured by:",
+    opts: [
+      "The Least Preferred Co-worker (LPC) scale",
+      "The Thematic Apperception Test",
+      "The Johari Window Arena score",
+      "The Hawthorne observation ledger"
+    ],
+    ans: 0,
+    exp: "Fiedler used the Least Preferred Co-worker (LPC) score to distinguish task-oriented vs. relation-oriented leaders."
+  },
+
+  // Page 134
+  {
+    tag: "Fiedler's High vs Low LPC",
+    q: "According to Fiedler, a Low LPC leader performs most effectively in situations that are:",
+    opts: [
+      "Moderately favorable or uncertain",
+      "Either extremely favorable or extremely unfavorable",
+      "Completely ambiguous and decentralized",
+      "Driven exclusively by committee votes"
+    ],
+    ans: 1,
+    exp: "Low LPC (task-oriented) leaders succeed in extreme conditions; High LPC leaders excel in moderate situations."
+  },
+  {
+    tag: "SRF 2019 PYQ: Path-Goal Theory",
+    q: "The Path-Goal Theory of leadership, stating that a leader clarifies the path and clears obstacles to help followers attain goals, was formulated by:",
+    opts: ["Robert J. House", "Peter Drucker", "Fred Fiedler", "Rensis Likert"],
+    ans: 0,
+    exp: "Robert J. House developed the Path-Goal Theory of leadership."
+  },
+  {
+    tag: "Transformational Leadership",
+    q: "Leadership that inspires followers with vision, intellectual stimulation, and individualized consideration to exceed expectations is:",
+    opts: ["Transformational Leadership", "Transactional Leadership", "Autocratic Leadership", "Laissez-faire Leadership"],
+    ans: 0,
+    exp: "Transformational leaders inspire, motivate, and transform organizational culture beyond standard expectations."
+  },
+
+  // Page 135
+  {
+    tag: "Transactional vs Transformational",
+    q: "Unlike Transformational leaders who inspire through vision, Transactional leaders motivate followers primarily by:",
+    opts: [
+      "Relying on contractual exchanges, contingent rewards, and corrective discipline",
+      "Eliminating all formal structures",
+      "Encouraging spiritual meditation",
+      "Providing unlimited job autonomy"
+    ],
+    ans: 0,
+    exp: "Transactional leadership operates via contractual exchanges, contingent rewards, and monitoring."
+  },
+  {
+    tag: "Motivation Etymology",
+    q: "Motivation is derived from the Latin root 'movere', which literally means:",
+    opts: ["To think", "To move", "To reward", "To instruct"],
+    ans: 1,
+    exp: "'Movere' means to move or activate human behavior toward goals."
+  },
+  {
+    tag: "Intrinsic vs Extrinsic Motivation",
+    q: "Which type of motivation arises internally from personal satisfaction, enjoyment, and self-drive, making it the most sustainable for extension work?",
+    opts: ["Intrinsic Motivation", "Extrinsic Motivation", "Coercive Motivation", "Transactional Motivation"],
+    ans: 0,
+    exp: "Intrinsic motivation stems from internal satisfaction and personal drive."
+  },
+
+  // Page 136
+  {
+    tag: "Maslow's Hierarchy of Needs",
+    q: "Abraham Maslow organized human needs into a five-tier hierarchy. What is the correct ascending order of these needs?",
+    opts: [
+      "Physiological -> Safety -> Social/Affiliation -> Esteem -> Self-Actualization",
+      "Safety -> Physiological -> Esteem -> Social -> Self-Actualization",
+      "Physiological -> Social -> Safety -> Self-Actualization -> Esteem",
+      "Economic -> Technical -> Social -> Psychological -> Transcendental"
+    ],
+    ans: 0,
+    exp: "The hierarchy ascends from Physiological to Safety, Social, Esteem, and Self-Actualization."
+  },
+  {
+    tag: "SRF 2017 PYQ: Self-Actualization",
+    q: "The desire to fulfill one's potential and become everything one is capable of becoming represents Maslow's highest need for:",
+    opts: ["Esteem", "Self-Actualization", "Affiliation", "Security"],
+    ans: 1,
+    exp: "Self-Actualization is the drive to realize one's full potential."
+  },
+  {
+    tag: "Alderfer's ERG Theory",
+    q: "Clayton Alderfer restructured Maslow's five tiers into three core categories termed 'ERG Theory':",
+    opts: [
+      "Existence, Relatedness, and Growth",
+      "Empathy, Respect, and Guidance",
+      "Effort, Reward, and Gain",
+      "Execution, Regulation, and Governance"
+    ],
+    ans: 0,
+    exp: "Alderfer's ERG Theory consolidates needs into Existence, Relatedness, and Growth."
+  },
+  {
+    tag: "Herzberg's Two-Factor Theory",
+    q: "In Frederick Herzberg's motivation model, which factors prevent job dissatisfaction but do NOT actively motivate high performance?",
+    opts: [
+      "Motivator factors (Job Content)",
+      "Hygiene / Maintenance factors (Job Context)",
+      "Growth factors",
+      "Self-actualizing factors"
+    ],
+    ans: 1,
+    exp: "Hygiene factors (salary, policies, conditions) prevent dissatisfaction but do not create positive motivation."
+  },
+
+  // Page 137
+  {
+    tag: "Herzberg Motivators",
+    q: "Which of the following is categorized as a true 'Motivator' (Job Content factor) in Herzberg's theory?",
+    opts: [
+      "Salary and job security",
+      "Working conditions and company policy",
+      "Achievement, recognition, responsibility, and personal growth",
+      "Quality of supervision"
+    ],
+    ans: 2,
+    exp: "Motivators derive directly from the work itself: achievement, recognition, responsibility, and advancement."
+  },
+  {
+    tag: "Theory X Assumptions",
+    q: "Douglas McGregor's Theory X assumes that average human beings:",
+    opts: [
+      "Naturally enjoy work and seek responsibility",
+      "Have an inherent dislike for work and must be coerced, controlled, and threatened with punishment",
+      "Are driven purely by self-actualization",
+      "Possess limitless creativity"
+    ],
+    ans: 1,
+    exp: "Theory X assumes workers dislike work and require close control and external coercion."
+  },
+  {
+    tag: "Theory Y Assumptions",
+    q: "In contrast to Theory X, McGregor's Theory Y assumes that employees:",
+    opts: [
+      "Prefer autocratic supervision",
+      "Exercise self-direction, seek responsibility, and view work as natural as play",
+      "Are motivated only by fear of termination",
+      "Avoid decision-making"
+    ],
+    ans: 1,
+    exp: "Theory Y assumes workers seek responsibility, enjoy autonomy, and exercise self-direction."
+  },
+  {
+    tag: "Ouchi's Theory Z",
+    q: "William Ouchi formulated 'Theory Z' based on Japanese management practices, emphasizing:",
+    opts: [
+      "Short-term hiring and rapid firing",
+      "Lifetime employment, consensual decision-making, and holistic concern for employees",
+      "Strict piece-rate incentive payments",
+      "Functional foremanship command"
+    ],
+    ans: 1,
+    exp: "Theory Z blends Japanese practices of long-term employment, consensus decision-making, and shared responsibility."
+  },
+  {
+    tag: "Vroom's Expectancy Theory",
+    q: "Victor Vroom's Expectancy Theory defines Motivational Force using which mathematical formula?",
+    opts: [
+      "Force = Valence x Expectancy",
+      "Force = Inputs / Outputs",
+      "Force = Effort x Time",
+      "Force = Reward - Cost"
+    ],
+    ans: 0,
+    exp: "Vroom formulated: Motivational Force = Valence (value of outcome) x Expectancy (effort-performance probability)."
+  },
+
+  // Page 138
+  {
+    tag: "ARS NET 2021 PYQ: Equity Theory",
+    q: "J. Stacy Adams' Equity Theory posits that employee motivation depends on comparing their personal ratio of job inputs to outcomes with:",
+    opts: [
+      "Their supervisor's salary",
+      "The perceived input-outcome ratio of referent peers",
+      "The national poverty line",
+      "The theoretical minimum wage"
+    ],
+    ans: 1,
+    exp: "Adams' Equity Theory asserts that motivation is driven by perceived fairness relative to referent others."
+  },
+  {
+    tag: "Locke's Goal-Setting Theory",
+    q: "Edwin Locke's Goal-Setting Theory demonstrates that highest employee performance is achieved when goals are:",
+    opts: [
+      "Vague and open-ended",
+      "Specific, challenging, yet attainable and accepted",
+      "Extremely easy and effortless",
+      "Imposed without feedback"
+    ],
+    ans: 1,
+    exp: "Specific, challenging goals accepted by employees produce higher performance than easy or vague goals."
+  },
+  {
+    tag: "NET 2019 PYQ: McClelland Experiment",
+    q: "David McClelland conducted his famous empirical experiments on Need for Achievement (nAch) in India at:",
+    opts: ["Kakinada, Andhra Pradesh", "Ludhiana, Punjab", "Pantnagar, Uttarakhand", "Anand, Gujarat"],
+    ans: 0,
+    exp: "McClelland conducted the famous Kakinada experiment to cultivate entrepreneurial achievement motivation."
+  },
+
+  // Page 139
+  {
+    tag: "SRF 2018, 2019 PYQ: Managerial Grid",
+    q: "Robert Blake and Jane Mouton developed the Managerial Grid along two intersecting dimensions:",
+    opts: [
+      "Concern for Production and Concern for People",
+      "Concern for Costs and Concern for Profits",
+      "Task Structure and Leader-Member Relations",
+      "Autocratic Drive and Participative Morale"
+    ],
+    ans: 0,
+    exp: "The Managerial Grid plots leadership styles based on Concern for Production vs. Concern for People."
+  },
+  {
+    tag: "Grid Style (1,9): Country Club",
+    q: "On Blake and Mouton's Managerial Grid, coordinates (1,9) represent which leadership style?",
+    opts: [
+      "Impoverished Management",
+      "Country Club Management (High concern for people, Low concern for production)",
+      "Authority-Compliance Management",
+      "Team Management"
+    ],
+    ans: 1,
+    exp: "Position (1,9) represents Country Club Management, focusing on employee comfort over production."
+  },
+  {
+    tag: "Grid Style (9,9): Team Management",
+    q: "Which position on the Managerial Grid represents 'Team Management', characterized by high concern for both production and people?",
+    opts: ["(1,1)", "(9,1)", "(5,5)", "(9,9)"],
+    ans: 3,
+    exp: "Position (9,9) is Team Management, uniting high concern for both results and people."
+  },
+
+  // Page 140
+  {
+    tag: "Likert's System 4 Management",
+    q: "Rensis Likert classified management systems into four styles. What is 'System 2'?",
+    opts: [
+      "Exploitative Authoritative",
+      "Benevolent Authoritative",
+      "Consultative",
+      "Participative Group"
+    ],
+    ans: 1,
+    exp: "Likert's framework: System 1 (Exploitative Authoritative), System 2 (Benevolent Authoritative), System 3 (Consultative), System 4 (Participative)."
+  },
+  {
+    tag: "ARS 2016 PYQ: MBO Origin",
+    q: "The concept of 'Management by Objectives' (MBO) was popularized in 1954 in 'The Practice of Management' by:",
+    opts: ["Peter F. Drucker", "Henri Fayol", "Douglas McGregor", "Herbert Simon"],
+    ans: 0,
+    exp: "Peter Drucker introduced Management by Objectives (MBO) in 1954."
+  },
+  {
+    tag: "Philosophy of MBO",
+    q: "The foundational operating philosophy of Management by Objectives (MBO) is:",
+    opts: [
+      "Coercive top-down command",
+      "Self-control and Self-direction through mutual goal-setting",
+      "External mechanical surveillance",
+      "Elimination of subordinate reviews"
+    ],
+    ans: 1,
+    exp: "MBO emphasizes self-control and self-direction based on jointly formulated objectives."
+  },
+
+  // Page 141
+  {
+    tag: "SRF 2016 PYQ: Blue Ocean Strategy",
+    q: "The strategic concept of 'Blue Ocean Strategy' was formulated by W. Chan Kim and Renée Mauborgne. It emphasizes:",
+    opts: [
+      "Out-competing rivals in crowded, existing markets",
+      "Creating uncontested market space where competition becomes irrelevant",
+      "Maximizing price wars across traditional product lines",
+      "Restricting trade via statutory tariffs"
+    ],
+    ans: 1,
+    exp: "Blue Ocean Strategy focuses on creating uncontested market space rather than fighting in saturated red oceans."
+  },
+  {
+    tag: "BCG Matrix: Cash Cows (NET 2016)",
+    q: "In the Boston Consulting Group (BCG) Growth-Share Matrix, a business unit with High Market Share in a Low-Growth Industry is a:",
+    opts: ["Star", "Cash Cow", "Question Mark", "Dog"],
+    ans: 1,
+    exp: "Cash Cows boast high market share in low-growth markets, generating excess revenues to fund other units."
+  },
+  {
+    tag: "BCG Matrix: Dogs",
+    q: "In the BCG Matrix, business units categorized as 'Dogs' exhibit:",
+    opts: [
+      "High market growth and high market share",
+      "Low market share in a low-growth industry (often candidates for divestiture)",
+      "High market growth with low market share",
+      "Dominant monopolistic control"
+    ],
+    ans: 1,
+    exp: "Dogs hold weak competitive positions in stagnant or low-growth markets."
+  },
+  {
+    tag: "Delphi Technique Origin",
+    q: "The Delphi Technique for technology forecasting and consensus building was developed by Olaf Helmer and Norman Dalkey at the:",
+    opts: ["Rand Corporation", "Brookings Institution", "Harvard Business School", "Ford Foundation"],
+    ans: 0,
+    exp: "The Delphi Technique was developed at the Rand Corporation during the 1950s."
+  },
+
+  // Page 142
+  {
+    tag: "SRF 2019 PYQ: TOWS Matrix",
+    q: "The TOWS Matrix for environmental situational analysis was formulated in 1982 by:",
+    opts: ["Heinz Weihrich", "Albert S. Humphrey", "Michael Porter", "Peter Drucker"],
+    ans: 0,
+    exp: "Heinz Weihrich developed the TOWS Matrix to match external opportunities/threats with internal strengths/weaknesses."
+  },
+  {
+    tag: "SWOT Analysis Creator",
+    q: "SWOT (Strengths, Weaknesses, Opportunities, Threats) analysis originated from research conducted in the 1960s by:",
+    opts: ["Albert S. Humphrey", "Igor Ansoff", "Philip Kotler", "Henry Mintzberg"],
+    ans: 0,
+    exp: "Albert S. Humphrey developed SWOT analysis at the Stanford Research Institute."
+  },
+  {
+    tag: "PESTLE Analysis Origin",
+    q: "PESTLE analysis (examining Political, Economic, Social, Technological, Legal, and Environmental factors) was conceptualized by:",
+    opts: ["Francis Aguilar", "Olaf Helmer", "Kurt Lewin", "David McClelland"],
+    ans: 0,
+    exp: "Francis Aguilar introduced the macro-environmental scanning framework."
+  },
+  {
+    tag: "SRF 2015 & NET 2015: Johari Window",
+    q: "The Johari Window model of interpersonal awareness and feedback was created in 1955 by:",
+    opts: ["Joseph Luft and Harry Ingham", "Leon Festinger and Homans", "Kurt Lewin and Lippitt", "Blake and Mouton"],
+    ans: 0,
+    exp: "Joseph Luft and Harry Ingham created the Johari Window self-awareness model."
+  },
+
+  // Page 143
+  {
+    tag: "NET 2017 PYQ: Johari Arena",
+    q: "In the Johari Window, which quadrant represents the 'Open Area / Arena' where information is Known to Self and Known to Others?",
+    opts: ["Quadrant I", "Quadrant II", "Quadrant III", "Quadrant IV"],
+    ans: 0,
+    exp: "Quadrant I is the Open Area (Arena), where communication is transparent and shared."
+  },
+  {
+    tag: "Johari Window Quadrant II",
+    q: "In the Johari Window, information that is Unknown to Self but Known to Others represents the:",
+    opts: ["Open Self", "Blind Spot", "Hidden Self / Façade", "Unknown Self"],
+    ans: 1,
+    exp: "Quadrant II represents the Blind Spot (traits observed by others that the individual is unaware of)."
+  },
+  {
+    tag: "NET 2016 PYQ: Transactional Analysis Quadrant",
+    q: "In the Johari Window, deep psychoanalysis and Sensitivity Training focus primarily on which quadrant?",
+    opts: ["Quadrant I (Arena)", "Quadrant II (Blind spot)", "Quadrant III (Hidden)", "Quadrant IV (Unknown Self)"],
+    ans: 3,
+    exp: "Quadrant IV (Unknown Self) contains subconscious material addressed through psychoanalysis."
+  },
+  {
+    tag: "ARS NET 2015 PYQ: Prejudice in Johari",
+    q: "In the Johari Window, interpersonal bias and prejudice typically emerge in which quadrant due to unverified feedback?",
+    opts: ["Quadrant I", "Quadrant II (Blind Spot)", "Quadrant III", "Quadrant IV"],
+    ans: 1,
+    exp: "Unconscious mannerisms and blind spots in Quadrant II often generate biased impressions."
+  },
+
+  // Page 144
+  {
+    tag: "SRF 2015 PYQ: LFA Origin",
+    q: "The Logical Framework Approach (LFA / Logframe) for systematic project planning was designed in 1969 for USAID by:",
+    opts: ["Leon J. Rosenberg", "Peter Drucker", "Kurt Lewin", "Henry Gantt"],
+    ans: 0,
+    exp: "Leon J. Rosenberg developed the Logical Framework Approach for USAID in 1969."
+  },
+  {
+    tag: "Logframe Matrix Dimensions",
+    q: "A standard Logical Framework Analysis matrix is arranged in which layout?",
+    opts: ["4 x 4 Matrix", "2 x 2 Matrix", "5 x 5 Matrix", "3 x 3 Matrix"],
+    ans: 0,
+    exp: "LFA uses a 4x4 matrix comprising Vertical Logic (objectives) and Horizontal Logic (indicators/verification)."
+  },
+  {
+    tag: "Father of Group Dynamics",
+    q: "Who is recognized as the 'Father of Group Dynamics' and formulated Field Theory in social psychology?",
+    opts: ["Kurt Lewin", "Jacob L. Moreno", "George C. Homans", "Bruce Tuckman"],
+    ans: 0,
+    exp: "Kurt Lewin founded group dynamics and proposed topological field theory."
+  },
+  {
+    tag: "NET 2014 PYQ: Tuckman's Stages",
+    q: "Bruce Tuckman (1965) identified which sequence of stages in group development?",
+    opts: [
+      "Forming -> Storming -> Norming -> Performing -> Adjourning",
+      "Forming -> Norming -> Storming -> Performing -> Adjourning",
+      "Initiating -> Defining -> Agreeing -> Operating -> Ending",
+      "Orientation -> Conflict -> Production -> Dissolution"
+    ],
+    ans: 0,
+    exp: "Tuckman's model proceeds: Forming, Storming, Norming, Performing, and Adjourning."
+  },
+  {
+    tag: "SRF 2017 PYQ: Three Stages of Change",
+    q: "Kurt Lewin's classic 3-stage model of planned change consists of:",
+    opts: [
+      "Unfreezing -> Moving (Changing) -> Refreezing",
+      "Planning -> Executing -> Evaluating",
+      "Forming -> Performing -> Ending",
+      "Diagnosis -> Intervention -> Institutionalization"
+    ],
+    ans: 0,
+    exp: "Lewin's change model consists of Unfreezing, Moving/Changing, and Refreezing."
+  },
+
+  // Page 145
+  {
+    tag: "NET 2017 PYQ: Incubation in Creativity",
+    q: "In the creative problem-solving process, setting aside a problem consciously and allowing the subconscious mind to work on it is:",
+    opts: ["Preparation", "Incubation", "Illumination", "Verification"],
+    ans: 1,
+    exp: "Incubation involves setting aside conscious effort while subconscious processing continues."
+  },
+  {
+    tag: "Lateral Thinking Origin",
+    q: "The concept and practical techniques of 'Lateral Thinking' were developed by:",
+    opts: ["Edward de Bono", "Alex Osborn", "Kurt Lewin", "Graham Wallas"],
+    ans: 0,
+    exp: "Edward de Bono coined and developed the concept of Lateral Thinking."
+  },
+  {
+    tag: "NET 2019 PYQ: TQM Pioneers",
+    q: "Total Quality Management (TQM) was formulated through the contributions of:",
+    opts: [
+      "W. Edwards Deming, Joseph M. Juran, and Philip B. Crosby",
+      "Peter Drucker, Henri Fayol, and Taylor",
+      "Elton Mayo and Roethlisberger",
+      "Kurt Lewin and Max Weber"
+    ],
+    ans: 0,
+    exp: "Deming, Juran, and Crosby established the foundations of Total Quality Management."
+  },
+  {
+    tag: "NET 2016 PYQ: Stages of Conflict",
+    q: "Louis Pondy described the stages of organizational conflict. In which stage do parties begin to experience psychological tension and anxiety?",
+    opts: ["Latent Conflict", "Perceived Conflict", "Felt Conflict", "Manifest Conflict"],
+    ans: 2,
+    exp: "Felt Conflict is the stage where parties begin experiencing internal anxiety and tension."
+  },
+
+  // Page 146
+  {
+    tag: "SRF 2018 PYQ: Compromising Style",
+    q: "In conflict management, an approach where both parties surrender part of their demands to reach a mutually workable solution is:",
+    opts: ["Compromising", "Collaborating", "Forcing", "Avoiding"],
+    ans: 0,
+    exp: "Compromising involves mutual concessions to achieve acceptable outcomes."
+  },
+  {
+    tag: "Father of Stress Management",
+    q: "Who is acclaimed as the 'Father of Stress Management' and developed the General Adaptation Syndrome (GAS)?",
+    opts: ["Hans Selye", "Walter Cannon", "Meyer Friedman", "Richard Lazarus"],
+    ans: 0,
+    exp: "Hans Selye conducted pioneering research on biological stress and defined the GAS model."
+  },
+  {
+    tag: "Stress-Performance Relationship",
+    q: "The functional relationship between occupational stress level and human performance follows which curve (Yerkes-Dodson Law)?",
+    opts: ["Linear upward straight line", "Inverted U-shaped curve", "Exponential growth curve", "Horizontal flat line"],
+    ans: 1,
+    exp: "Performance increases with moderate stress and declines under excessive strain, forming an Inverted U-curve."
+  },
+  {
+    tag: "NET 2019 PYQ: OD Definition",
+    q: "A planned, organization-wide intervention managed from the top to increase organizational effectiveness through behavioral science is:",
+    opts: ["Organizational Development (OD)", "Scientific Management", "Disciplinary Control", "Bureaucratic Centralization"],
+    ans: 0,
+    exp: "Organizational Development (OD) is a systematic, planned effort to build organizational effectiveness."
+  },
+
+  // Page 147
+  {
+    tag: "Assessment Center Purpose",
+    q: "An 'Assessment Center' in advanced organizational management is:",
+    opts: [
+      "A permanent medical clinic for employee health checks",
+      "A standardized behavioral testing methodology for identifying and selecting managerial potential",
+      "A financial account auditing office",
+      "A storage warehouse for mechanical equipment"
+    ],
+    ans: 1,
+    exp: "An Assessment Center is a diagnostic methodology using role plays and simulations to evaluate managerial candidates."
+  },
+  {
+    tag: "SRF 2019 PYQ: Conjoint Analysis",
+    q: "Which statistical survey technique is used to determine farmers' or consumers' relative preferences for multi-attribute options?",
+    opts: ["Conjoint Analysis", "Factorial ANOVA", "Discriminant Analysis", "Path Analysis"],
+    ans: 0,
+    exp: "Conjoint Analysis measures how users evaluate complex, multi-attribute trade-offs."
+  },
+  {
+    tag: "Tiger Culture Concept",
+    q: "The 'Tiger Culture' organizational concept, associated with hedge fund manager Julian Robertson, is characterized by:",
+    opts: [
+      "Zero risk and guaranteed state subsidies",
+      "Bearing high investment risk driven by performance incentives and intense scrutiny",
+      "Bureaucratic lifetime tenure",
+      "Complete absence of goals"
+    ],
+    ans: 1,
+    exp: "Tiger Culture describes high-risk, performance-driven environments focused on high returns."
+  },
+  {
+    tag: "NET 2014 PYQ: Frutchey's Degrees of Evaluation",
+    q: "Fred P. Frutchey formulated the evaluation continuum across five ascending tiers. What are they in order?",
+    opts: [
+      "Casual Everyday -> Self-Check -> Do-it-Yourself -> Extension Studies -> Scientific Research",
+      "Informal -> Semi-formal -> Formal -> Empirical -> Theoretical",
+      "Formative -> Process -> Outcome -> Impact -> Fiscal",
+      "Observation -> Interview -> Questionnaire -> Experiment -> Meta-analysis"
+    ],
+    ans: 0,
+    exp: "Frutchey's evaluation tiers progress from Casual everyday appraisals to rigorous Scientific research."
+  },
+
+  // Page 148
+  {
+    tag: "NET 2014 PYQ: Goal-Free Evaluation",
+    q: "The 'Goal-Free Evaluation Model', which evaluates the actual outcomes of an intervention regardless of its stated goals, was developed by:",
+    opts: ["Michael Scriven", "Elliot Eisner", "Daniel Stufflebeam", "Malcolm Provus"],
+    ans: 0,
+    exp: "Michael Scriven proposed Goal-Free Evaluation to uncover unintended as well as intended impacts."
+  },
+  {
+    tag: "SRF 2019 PYQ: CIPP Model",
+    q: "The decision-oriented CIPP (Context, Input, Process, Product) evaluation model was developed by:",
+    opts: ["Daniel L. Stufflebeam", "Robert Stake", "Lee Cronbach", "Ralph Tyler"],
+    ans: 0,
+    exp: "Daniel Stufflebeam formulated the CIPP evaluation framework to guide managerial decisions."
+  },
+  {
+    tag: "Information Systems Hierarchy",
+    q: "Match the type of computerized information system with its primary administrative management tier:\n1. Decision Support System (DSS)\n2. Management Information System (MIS)\n3. Transaction Processing System (TPS)",
+    opts: [
+      "1-Strategic Management; 2-Tactical Management; 3-Operational Management",
+      "1-Operational; 2-Strategic; 3-Tactical",
+      "1-Tactical; 2-Operational; 3-Strategic",
+      "1-Middle level; 2-Lower level; 3-Board level"
+    ],
+    ans: 0,
+    exp: "DSS supports unstructured strategic choices; MIS handles tactical operations; TPS processes routine transactions."
+  },
+
+  // Page 149
+  {
+    tag: "NET 2013 PYQ: MIS Boundaries",
+    q: "A Management Information System (MIS) provides decision support and information processing, but does NOT provide:",
+    opts: ["Physical material or input supplies", "Information summaries", "Exception reports", "Historical trends"],
+    ans: 0,
+    exp: "MIS is an information system; it does not distribute physical inputs or equipment."
+  },
+  {
+    tag: "Forms of Decentralization",
+    q: "Match the form of administrative decentralization with its defining structural mechanism:\n1. Deconcentration\n2. Delegation\n3. Devolution",
+    opts: [
+      "1-Shifting administrative workload to field units; 2-Assigning authority to lower levels; 3-Creating autonomous, legally independent local governance units",
+      "1-Creating autonomous units; 2-Shifting workload; 3-Transferring staff",
+      "1-Centralizing command; 2-Bypassing authority; 3-Canceling autonomy",
+      "1-Splitting departments; 2-Promoting staff; 3-Merging units"
+    ],
+    ans: 0,
+    exp: "Deconcentration shifts administrative duties locally; Delegation confers authority downward; Devolution establishes autonomous local bodies."
+  },
+  {
+    tag: "Job Enlargement vs Enrichment",
+    q: "While Job Enlargement is the horizontal expansion of a job by adding similar tasks, Job Enrichment represents:",
+    opts: [
+      "Vertical expansion by building higher autonomy, challenge, and responsibility into the job",
+      "Rotating an employee across unrelated offices",
+      "Increasing work hours without added duties",
+      "Breaking a job into microscopic components"
+    ],
+    ans: 0,
+    exp: "Job enrichment expands work vertically by introducing greater autonomy and challenge."
+  },
+
+  // Page 150
+  {
+    tag: "Job Analysis vs Job Evaluation",
+    q: "While Job Analysis gathers and records duties, responsibilities, and competencies of a job, Job Evaluation is designed to:",
+    opts: [
+      "Determine the relative worth or monetary value of a job to establish an equitable pay structure",
+      "Count total hours worked",
+      "Identify employee hobbies",
+      "Design company logos"
+    ],
+    ans: 0,
+    exp: "Job evaluation establishes the relative organizational worth of roles to structure fair compensation."
+  },
+  {
+    tag: "NET 2015, 2016 PYQ: Job Evaluation Tools",
+    q: "Which of the following is categorized as an Analytical / Quantitative method of Job Evaluation?",
+    opts: ["Point Rating method and Factor Comparison method", "Ranking method", "Grading method", "Classification method"],
+    ans: 0,
+    exp: "Point Rating and Factor Comparison methods are formal quantitative job evaluation systems."
+  },
+  {
+    tag: "NET 2018 PYQ: Pygmalion Effect",
+    q: "The phenomenon where holding high performance expectations for subordinates leads to improved performance is the:",
+    opts: ["Pygmalion / Rosenthal effect", "Hawthorne effect", "Peter Principle", "Parkinson's law"],
+    ans: 0,
+    exp: "The Pygmalion effect demonstrates that higher expectations foster higher individual achievement."
+  },
+  {
+    tag: "Peter Principle",
+    q: "The management principle formulated by Laurence J. Peter stating that 'in a hierarchy, every employee tends to rise to their level of incompetence' is the:",
+    opts: ["Peter Principle", "Parkinson's Law", "Pareto Law", "Murphy's Law"],
+    ans: 0,
+    exp: "The Peter Principle posits that competent employees are promoted until they reach roles they cannot handle."
+  },
+  {
+    tag: "Pareto Principle (80/20 Rule)",
+    q: "The Pareto Principle (80/20 Rule), stating that roughly 80% of organizational outcomes stem from 20% of inputs, was formulated by:",
+    opts: ["Vilfredo Pareto", "Adam Smith", "Max Weber", "Chester Barnard"],
+    ans: 0,
+    exp: "Vilfredo Pareto formulated the 80/20 principle of unequal distribution."
+  },
+  {
+    tag: "Parkinson's Law",
+    q: "C. Northcote Parkinson's famous organizational maxim 'Work expands so as to fill the time available for its completion' is:",
+    opts: ["Parkinson's Law", "Say's Law", "Gresham's Law", "Metcalfe's Law"],
+    ans: 0,
+    exp: "Parkinson's Law describes how tasks expand to consume whatever time is allocated to them."
+  },
+  {
+    tag: "Ombudsman Concept Origin",
+    q: "The institution of the 'Ombudsman' (an independent public officer handling grievances) originated in which country in 1809?",
+    opts: ["Sweden", "United Kingdom", "United States", "France"],
+    ans: 0,
+    exp: "The Ombudsman institution originated in Sweden in 1809."
+  },
+
+  // Page 151
+  {
+    tag: "Satisficing Concept",
+    q: "Herbert Simon introduced the concept of 'Satisficing' in administrative decision-making, which means:",
+    opts: [
+      "Selecting an alternative that is good enough and satisfactory rather than exhaustively optimal",
+      "Maximizing mathematical certainty",
+      "Fulfilling all personal desires",
+      "Postponing decisions indefinitely"
+    ],
+    ans: 0,
+    exp: "Satisficing describes selecting a satisfactory course of action under bounded rationality."
+  },
+  {
+    tag: "Synergy Concept",
+    q: "The organizational phenomenon where combined efforts yield an output greater than the sum of independent parts (2 + 2 = 5) is:",
+    opts: ["Synergy", "Entropy", "Equifinality", "Dissonance"],
+    ans: 0,
+    exp: "Synergy occurs when cooperative group action outperforms the sum of individual efforts."
+  },
+  {
+    tag: "Heuristics in Decision-Making",
+    q: "Simplified rules of thumb that enable people to make complex decisions rapidly under uncertainty are called:",
+    opts: ["Heuristics", "Algorithms", "Matrices", "Paradigms"],
+    ans: 0,
+    exp: "Heuristics are cognitive shortcuts that streamline decision-making in complex situations."
+  },
+
+  // Page 152
+  {
+    tag: "SRF 2016 PYQ: MANAGE Capacity Building",
+    q: "Training programs conducted by the National Institute of Agricultural Extension Management (MANAGE) primarily enhance which skills in extension managers?",
+    opts: ["Technical and Human skills", "Only manual labor skills", "Purely mechanical skills", "Artistic skills"],
+    ans: 0,
+    exp: "MANAGE focuses on strengthening Technical and Human/Managerial capabilities."
+  },
+  {
+    tag: "Acceptance Theory of Authority",
+    q: "The 'Acceptance Theory of Authority' (authority is valid only when subordinates accept it within their zone of indifference) was formulated by:",
+    opts: ["Chester I. Barnard", "Henri Fayol", "Max Weber", "Frederick W. Taylor"],
+    ans: 0,
+    exp: "Chester Barnard proposed that authority flows upward from subordinate acceptance."
+  },
+  {
+    tag: "Gantt Chart Creator",
+    q: "The bar-chart scheduling tool depicting project tasks along a time axis was invented during World War I by:",
+    opts: ["Henry L. Gantt", "Frank Gilbreth", "Frederick Taylor", "Leon Rosenberg"],
+    ans: 0,
+    exp: "Henry Gantt created the Gantt chart for scheduling and tracking project timelines."
+  },
+
+  // Page 153-157 (PYQs Synthesis)
+  {
+    tag: "PRAI Location",
+    q: "The Planning Research and Action Institute (PRAI), an early pioneer in action research in India, was established in:",
+    opts: ["Lucknow, Uttar Pradesh", "New Delhi", "Hyderabad, Telangana", "Kolkata, West Bengal"],
+    ans: 0,
+    exp: "PRAI was established in Lucknow in 1954."
+  },
+  {
+    tag: "NDRI 2016 PYQ: Little Communication",
+    q: "The sociological concept of 'Little Tradition' and 'Little Communication' within peasant communities was formulated by:",
+    opts: ["Robert Redfield", "Paul Lazarsfeld", "Everett M. Rogers", "Oscar Lewis"],
+    ans: 0,
+    exp: "Robert Redfield conceptualized the Little Tradition and associated peasant communication patterns."
+  },
+  {
+    tag: "Transactional Analysis Book",
+    q: "The bestselling 1967 transactional analysis guide 'I'm OK - You're OK' outlining four basic life positions was written by:",
+    opts: ["Thomas A. Harris", "Eric Berne", "Carl Rogers", "Kurt Lewin"],
+    ans: 0,
+    exp: "Thomas A. Harris authored 'I'm OK - You're OK'."
+  },
+  {
+    tag: "NET 2017 PYQ: 360-Degree Appraisal",
+    q: "The comprehensive '360-Degree Performance Appraisal' methodology (gathering feedback from supervisors, peers, subordinates, and self) was pioneered by:",
+    opts: ["General Electric (GE)", "Ford Motors", "IBM", "Toyota"],
+    ans: 0,
+    exp: "General Electric was an early corporate pioneer of 360-degree performance feedback systems."
+  },
+  {
+    tag: "Kouzes and Posner Leadership Challenge",
+    q: "The leadership handbook 'The Leadership Challenge: How to Keep Getting Extraordinary Things Done in Organizations' was authored by:",
+    opts: [
+      "James M. Kouzes and Barry Z. Posner",
+      "Harold Koontz and Heinz Weihrich",
+      "Stephen R. Covey",
+      "Warren Bennis"
+    ],
+    ans: 0,
+    exp: "James M. Kouzes and Barry Z. Posner authored 'The Leadership Challenge'."
+  },
+  {
+    tag: "Boundaryless Organization",
+    q: "The management concept of the 'Boundaryless Organization' (eliminating internal operational silos and external barriers) was championed by:",
+    opts: ["Jack Welch (General Electric)", "Peter Drucker", "Lee Iacocca", "Bill Gates"],
+    ans: 0,
+    exp: "Jack Welch pioneered the boundaryless organization model at General Electric."
+  },
+  {
+    tag: "General Systems Theory Origin",
+    q: "General Systems Theory (GST), which views organizations as open, adaptive systems composed of interrelated parts, was founded by:",
+    opts: ["Ludwig von Bertalanffy", "Norbert Wiener", "Herbert Simon", "Talcott Parsons"],
+    ans: 0,
+    exp: "Biologist Ludwig von Bertalanffy founded General Systems Theory."
+  },
+  {
+    tag: "SRF 2022 Comprehensive Question",
+    q: "A series of planned, systemic processes by which human resources are identified, utilized, and developed to enhance problem-solving and organizational effectiveness is:",
+    opts: [
+      "Organizational Development (OD)",
+      "Scientific Job Simplification",
+      "Bureaucratic Centralization",
+      "Transactional Foremanship"
+    ],
+    ans: 0,
+    exp: "Organizational Development is a planned, systemic effort to develop human capacity and organizational effectiveness."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You demonstrate complete mastery of Management Theories, Organizational Behavior, and Leadership.";
+  else if (pct >= 70) assessment = "Good effort! Revise motivation models and management tools to sharpen your score.";
+  else assessment = "Requires thorough revision of Chapter 6. Review the classical theories and organizational models, then retake the test.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

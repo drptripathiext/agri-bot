@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 10 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 10: Market-led Extension in Agriculture</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 310
+  {
+    tag: "Concept & Genesis",
+    q: "The concept of 'Market-Led Extension' was developed in India by which premier institution during a national workshop held on 18th-20th December 2001?",
+    opts: ["MANAGE, Hyderabad", "IARI, New Delhi", "NAARM, Hyderabad", "NIAM, Jaipur"],
+    ans: 0,
+    exp: "MANAGE Hyderabad initiated the concept of Market-Led Extension during an intensive national workshop on 18-20 December 2001."
+  },
+  {
+    tag: "MANAGE Definition",
+    q: "Educating farmers to bring desirable changes in their knowledge, skills, and attitudes regarding marketing activities (grading, standardization, value addition, intelligence) is defined by MANAGE as:",
+    opts: [
+      "Agricultural Market-Led Extension",
+      "Production-Led Extension",
+      "Broad-Based Extension",
+      "Farming Systems Extension"
+    ],
+    ans: 0,
+    exp: "MANAGE defines Agricultural Market-Led Extension as an educational intervention focusing on post-harvest and marketing skills."
+  },
+  {
+    tag: "End-to-End Orientation",
+    q: "Market-Led Extension reaches the farming clientele on an end-to-end basis spanning from:",
+    opts: [
+      "Package of practices for production to selling produce at consumer doorstep",
+      "Laboratory testing to field minikit supply only",
+      "Soil sampling to harvest threshing",
+      "Subsidized seed procurement to storage"
+    ],
+    ans: 0,
+    exp: "Market-led extension covers the complete spectrum from production inputs to final retail sale at consumer doorsteps."
+  },
+  {
+    tag: "Core Characteristics",
+    q: "Which of the following is NOT a characteristic attribute of Market-Led Extension?",
+    opts: [
+      "Supply-driven and subsidy-dependent",
+      "Demand-driven and need-based",
+      "Gender-sensitive and client-oriented",
+      "Aims at high financial return to farmers"
+    ],
+    ans: 0,
+    exp: "Market-led extension is fundamentally demand-driven, market-led, and efficiency-focused, not supply-driven."
+  },
+  {
+    tag: "Direct Marketing Defined",
+    q: "Direct marketing in agriculture is defined as establishing direct connections with targeted consumers in order to:",
+    opts: [
+      "Obtain an immediate response and cultivate lasting customer relationships by eliminating middlemen",
+      "Enforce minimum support prices through police force",
+      "Store grains in central state warehouses permanently",
+      "Auction crops exclusively to multinational traders"
+    ],
+    ans: 0,
+    exp: "Direct marketing bypasses market intermediaries to establish direct producer-to-consumer relationships."
+  },
+  {
+    tag: "Direct Market Models: Rythu Bazaar",
+    q: "The direct marketing farmer-consumer model known as 'Rythu Bazaar' was established in which states?",
+    opts: ["Andhra Pradesh and Telangana", "Punjab and Haryana", "Tamil Nadu", "Karnataka"],
+    ans: 0,
+    exp: "Rythu Bazaars operate across Andhra Pradesh and Telangana."
+  },
+  {
+    tag: "Direct Market Models: Apni Mandi",
+    q: "The direct marketing initiative 'Apni Mandi' was pioneered in:",
+    opts: ["Punjab and Haryana", "Rajasthan", "Madhya Pradesh", "Uttar Pradesh"],
+    ans: 0,
+    exp: "Apni Mandi was established in Punjab and Haryana to link farmers directly with consumers."
+  },
+  {
+    tag: "Direct Market Models: Uzhavar Sandhai",
+    q: "The direct vegetable marketing network called 'Uzhavar Sandhaigal' was launched in:",
+    opts: ["Tamil Nadu", "Kerala", "Karnataka", "Andhra Pradesh"],
+    ans: 0,
+    exp: "Uzhavar Sandhaigal is Tamil Nadu's farmer market initiative."
+  },
+  {
+    tag: "Direct Market Models: Krushak Bazar",
+    q: "'Krushak Bazar' is the direct marketing farmer initiative operating in:",
+    opts: ["Odisha", "West Bengal", "Assam", "Bihar"],
+    ans: 0,
+    exp: "Krushak Bazar was established by the Government of Odisha."
+  },
+  {
+    tag: "Direct Market Models: Raitha Santhe",
+    q: "The direct agricultural marketing bazaar known as 'Raitha Santhe' functions in:",
+    opts: ["Karnataka", "Maharashtra", "Goa", "Gujarat"],
+    ans: 0,
+    exp: "Raitha Santhe is Karnataka's direct marketing farmers' bazaar network."
+  },
+  {
+    tag: "Father of Modern Marketing",
+    q: "Who is universally celebrated as the 'Father of Modern Marketing'?",
+    opts: ["Philip Kotler", "Peter Drucker", "Michael Porter", "Keith Oliver"],
+    ans: 0,
+    exp: "Philip Kotler is widely recognized as the Father of Modern Marketing."
+  },
+  {
+    tag: "Paradigm Shift: Purpose",
+    q: "While the primary objective of Production-led Extension is the transfer of production technologies, Market-led Extension focuses on:",
+    opts: [
+      "Enabling farmers to realize optimum economic returns out of the farm enterprise",
+      "Maximizing gross physical biomass yield",
+      "Distributing certified seeds on credit",
+      "Mandatory crop procurement by the state"
+    ],
+    ans: 0,
+    exp: "Market-led extension shifts the objective from gross output to optimum enterprise profitability."
+  },
+  {
+    tag: "Paradigm Shift: Farmer Role",
+    q: "Under Production-led extension, a farmer is viewed as a 'Progressive Farmer / High Producer', whereas in Market-led extension, they are seen as an:",
+    opts: ["Agripreneur (Entrepreneur)", "Subsistence cultivator", "Passive beneficiary", "Input consumer"],
+    ans: 0,
+    exp: "The farmer's role is transformed from a traditional cultivator into an entrepreneurial Agripreneur."
+  },
+  {
+    tag: "Paradigm Shift: Core Focus",
+    q: "The central operational focus of Production-led extension is 'Seed to Seed' (yields), while Market-led extension operates on:",
+    opts: [
+      "'Money to Money' (enterprise profitability)",
+      "'Soil to Plant'",
+      "'Field to Factory'",
+      "'Credit to Repayment'"
+    ],
+    ans: 0,
+    exp: "Market-led extension focuses on capital efficiency and profitability, viewed as 'Money to Money'."
+  },
+
+  // Page 311
+  {
+    tag: "Technology Basket Comparison",
+    q: "Unlike Production-led extension which recommends a fixed, uniform package across an entire agro-climatic zone, Market-led extension offers:",
+    opts: [
+      "Diverse baskets of package of practices tailored to local situations and farming systems",
+      "Rigid single-variety mandates",
+      "Compulsory chemical spraying schedules",
+      "No technological recommendations"
+    ],
+    ans: 0,
+    exp: "Market-led extension offers flexible, diversified baskets of practices suited to specific market niches."
+  },
+  {
+    tag: "Extensionist Role Evolution",
+    q: "In Market-led extension, the field extensionist's role evolves beyond simple message delivery into:",
+    opts: [
+      "Joint analysis, motivation, providing varied choices, market intelligence, and agro-processing linkages",
+      "Enforcing legal procurement quotas",
+      "Acting as a revenue tax officer",
+      "Managing grain retail stores personally"
+    ],
+    ans: 0,
+    exp: "The extension worker acts as a market facilitator, analyst, and linkage builder."
+  },
+  {
+    tag: "Linkages Framework",
+    q: "Production-led extension relies on Research-Extension-Farmer linkages. Market-led extension expands this into:",
+    opts: [
+      "Research - Extension - Farmer - Market linkages",
+      "Farmer - Moneylender linkages",
+      "Research - Input Dealer linkages only",
+      "State - Trader linkages"
+    ],
+    ans: 0,
+    exp: "Market-led extension integrates markets into the core Research-Extension-Farmer institutional loop."
+  },
+  {
+    tag: "Maintenance of Farm Records",
+    q: "Why is the maintenance of detailed farm records essential in Market-led extension?",
+    opts: [
+      "To treat agriculture as a commercial enterprise and understand the cost-benefit ratio and net profits",
+      "To pay land revenue taxes to the Patwari",
+      "To show visitors historical photographs",
+      "To comply with university registration forms"
+    ],
+    ans: 0,
+    exp: "Farm record keeping is crucial for assessing commercial viability and input-output profitability."
+  },
+  {
+    tag: "Contact Mode Transformation",
+    q: "While Production-led extension primarily targets Individual contact, Market-led extension operates through:",
+    opts: [
+      "Farmer Interest Groups (FIGs), Commodity Interest Groups (CIGs), and SHGs",
+      "Random solitary farm visits exclusively",
+      "Mass radio broadcasts without groups",
+      "Annual general meetings only"
+    ],
+    ans: 0,
+    exp: "Market-led extension organizes clientele into collective FIGs, CIGs, and FPOs to build market power."
+  },
+  {
+    tag: "Information Content Focus",
+    q: "The primary information disseminated under Market-led extension includes:",
+    opts: [
+      "Market intelligence, price trends, demand forecasts, market practices, and consumer preferences",
+      "Only recommended fertilizer doses",
+      "Agronomic sowing depths exclusively",
+      "Historical meteorological averages"
+    ],
+    ans: 0,
+    exp: "Market intelligence regarding price trends, consumer preferences, and demand forecasts forms the core content."
+  },
+  {
+    tag: "Market Intelligence Defined",
+    q: "The systematic process of collecting, interpreting, and disseminating actionable data relevant to marketing decision-making is:",
+    opts: ["Market Intelligence", "Market Promotion", "Market Advertising", "Market Distribution"],
+    ans: 0,
+    exp: "Market Intelligence collects and interprets data to guide strategic marketing decisions."
+  },
+  {
+    tag: "Managing Competition",
+    q: "The specialized knowledge base essential for managing hyper-competitive agricultural business environments is:",
+    opts: ["Market Intelligence", "Basic agronomy", "Subsidized input catalog", "Soil mapping"],
+    ans: 0,
+    exp: "Market intelligence equips farmers and firms to navigate hyper-competitive markets."
+  },
+  {
+    tag: "Two-Phase Intelligence Collection",
+    q: "The process of market intelligence collection follows a two-phase structure comprising:",
+    opts: [
+      "Phase I: Secondary Research (80% volume / 20% time) & Phase II: Primary Research (20% volume / 80% time)",
+      "Phase I: Primary Research (80% time) & Phase II: Direct Marketing (20% time)",
+      "Phase I: Field surveys (100% time) & Phase II: Television ads",
+      "Phase I: Laboratory trials & Phase II: Warehousing"
+    ],
+    ans: 0,
+    exp: "Phase I handles secondary desk research (80% volume, 20% time), followed by in-depth primary field research (20% volume, 80% time)."
+  },
+  {
+    tag: "Phase I: Secondary Research Data",
+    q: "Which sources comprise Phase I (Secondary Research) in agricultural market intelligence?",
+    opts: [
+      "Press releases, analyst reports, trade journals, regulatory filings, and published transcripts",
+      "Face-to-face consumer interviews",
+      "Focus group meetings with farmers",
+      "Laboratory chemical assays"
+    ],
+    ans: 0,
+    exp: "Secondary research analyzes published industry reports, trade statistics, and regulatory data."
+  },
+  {
+    tag: "Phase II: Primary Research Methods",
+    q: "Phase II (Primary Research) in market intelligence is characterized by:",
+    opts: [
+      "Hands-on, direct interviewing of sources and meeting face-to-face with key decision-makers",
+      "Reading newspaper trade clippings only",
+      "Downloading online PDFs",
+      "Reviewing historical price charts passively"
+    ],
+    ans: 0,
+    exp: "Primary research relies on direct field engagement and interviews with key decision-makers."
+  },
+
+  // Page 312
+  {
+    tag: "FAROUT Model Pioneers",
+    q: "The 'FAROUT' analytical framework for assessing the effectiveness of market intelligence models was formulated by:",
+    opts: ["Craig Fleisher and Babette Bensoussan", "Philip Kotler", "Keith Oliver", "David McClelland"],
+    ans: 0,
+    exp: "Craig Fleisher and Babette Bensoussan created the FAROUT model to assess intelligence frameworks."
+  },
+  {
+    tag: "FAROUT Acronym Expansion",
+    q: "In market intelligence analysis, what does the acronym 'FAROUT' stand for?",
+    opts: [
+      "Forward-Oriented, Accurate, Resource-Efficient, Objective, Useful, and Timely",
+      "Financial, Analytical, Rational, Operational, Universal, Technical",
+      "Farm-focused, Accessible, Real-time, Organized, Unbiased, Targeted",
+      "Fast, Actionable, Reliable, Output-based, Unique, Tested"
+    ],
+    ans: 0,
+    exp: "FAROUT: Forward-Oriented, Accurate, Resource-Efficient, Objective, Useful, and Timely."
+  },
+  {
+    tag: "Data vs Information vs Intelligence",
+    q: "In the knowledge pyramid of marketing, unconnected facts are Data; understanding relationships between data creates Information; while Intelligence is:",
+    opts: [
+      "Organizing information to fully appreciate future implications and impact on the organization",
+      "Collecting random rumors",
+      "Purchasing computer servers",
+      "Printing glossy brochures"
+    ],
+    ans: 0,
+    exp: "Intelligence synthesizes information to understand future trends and strategic implications."
+  },
+  {
+    tag: "Competitive Intelligence 80/20 Rule",
+    q: "The 80/20 rule of competitive intelligence dictates that an intelligence analyst should:",
+    opts: [
+      "Spend less time gathering raw data and spend more time analyzing and refining it through primary research",
+      "Spend 80% of funds on office furniture",
+      "Interview 80 farmers every 20 minutes",
+      "Discard 80% of collected data without reading"
+    ],
+    ans: 0,
+    exp: "The 80/20 rule stresses spending less time gathering data and more time synthesizing actionable insights."
+  },
+  {
+    tag: "Marketing Mix: 4Ps",
+    q: "The traditional 'Marketing Mix' (formulated by E. Jerome McCarthy and popularized by Kotler) consists of which 4Ps?",
+    opts: [
+      "Product, Price, Place, and Promotion",
+      "Planning, Production, Processing, Profit",
+      "People, Performance, Policy, Program",
+      "Preparation, Packaging, Procurement, Payment"
+    ],
+    ans: 0,
+    exp: "The classical marketing mix comprises Product, Price, Place, and Promotion."
+  },
+  {
+    tag: "Market Segmentation Defined",
+    q: "The commercial practice of dividing a broad target market into distinct subsets of consumers based on shared characteristics is:",
+    opts: ["Market Segmentation", "Market Aggregation", "Market Monopoly", "Market Infiltration"],
+    ans: 0,
+    exp: "Market segmentation partitions a broad consumer market into approachable, distinct subgroups."
+  },
+  {
+    tag: "Four Bases of Market Segmentation",
+    q: "What are the four primary bases used for commercial Market Segmentation?",
+    opts: [
+      "Geographic, Demographic, Psychographic, and Behavioral",
+      "Chemical, Physical, Biological, Mechanical",
+      "National, Regional, District, Block",
+      "Production, Storage, Transport, Sale"
+    ],
+    ans: 0,
+    exp: "Markets are partitioned along Geographic, Demographic, Psychographic, and Behavioral lines."
+  },
+  {
+    tag: "Contract Farming Concept",
+    q: "A forward bilateral agreement between agricultural producers and buyers/processors for production and supply at predetermined prices is:",
+    opts: ["Contract Farming", "Cooperative Farming", "Peasant Farming", "State Farming"],
+    ans: 0,
+    exp: "Contract farming is a forward agreement governing agricultural production and supply at predetermined prices."
+  },
+  {
+    tag: "Centralised Model of Contract Farming",
+    q: "In contract farming, a model where a central processor or private investor contracts directly with farmers, providing inputs and processing produce, is the:",
+    opts: ["Centralised Model", "Nucleus Estate Model", "Multipartite Model", "Intermediary Model"],
+    ans: 0,
+    exp: "The Centralised model involves a single processor directly managing contracts and input supply with smallholders."
+  },
+  {
+    tag: "Nucleus Estate Model",
+    q: "Which contract farming model features a central plantation managed by the company alongside surrounding contracted outgrower farmers (common in oil palm and tea)?",
+    opts: ["Nucleus Estate Model", "Individual Developer Model", "Centralised Model", "Informal Model"],
+    ans: 0,
+    exp: "The Nucleus Estate model pairs a company-managed plantation with contracted outgrower smallholders."
+  },
+  {
+    tag: "Multipartite Model",
+    q: "A contract farming framework involving multiple stakeholders, including state bodies, private investors, financial institutions, and farmers' cooperatives, is the:",
+    opts: ["Multipartite Model", "Centralised Model", "Intermediary Model", "Informal Model"],
+    ans: 0,
+    exp: "The Multipartite model integrates public agencies, private processors, and credit providers into the contract."
+  },
+  {
+    tag: "Individual Developer Model",
+    q: "Which contract farming model involves small entrepreneurs making short-term arrangements with supermarket chains to supply fresh fruits and vegetables?",
+    opts: ["Individual Developer Model", "Nucleus Estate Model", "Centralised Model", "Multipartite Model"],
+    ans: 0,
+    exp: "The Individual Developer model involves small entrepreneurs supplying supermarket chains under short-term agreements."
+  },
+  {
+    tag: "Intermediary Model",
+    q: "A contract farming system where the principal company sub-contracts third-party collectors or intermediaries to organize farmers is the:",
+    opts: ["Intermediary Model", "Centralised Model", "Nucleus Estate Model", "Individual Developer Model"],
+    ans: 0,
+    exp: "The Intermediary model uses formal subcontractors to link smallholders with the buying company."
+  },
+
+  // Page 313
+  {
+    tag: "First Corporate Contract Farming in India",
+    q: "Modern corporate contract farming in India was initiated in 1989 by PepsiCo through a processing plant established at:",
+    opts: ["Hoshiarpur, Punjab (Tomato processing)", "Karnal, Haryana (Basmati rice)", "Pune, Maharashtra (Grapes)", "Nashik, Maharashtra (Onion)"],
+    ans: 0,
+    exp: "PepsiCo introduced contract farming in India in 1989 with a tomato processing facility in Hoshiarpur, Punjab."
+  },
+  {
+    tag: "Process-Grade Potato Farming",
+    q: "In 2004-05, PepsiCo India pioneered collaborative contract farming for which specialized processing crop?",
+    opts: ["Process-grade potatoes", "Sweet corn", "Malting barley", "Basmati rice"],
+    ans: 0,
+    exp: "PepsiCo India introduced contract farming for process-grade chipping potatoes in 2004-05."
+  },
+  {
+    tag: "SAFAL Marketing Initiative",
+    q: "The 'SAFAL' 100% export-oriented fruit and vegetable direct marketing network was established in New Delhi by:",
+    opts: [
+      "National Dairy Development Board (NDDB) & Mother Dairy",
+      "NAFED",
+      "APEDA",
+      "TRIFED"
+    ],
+    ans: 0,
+    exp: "SAFAL was launched in New Delhi by NDDB and Mother Dairy to link growers directly with consumers."
+  },
+  {
+    tag: "NERAMAC Incorporation",
+    q: "The North Eastern Regional Agricultural Marketing Corporation Limited (NERAMAC) was incorporated in which year to support horticultural marketing?",
+    opts: ["1982", "1995", "1975", "2001"],
+    ans: 0,
+    exp: "NERAMAC was incorporated in 1982 to market agri-horticultural produce from the North Eastern Region."
+  },
+  {
+    tag: "NERAMAC Mandate",
+    q: "A major operational focus of NERAMAC in promoting northeastern agricultural commodities globally is:",
+    opts: [
+      "Providing remunerative prices, GI product registrations, and organic market linkages",
+      "Distributing chemical synthetic fertilizers",
+      "Banning interstate transportation of ginger",
+      "Running commercial retail textile shops"
+    ],
+    ans: 0,
+    exp: "NERAMAC focuses on GI registration, cluster training, and marketing organic produce from the Northeast."
+  },
+  {
+    tag: "ITC's Baareh Mahine Hariyali",
+    q: "ITC implemented the 'Baareh Mahine Hariyali' contract farming initiative in Munger (Bihar) and UP to multiply farm incomes through:",
+    opts: [
+      "Year-round crop diversification, enhanced cropping intensity, and market linkages",
+      "Constructing large concrete canals",
+      "Mandatory sugarcane mono-cropping",
+      "Installing diesel pump sets exclusively"
+    ],
+    ans: 0,
+    exp: "Baareh Mahine Hariyali emphasizes round-the-year crop diversification, cropping intensity, and market links."
+  },
+  {
+    tag: "Supply Chain Management Pioneer",
+    q: "The term 'Supply Chain Management' (SCM) was originally coined in 1982 by:",
+    opts: ["Keith Oliver", "Philip Kotler", "Peter Drucker", "Michael Porter"],
+    ans: 0,
+    exp: "Keith Oliver, a consultant at Booz Allen Hamilton, coined 'Supply Chain Management' in 1982."
+  },
+  {
+    tag: "Supply Chain Concept: Farm to Fork",
+    q: "Agricultural Supply Chain Management encompasses the integrated flow of materials, information, and finances from:",
+    opts: [
+      "'Farm to Fork' (Raw material input to final consumer delivery)",
+      "Wholesale mandi to retail store only",
+      "Seed warehouse to planting furrow",
+      "Government store to port dock"
+    ],
+    ans: 0,
+    exp: "Agricultural supply chain management oversees the entire flow from production inputs to final consumer plates."
+  },
+  {
+    tag: "Stages in an Agricultural Supply Chain",
+    q: "What is the typical sequence of stages in an agricultural supply chain?",
+    opts: [
+      "Raw Material Suppliers -> Manufacturers/Processors -> Wholesalers/Distributors -> Retailers -> Customers",
+      "Customers -> Wholesalers -> Retailers -> Farmers",
+      "Retailers -> Manufacturers -> Suppliers -> Customers",
+      "Wholesalers -> Farmers -> Retailers -> Processors"
+    ],
+    ans: 0,
+    exp: "Supply flows from Suppliers to Manufacturers, Wholesalers, Retailers, and final Customers."
+  },
+  {
+    tag: "Cycle View of Supply Chain",
+    q: "In the 'Cycle View' of supply chain processes, what cycle occurs at the interface between the Customer and the Retailer?",
+    opts: ["Customer Order Cycle", "Replenishment Cycle", "Manufacturing Cycle", "Procurement Cycle"],
+    ans: 0,
+    exp: "The Customer Order Cycle operates directly between the consumer and the retailer."
+  },
+  {
+    tag: "Replenishment Cycle Interface",
+    q: "In the supply chain cycle framework, the 'Replenishment Cycle' takes place at the interface between:",
+    opts: [
+      "Retailer and Wholesaler / Distributor",
+      "Customer and Retailer",
+      "Manufacturer and Supplier",
+      "Farmer and Seed dealer"
+    ],
+    ans: 0,
+    exp: "The Replenishment Cycle functions between the retailer and the wholesale distributor."
+  },
+  {
+    tag: "Manufacturing Cycle Interface",
+    q: "The 'Manufacturing Cycle' in an agro-industrial supply chain occurs at the interface between the:",
+    opts: [
+      "Wholesaler/Distributor and Manufacturer/Processor",
+      "Retailer and Final consumer",
+      "Component supplier and Farmer",
+      "Retailer and Supermarket customer"
+    ],
+    ans: 0,
+    exp: "The Manufacturing Cycle operates between distributors and the manufacturing plant."
+  },
+  {
+    tag: "Procurement Cycle Interface",
+    q: "The 'Procurement Cycle' in a supply chain operates at the interface between the:",
+    opts: [
+      "Manufacturer and Component / Raw Material Supplier",
+      "Customer and Retail shopkeeper",
+      "Wholesaler and Retail store",
+      "Consumer and Restaurant chef"
+    ],
+    ans: 0,
+    exp: "The Procurement Cycle ensures raw material supply from suppliers into manufacturing plants."
+  },
+
+  // Page 314
+  {
+    tag: "Push vs Pull Supply Chain Processes",
+    q: "While Push processes are executed in anticipation of customer orders (speculative), Pull processes are executed in:",
+    opts: [
+      "Direct response to an actual confirmed customer order",
+      "Response to government subsidies",
+      "Anticipation of winter frosts",
+      "Reaction to competitor bankruptcy"
+    ],
+    ans: 0,
+    exp: "Pull processes are demand-driven and triggered by actual customer orders."
+  },
+  {
+    tag: "Contract Purchasing System",
+    q: "Purchasing materials under formal agreements spread over a specified future time period is known as:",
+    opts: ["Contract Purchasing", "Seasonal Purchasing", "Spot Purchasing", "Tender Purchasing"],
+    ans: 0,
+    exp: "Contract purchasing formalizes long-term procurement agreements spread across time."
+  },
+  {
+    tag: "Kardex System in Purchasing",
+    q: "In materials inventory management, the 'Kardex System' is widely utilized by purchasing officers for:",
+    opts: [
+      "Maintaining systematic visible card index records of purchases and stock levels",
+      "Calculating transport fuel consumption",
+      "Packaging fresh perishable vegetables",
+      "Weighing bulk grain trucks"
+    ],
+    ans: 0,
+    exp: "The Kardex system maintains visible index cards for inventory tracking and purchase management."
+  },
+  {
+    tag: "Blanket Orders",
+    q: "A procurement practice where a variety of maintenance, hardware, or stationery supplies are ordered from a single vendor is a:",
+    opts: ["Blanket Order", "Tender Purchase", "Seasonal Purchase", "Subcontract"],
+    ans: 0,
+    exp: "Blanket orders consolidate recurring small purchases under a single contract with one supplier."
+  },
+  {
+    tag: "Tender Purchasing",
+    q: "Procuring large-scale industrial supplies or capital assets by inviting competitive bids through formal tender announcements is:",
+    opts: ["Tender Purchasing", "Spot Buying", "Group Purchasing", "Blanket Ordering"],
+    ans: 0,
+    exp: "Tender purchasing invites competitive bids to secure goods and services transparently."
+  },
+  {
+    tag: "Seasonal Purchasing",
+    q: "Procuring the entire annual requirement of a commodity during its peak harvest window (e.g., mangoes, oranges) is:",
+    opts: ["Seasonal Purchasing", "Blanket Purchasing", "Tender Purchasing", "Hand-to-mouth Buying"],
+    ans: 0,
+    exp: "Seasonal purchasing acquires annual commodity volumes during peak harvest seasons to optimize prices."
+  },
+  {
+    tag: "Group Purchasing Benefits",
+    q: "Group purchasing leverage allows multiple small agribusinesses or farmer producer groups to:",
+    opts: [
+      "Obtain volume discounts and favorable terms through collective buying power",
+      "Eliminate all formal invoicing",
+      "Avoid paying vendor invoices",
+      "Form illegal price cartels"
+    ],
+    ans: 0,
+    exp: "Group purchasing aggregates order volume to secure wholesale discounts and favorable terms."
+  },
+  {
+    tag: "DEMIC TNAU Objective",
+    q: "The Domestic and Export Market Intelligence Cell (DEMIC) established at TNAU functions to:",
+    opts: [
+      "Disseminate current and future price forecasts on farm commodities before sowing and at harvest",
+      "Manufacture organic fertilizers",
+      "Issue tractor driving licenses",
+      "Inspect village sanitation channels"
+    ],
+    ans: 0,
+    exp: "DEMIC generates and disseminates pre-sowing and pre-harvest price intelligence forecasts."
+  },
+  {
+    tag: "NET 2019 PYQ: AGMARKNET",
+    q: "The nationwide Agricultural Marketing Information Network (AGMARKNET) was launched in the year 2000 under which scheme?",
+    opts: [
+      "Marketing Research and Information Network (MRIN)",
+      "National Food Security Mission",
+      "Rashtriya Krishi Vikas Yojana",
+      "Pradhan Mantri Fasal Bima Yojana"
+    ],
+    ans: 0,
+    exp: "AGMARKNET was launched in 2000 under the central sector MRIN scheme by the DMI."
+  },
+
+  // Page 315
+  {
+    tag: "ARS NET 2021 PYQ: Hariyali Kisan Bazar",
+    q: "The integrated rural retail and agribusiness chain 'Hariyali Kisan Bazar' was initiated in 2002 by:",
+    opts: ["DCM Shriram Consolidated Ltd.", "Tata Chemicals", "Reliance Retail", "Adani Agri Fresh"],
+    ans: 0,
+    exp: "DCM Shriram launched Hariyali Kisan Bazar in 2002 to provide agricultural inputs, retailing, and advisory services."
+  },
+  {
+    tag: "Dynamic Market Information (DMI)",
+    q: "The mobile-based SMS service linking fruit and vegetable farmers with daily wholesale prices was launched by TNAU and:",
+    opts: ["C-DAC, Hyderabad", "ISRO", "NIC, New Delhi", "MANAGE"],
+    ans: 0,
+    exp: "TNAU partnered with C-DAC Hyderabad to develop the Dynamic Market Information (DMI) system."
+  },
+  {
+    tag: "Reuters Market Light (RML)",
+    q: "Reuters Market Light (RML), launched commercially in 2007, provided personalized mobile SMS advisories covering:",
+    opts: [
+      "Local market crop prices, weather forecasts, and customized farming advice in local languages",
+      "Entertainment movie gossip",
+      "International stock exchange indices only",
+      "Government sports lottery numbers"
+    ],
+    ans: 0,
+    exp: "RML provided crop pricing, weather alerts, and farming advisories direct to mobile phones."
+  },
+  {
+    tag: "e-Choupal Sanchalak",
+    q: "In ITC's e-Choupal network, the trained local farmer who operates the computer terminal and acts as the interface for peer farmers is the:",
+    opts: ["Sanchalak", "Pradhan", "Kisan Mitra", "Gram Doot"],
+    ans: 0,
+    exp: "The Sanchalak operates the village e-Choupal kiosk and facilitates transactions."
+  },
+  {
+    tag: "TradeNet in West Africa",
+    q: "The pioneering public-private trading platform 'TradeNet' was established in West Africa to link buyers and sellers via:",
+    opts: ["The Internet and mobile phones", "Printed weekly broadsheets", "Shortwave radio broadcasts", "Fixed postal couriers"],
+    ans: 0,
+    exp: "TradeNet deployed mobile phones and internet portals to link agricultural buyers and sellers across West Africa."
+  },
+  {
+    tag: "Ruoheng Cooperative Brand",
+    q: "The Ruoheng watermelon marketing cooperative in China successfully differentiated its produce under the brand name:",
+    opts: ["Yulin", "Fuji", "Sunkist", "Safal"],
+    ans: 0,
+    exp: "The Ruoheng cooperative created the recognized 'Yulin' watermelon brand in China."
+  },
+  {
+    tag: "Normin Veggies Association",
+    q: "In the Philippines, the multi-stakeholder vegetable marketing consortium that created 'NormiCrop' is:",
+    opts: ["Normin Veggies", "PhilRice", "Kibbutz Group", "V-AID"],
+    ans: 0,
+    exp: "Normin Veggies established a producer-led marketing enterprise in the Philippines."
+  },
+  {
+    tag: "Uruguay Round Agreement Date",
+    q: "India signed the landmark Uruguay Round Final Act of the GATT negotiations in Marrakesh on:",
+    opts: ["15th April 1994", "1st January 1995", "2nd October 1991", "15th August 1997"],
+    ans: 0,
+    exp: "India signed the Final Act of the Uruguay Round on April 15, 1994."
+  },
+  {
+    tag: "WTO Agreement on Agriculture (AoA)",
+    q: "The World Trade Organization's Agreement on Agriculture (AoA) formally came into legal effect on:",
+    opts: ["1st January 1995", "15th April 1994", "1st January 2000", "24th October 1990"],
+    ans: 0,
+    exp: "The WTO Agreement on Agriculture took effect on January 1, 1995."
+  },
+  {
+    tag: "Market Transparency Concept",
+    q: "In agricultural economics, an efficient Market Information Service (MIS) ensures 'Market Transparency', meaning:",
+    opts: [
+      "All market participants have full, timely awareness of prevailing prices, volumes, and trends",
+      "Transaction records are kept secret from farmers",
+      "Only large traders receive price information",
+      "Physical glass walls are installed in wholesale mandis"
+    ],
+    ans: 0,
+    exp: "Transparency requires that pricing and market data be equally visible to all market actors."
+  },
+  {
+    tag: "Techniques of Market Appraisal",
+    q: "Which analytical technique gathers qualitative market feedback by convening 6 to 10 consumers at a neutral location to discuss a product?",
+    opts: ["Focus Groups", "Personal Interviews", "Desk Audits", "Field Trials"],
+    ans: 0,
+    exp: "Focus group discussions gather qualitative consumer feedback and preferences."
+  },
+  {
+    tag: "Consumer Observation Advantage",
+    q: "What is the primary methodological advantage of conducting Consumer Observations during market appraisal?",
+    opts: [
+      "Captures authentic buying behavior without relying on self-reported survey answers",
+      "Produces thousands of multiple-choice forms",
+      "Requires zero effort or time",
+      "Guarantees legal contract signing"
+    ],
+    ans: 0,
+    exp: "Direct observation captures authentic consumer behavior without self-reporting biases."
+  },
+  {
+    tag: "Competitive Analysis Focus",
+    q: "Unlike standard consumer research, Competitive Analysis focuses primarily on analyzing:",
+    opts: [
+      "Competitors' strengths, strategies, costs, market share, and performance",
+      "Retail customer household budgets",
+      "Macro weather patterns",
+      "Laboratory chemical testing"
+    ],
+    ans: 0,
+    exp: "Competitive analysis evaluates the positioning, products, and strategies of business rivals."
+  },
+  {
+    tag: "Market Valuation: Market Approach",
+    q: "The 'Market Approach' method of asset valuation determines the worth of an agricultural asset or property based on:",
+    opts: [
+      "Recent selling prices of comparable assets in the open market",
+      "Original historical purchase cost minus depreciation only",
+      "Future discounted cash inflows exclusively",
+      "Government land registry tax rates"
+    ],
+    ans: 0,
+    exp: "The Market Approach values assets by comparing recent market transactions of similar properties."
+  },
+
+  // Page 316
+  {
+    tag: "Technical Feasibility Analysis",
+    q: "In project appraisal, 'Technical Appraisal' systematically determines whether:",
+    opts: [
+      "Technical inputs, equipment, engineering scales, and operational schedules are sound and workable",
+      "The firm pays corporate income taxes",
+      "Bankers are related to the promoters",
+      "The political party in power supports the project"
+    ],
+    ans: 0,
+    exp: "Technical appraisal assesses physical scale, engineering viability, input availability, and equipment suitability."
+  },
+  {
+    tag: "Technical Appraisal Checklist",
+    q: "Which parameter is evaluated during the Technical Appraisal of an agribusiness processing plant?",
+    opts: [
+      "Availability of raw materials, suitability of technology, equipment scale, and environmental impact",
+      "Interest rates on savings accounts",
+      "Advertising jingle lyrics",
+      "Color of packaging cardboard"
+    ],
+    ans: 0,
+    exp: "Technical appraisal checks inputs, technology fit, maintenance costs, and environmental impacts."
+  },
+  {
+    tag: "Financial Appraisal Parameters",
+    q: "Which financial metrics are evaluated during the Financial Appraisal of an agricultural development project?",
+    opts: [
+      "Net Present Value (NPV), Benefit-Cost Ratio (BCR), and Internal Rate of Return (IRR)",
+      "Soil pH and electrical conductivity",
+      "Rainfall deciles and cloud cover",
+      "Village literacy percentages"
+    ],
+    ans: 0,
+    exp: "Financial appraisal analyzes discounted cash flows, NPV, BCR, and IRR."
+  },
+  {
+    tag: "Social Appraisal Scope",
+    q: "Social Appraisal processes in agricultural projects evaluate:",
+    opts: [
+      "Broader societal welfare, distribution of benefits across marginalized groups, and community impact",
+      "Stock market share trading volumes",
+      "Executive dining allowances",
+      "Personal bank accounts of managers"
+    ],
+    ans: 0,
+    exp: "Social appraisal examines socioeconomic impacts and equity outcomes across community groups."
+  },
+
+  // Page 317
+  {
+    tag: "Net Present Value (NPV) Method",
+    q: "The Net Present Value (NPV) of a project is calculated by:",
+    opts: [
+      "Subtracting the sum of discounted cash outflows from the sum of discounted cash inflows",
+      "Dividing gross revenues by total capital investment",
+      "Adding total undiscounted costs over twenty years",
+      "Multiplying annual profit by bank interest rate"
+    ],
+    ans: 0,
+    exp: "NPV represents the difference between discounted cash inflows and discounted cash outflows."
+  },
+  {
+    tag: "Benefit-Cost Ratio (BCR) Formula",
+    q: "The Benefit-Cost Ratio (BCR) in discounted cash flow project analysis is computed using which formula?",
+    opts: [
+      "BCR = Sum of Discounted Benefits / Sum of Discounted Costs",
+      "BCR = Sum of Discounted Costs / Sum of Discounted Benefits",
+      "BCR = Gross Revenues - Total Operating Costs",
+      "BCR = Initial Capital / Annual Depreciation"
+    ],
+    ans: 0,
+    exp: "Benefit-Cost Ratio (BCR) = Sum of Discounted Benefits / Sum of Discounted Costs."
+  },
+  {
+    tag: "Internal Rate of Return (IRR) Definition",
+    q: "The Internal Rate of Return (IRR) is mathematically defined as the discount rate at which:",
+    opts: [
+      "The Net Present Value (NPV) equals zero (Discounted benefits equal discounted costs)",
+      "Profits reach infinity",
+      "Bank interest rate reaches its maximum ceiling",
+      "Cash outflows exceed revenues by 50%"
+    ],
+    ans: 0,
+    exp: "The IRR is the discount rate that sets a project's Net Present Value exactly to zero."
+  },
+  {
+    tag: "IRR Interpolation Formula",
+    q: "When calculating IRR using two discount rates, the interpolation formula is:",
+    opts: [
+      "IRR = Lower Discount Rate + [(Difference Between Rates) x (NPV at Lower Rate / Total Absolute Difference in NPVs)]",
+      "IRR = Higher Discount Rate - Bank Interest Rate",
+      "IRR = (NPV1 + NPV2) / Discount Rate",
+      "IRR = Lower Rate x Higher Rate"
+    ],
+    ans: 0,
+    exp: "IRR interpolation: Lower Rate + [Spread x (NPV at lower rate / Sum of absolute NPVs at both rates)]."
+  },
+  {
+    tag: "BCR Decision Rule",
+    q: "In agricultural project appraisal, a project is considered financially acceptable when its Benefit-Cost Ratio (BCR) is:",
+    opts: ["Greater than 1.0 (BCR > 1)", "Less than 0.5", "Equal to zero", "Negative"],
+    ans: 0,
+    exp: "A project is economically viable when its discounted Benefit-Cost Ratio exceeds 1.0."
+  },
+  {
+    tag: "NPV Acceptance Criterion",
+    q: "An agribusiness investment proposal is financially accepted if its calculated Net Present Value (NPV) at the required discount rate is:",
+    opts: ["Positive (NPV > 0)", "Negative (NPV < 0)", "Zero with high debts", "Below project costs"],
+    ans: 0,
+    exp: "Projects with positive Net Present Values (NPV > 0) are financially accepted."
+  },
+  {
+    tag: "Discount Factor Purpose",
+    q: "In discounted cash flow analysis, why are future cash flows adjusted using a discount factor?",
+    opts: [
+      "To account for the time value of money and opportunity cost of capital",
+      "To artificially inflate project expenditures",
+      "To reduce bank loan eligibility",
+      "To pay higher sales taxes"
+    ],
+    ans: 0,
+    exp: "Discounting accounts for the time value of money and capital opportunity costs over time."
+  },
+  {
+    tag: "Opportunity Cost Defined",
+    q: "In agricultural project appraisal, 'Opportunity Cost' refers to:",
+    opts: [
+      "The value of the next best alternative foregone by deploying resources into the chosen project",
+      "The total construction cost of an irrigation well",
+      "Legal penalties paid to state authorities",
+      "Subsidies disbursed by welfare departments"
+    ],
+    ans: 0,
+    exp: "Opportunity cost represents the forgone economic benefit of the best alternative use of capital."
+  },
+  {
+    tag: "Market-Led Extension Synthesis",
+    q: "The ultimate philosophical goal of Market-Led Extension is to transform traditional subsistence agriculture into:",
+    opts: [
+      "Market-responsive, profitable, and sustainable agribusiness enterprises",
+      "State-controlled collective farms",
+      "Pure subsistence home production",
+      "Unregulated barter networks"
+    ],
+    ans: 0,
+    exp: "Market-led extension aims to build market-responsive, profitable, and sustainable agricultural enterprises."
+  },
+
+  // Comprehensive Synthesis Items (Reviewing Critical Specifics)
+  {
+    tag: "Direct Marketing Tamil Nadu",
+    q: "In Tamil Nadu, the farmers' direct vegetable market network run by the state government is officially termed:",
+    opts: ["Uzhavar Sandhai", "Rythu Bazaar", "Apni Mandi", "Krushak Bazar"],
+    ans: 0,
+    exp: "Uzhavar Sandhai is Tamil Nadu's direct farmers' market initiative."
+  },
+  {
+    tag: "Direct Marketing Punjab",
+    q: "The Punjab Mandi Board established which direct marketing infrastructure to eliminate vegetable middlemen?",
+    opts: ["Apni Mandi", "Rythu Bazaar", "Raitha Santhe", "Uzhavar Sandhai"],
+    ans: 0,
+    exp: "Apni Mandi was launched in Punjab to support direct producer-to-consumer sales."
+  },
+  {
+    tag: "Extensionist Transformation Matrix",
+    q: "Under Production-led extension, extensionists operated primarily as technical advisors. In Market-led extension, they function as:",
+    opts: [
+      "Agribusiness facilitators, market intelligence analysts, and value-chain coordinators",
+      "Sole commercial traders",
+      "Produce pricing controllers",
+      "Grain warehouse security managers"
+    ],
+    ans: 0,
+    exp: "Extensionists act as market facilitators, intelligence analysts, and value-chain coordinators."
+  },
+  {
+    tag: "Agribusiness Harvard Milestone",
+    q: "John H. Davis and Ray A. Goldberg defined Agribusiness in 1957 as:",
+    opts: [
+      "The sum total of all operations involved in the manufacture and distribution of farm supplies, production activities on the farm, and the storage, processing, and distribution of farm commodities",
+      "Only the growing of organic vegetables without chemicals",
+      "The running of central state fertilizer companies",
+      "The international export of timber"
+    ],
+    ans: 0,
+    exp: "Davis and Goldberg formulated the classic comprehensive definition of agribusiness encompassing inputs, farm production, and processing."
+  },
+  {
+    tag: "Secondary Research Share in MI",
+    q: "In competitive market intelligence gathering, what proportion of total research information volume is provided by Phase I (Secondary Research)?",
+    opts: ["80% volume (requiring 20% of research time)", "20% volume", "50% volume", "5% volume"],
+    ans: 0,
+    exp: "Secondary research delivers roughly 80% of information volume using about 20% of research time."
+  },
+  {
+    tag: "Primary Research Time Investment",
+    q: "Why does Phase II (Primary Research) consume 80% of an intelligence analyst's time despite providing only 20% of information volume?",
+    opts: [
+      "Because primary research requires direct field interviews, validating ambiguous findings, and generating proprietary strategic insights",
+      "Because books are difficult to read",
+      "Because computers take hours to print reports",
+      "Because secondary reports are completely free"
+    ],
+    ans: 0,
+    exp: "Primary research demands extensive field time to conduct interviews, cross-check secondary data, and develop customized insights."
+  },
+  {
+    tag: "Marketing Mix: 5th P",
+    q: "While McCarthy framed the 4Ps, modern strategic agribusiness often adds a 5th P representing:",
+    opts: ["Perspective / People", "Paperwork", "Procurement", "Perishability"],
+    ans: 0,
+    exp: "Perspective (or People) is widely integrated as the strategic fifth P of the marketing mix."
+  },
+  {
+    tag: "Market Segmentation: Psychographic",
+    q: "Dividing consumers based on their lifestyle, social values, personal attitudes, and dietary health consciousness represents which segmentation?",
+    opts: ["Psychographic Segmentation", "Geographic Segmentation", "Demographic Segmentation", "Volume Segmentation"],
+    ans: 0,
+    exp: "Psychographic segmentation groups buyers by values, personality, and lifestyle preferences."
+  },
+  {
+    tag: "Market Segmentation: Behavioral",
+    q: "Segmenting agricultural buyers according to usage rate, brand loyalty, purchase frequency, and readiness stage is:",
+    opts: ["Behavioral Segmentation", "Geographic Segmentation", "Demographic Segmentation", "Climatic Segmentation"],
+    ans: 0,
+    exp: "Behavioral segmentation partitions markets by usage patterns, purchasing habits, and brand loyalty."
+  },
+  {
+    tag: "SAFAL 100% Export Unit",
+    q: "SAFAL's fruit and vegetable wholesale and retail chain was designed to operate as a:",
+    opts: [
+      "High-efficiency cold chain linking growers directly with retail consumers and export markets",
+      "Government rationing shop",
+      "Subsidized grain depot",
+      "Chemical pesticide testing lab"
+    ],
+    ans: 0,
+    exp: "SAFAL integrates cold-chain infrastructure to connect vegetable growers directly with retail and export channels."
+  },
+  {
+    tag: "NERAMAC GI Registrations",
+    q: "NERAMAC has played a major role in facilitating Geographical Indication (GI) registrations for specialty crops such as:",
+    opts: [
+      "Assam Karbi Anglong Ginger, Naga Chilli, and Tripura Queen Pineapple",
+      "Nagpur Orange and Alphonso Mango",
+      "Kashmiri Saffron and Basmati Rice",
+      "Darjeeling Tea exclusively"
+    ],
+    ans: 0,
+    exp: "NERAMAC supports GI registration and promotion for signature horticultural varieties from the Northeast."
+  },
+  {
+    tag: "Keith Oliver's SCM Mandate",
+    q: "Keith Oliver's 1982 supply chain concept unified which previously isolated functional corporate activities?",
+    opts: [
+      "Purchasing, manufacturing, transport, distribution, and sales into a single integrated flow",
+      "Personnel firing and executive hiring",
+      "Printing and book binding",
+      "Legal litigation and patent claims"
+    ],
+    ans: 0,
+    exp: "SCM unites purchasing, manufacturing, logistics, and sales into a seamless strategic process."
+  },
+  {
+    tag: "Supply Chain Value Addition",
+    q: "A primary operational benefit achieved through streamlined Agricultural Supply Chain Management is:",
+    opts: [
+      "Reduction of post-harvest physical losses, reduced transaction costs, and higher net margins for producers",
+      "Guaranteed price doubling regardless of market demand",
+      "Elimination of all transportation vehicles",
+      "100% state purchase of every crop"
+    ],
+    ans: 0,
+    exp: "SCM minimizes handling losses, trims transaction costs, and improves producer margins."
+  },
+  {
+    tag: "DEMIC Pre-Harvest Advisories",
+    q: "The pre-harvest market intelligence advisories issued by TNAU's DEMIC guide farmers specifically on:",
+    opts: [
+      "Whether to sell immediately upon harvest or store produce for anticipated post-harvest price recovery",
+      "Which chemical fertilizer manufacturer to purchase from",
+      "How to operate diesel harvesters",
+      "When to apply for government pensions"
+    ],
+    ans: 0,
+    exp: "DEMIC advisories guide farmers on post-harvest marketing vs. storage decisions based on anticipated price curves."
+  },
+  {
+    tag: "AGMARKNET Wholesale Nodes",
+    q: "AGMARKNET initially interconnected how many major Agricultural Produce Wholesale Markets (APWMs) across India?",
+    opts: ["735 markets", "50 markets", "10,000 markets", "100 markets"],
+    ans: 0,
+    exp: "AGMARKNET originally connected 735 wholesale APWMs nationwide."
+  },
+  {
+    tag: "e-Choupal Procurement Crop Spectrum",
+    q: "ITC's e-Choupal platform procurements cover commodities including:",
+    opts: [
+      "Soybean, wheat, coffee, pulses, and aquaculture shrimp",
+      "Sugarcane and rubber exclusively",
+      "Cotton and tobacco exclusively",
+      "Exotic flowers only"
+    ],
+    ans: 0,
+    exp: "e-Choupal handles a diverse procurement portfolio including soybean, wheat, pulses, coffee, and shrimp."
+  },
+  {
+    tag: "WTO AoA Pillars",
+    q: "The WTO Agreement on Agriculture (AoA, 1995) is structured across which three foundational pillars?",
+    opts: [
+      "Market Access, Domestic Support, and Export Subsidies",
+      "Land Reforms, Irrigation, and Seed Technology",
+      "Fertilizer Pricing, Electricity, and Credit Subsidies",
+      "Storage, Transport, and Packaging"
+    ],
+    ans: 0,
+    exp: "The WTO AoA is built on three policy pillars: Market Access, Domestic Support, and Export Competition."
+  },
+  {
+    tag: "Discounted Cash Flow (DCF) Method",
+    q: "The Discounted Cash Flow (DCF) technique evaluates an agribusiness capital investment by estimating:",
+    opts: [
+      "The present value of expected future cash inflows discounted at a chosen cost of capital",
+      "The historical balance sheet equity of the previous decade",
+      "The physical weight of machinery installed",
+      "The number of workers employed"
+    ],
+    ans: 0,
+    exp: "DCF techniques evaluate investment value by calculating the present worth of future cash inflows."
+  },
+  {
+    tag: "Benefit-Cost Ratio Decision Rule",
+    q: "If a proposed vegetable processing project has a calculated Benefit-Cost Ratio (BCR) of 1.45 at a 12% discount rate, the project is:",
+    opts: [
+      "Financially viable and acceptable for investment (since BCR > 1.0)",
+      "Financially unacceptable and must be rejected immediately",
+      "Operating at an extreme loss",
+      "Indifferent to capital returns"
+    ],
+    ans: 0,
+    exp: "A BCR of 1.45 indicates that discounted revenues exceed discounted costs by 45%, making the investment viable."
+  },
+  {
+    tag: "Internal Rate of Return Comparison",
+    q: "In project appraisal, an agribusiness venture is acceptable if its Internal Rate of Return (IRR) is:",
+    opts: [
+      "Greater than the opportunity cost of capital or prevailing bank lending rate",
+      "Lower than the inflation rate",
+      "Exactly equal to zero",
+      "Negative"
+    ],
+    ans: 0,
+    exp: "An investment is acceptable when its IRR exceeds the minimum hurdle rate or cost of borrowed capital."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You demonstrate complete mastery over Market-Led Extension, Agribusiness SCM, and Project Appraisal.";
+  else if (pct >= 70) assessment = "Good effort! Revise the contract farming models, FAROUT criteria, and discounted cash flow techniques.";
+  else assessment = "Requires thorough revision of Chapter 10. Re-read Market-Led Extension models and investment formulas before retaking.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>

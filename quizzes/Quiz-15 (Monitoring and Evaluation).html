@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASRB NET (Agricultural Extension) - Chapter 14 Mock Test</title>
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-light: #e8f0fe;
+    --success: #34a853;
+    --success-light: #e6f4ea;
+    --danger: #ea4335;
+    --danger-light: #fce8e6;
+    --text: #202124;
+    --subtext: #5f6368;
+    --border: #dadce0;
+    --bg: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+  .quiz-card { background: #fff; width: 100%; max-width: 680px; border-radius: 16px; border: 1px solid var(--border); padding: 22px; box-shadow: 0 4px 14px rgba(0,0,0,0.06); }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .progress-bar-bg { width: 100%; height: 6px; background: #eee; border-radius: 3px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s; }
+  .badges { display: flex; gap: 8px; font-weight: 600; font-size: 13px; }
+  .badge-wrong { background: var(--danger-light); color: var(--danger); padding: 3px 10px; border-radius: 20px; }
+  .badge-right { background: var(--success-light); color: var(--success); padding: 3px 10px; border-radius: 20px; }
+  .q-count { font-size: 14px; color: var(--subtext); font-weight: 600; }
+  .exam-tag { font-size: 11px; background: #eef2ff; color: #3730a3; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-bottom: 10px; text-transform: uppercase; }
+  .question-text { font-size: 16px; font-weight: 600; line-height: 1.5; margin-bottom: 16px; color: #1f1f1f; white-space: pre-line; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--text); cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: flex-start; gap: 10px; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { background: #f1f3f4; }
+  .option-btn.correct { border-color: var(--success); background: var(--success-light); color: #137333; font-weight: 600; }
+  .option-btn.wrong { border-color: var(--danger); background: var(--danger-light); color: #c5221f; }
+  .opt-label { font-weight: 700; min-width: 22px; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 14px; line-height: 1.45; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-light); color: #0d652d; border-left: 4px solid var(--success); }
+  .feedback.wrong { background: var(--danger-light); color: #b31412; border-left: 4px solid var(--danger); }
+  .nav-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #eee; }
+  .btn { padding: 10px 22px; border-radius: 24px; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+  .btn-prev { background: #f1f3f4; color: var(--subtext); }
+  .btn-next { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .result-screen { text-align: center; padding: 25px 10px; }
+  .result-score { font-size: 34px; font-weight: 800; color: var(--primary); margin: 14px 0; }
+</style>
+</head>
+<body>
+
+<div class="quiz-card">
+  <div id="quiz-ui">
+    <div class="header">
+      <div class="q-count" id="q-counter">Question 1/100</div>
+      <div class="badges">
+        <span class="badge-wrong" id="wrong-badge">&#10005; 0</span>
+        <span class="badge-right" id="right-badge">&#10003; 0</span>
+      </div>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-fill" id="p-bar"></div></div>
+    
+    <div class="exam-tag" id="q-tag">ASRB NET (Agricultural Extension)</div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options-list" id="opt-container"></div>
+    <div class="feedback" id="feedback-box"></div>
+
+    <div class="nav-footer">
+      <button class="btn btn-prev" id="btn-prev" onclick="prevQ()">Back</button>
+      <button class="btn btn-next" id="btn-next" onclick="nextQ()">Next</button>
+    </div>
+  </div>
+
+  <div id="result-ui" class="result-screen" style="display:none;">
+    <h2>Mock Test Completed!</h2>
+    <p style="color:var(--subtext); margin-top:6px;">Chapter 14: Monitoring & Evaluation - Impact Assessment Techniques</p>
+    <div class="result-score" id="final-score"></div>
+    <p id="score-msg" style="color:var(--subtext); margin-bottom:20px; line-height:1.5;"></p>
+    <button class="btn btn-next" onclick="location.reload()">Restart Test</button>
+  </div>
+</div>
+
+<script>
+const quizData = [
+  // Page 427
+  {
+    tag: "Monitoring Definition",
+    q: "The day-to-day, routine follow-up of project activities during implementation to measure ongoing progress, identify deviations, and verify schedules answers which primary question?",
+    opts: [
+      "What are we doing?",
+      "What have we achieved?",
+      "What long-term impact have we made?",
+      "Why did the project fail?"
+    ],
+    ans: 0,
+    exp: "Monitoring is a continuous operational follow-up answering the fundamental question: 'What are we doing?'[cite: 429]."
+  },
+  {
+    tag: "Evaluation Genesis",
+    q: "Formal program evaluation methodology was developed in which country and during which decade?",
+    opts: ["USA in the 1960s", "UK in the 1940s", "India in the 1950s", "Germany in the 1970s"],
+    ans: 0,
+    exp: "Formal evaluation evolved as an academic and policy discipline in the USA during the 1960s[cite: 429, 430]."
+  },
+  {
+    tag: "Evaluation Core Question",
+    q: "A selective, episodic exercise that systematically and objectively assesses progress towards and achievement of an outcome answers which question?",
+    opts: [
+      "What have we achieved and what impact have we made?",
+      "What are we doing on a daily basis?",
+      "Who is funding the operational inputs?",
+      "Which staff member is late today?"
+    ],
+    ans: 0,
+    exp: "Evaluation looks at accomplishment and net change, answering: 'What have we achieved and what impact have we made?'[cite: 429]."
+  },
+  {
+    tag: "Comparative Orientation",
+    q: "While Monitoring is subjective-oriented and relies on informal methods, Evaluation is fundamentally:",
+    opts: [
+      "Objective-oriented and follows formal appraisal methods",
+      "Purely intuitive and casual",
+      "Confined to personal opinions only",
+      "Subjective and non-scientific"
+    ],
+    ans: 0,
+    exp: "Evaluation is objective-oriented and utilizes formal, systematic research methodologies[cite: 429]."
+  },
+  {
+    tag: "Executing Agencies",
+    q: "Monitoring is typically conducted by the internal implementing agency, whereas Evaluation is generally conducted by:",
+    opts: [
+      "An independent outside agency",
+      "Only the field village workers",
+      "The input suppliers exclusively",
+      "The local village head alone"
+    ],
+    ans: 0,
+    exp: "Evaluation is generally executed by an external or independent entity to maintain unbiased objectivity[cite: 429]."
+  },
+  {
+    tag: "System Role: Symptomatic vs Diagnostic",
+    q: "Monitoring serves as an early warning system and is Symptomatic, whereas Evaluation is:",
+    opts: [
+      "Diagnostic and serves as a rectifying learning system",
+      "Prognostic with zero feedback",
+      "Symptomatic only",
+      "Purely punitive in nature"
+    ],
+    ans: 0,
+    exp: "Monitoring flags symptoms of operational deviation early, while evaluation provides an in-depth diagnostic analysis[cite: 429]."
+  },
+  {
+    tag: "Temporal Nature",
+    q: "While Monitoring is continuous (starts and ends with the programme), Evaluation is:",
+    opts: [
+      "A one-time episodic act conducted at a specific point in time",
+      "Carried out every morning at sunrise",
+      "Executed hourly during demonstrations",
+      "Never repeated once started"
+    ],
+    ans: 0,
+    exp: "Evaluation is an episodic intervention undertaken at milestone intervals, mid-term, or project completion[cite: 429]."
+  },
+  {
+    tag: "Stakeholder Involvement",
+    q: "In the monitoring process, top management and trainers are involved; who among the following is additionally involved in the evaluation process?",
+    opts: [
+      "The trainees / beneficiaries",
+      "Only the central finance minister",
+      "Commercial equipment vendors exclusively",
+      "No external participants"
+    ],
+    ans: 0,
+    exp: "Evaluation directly involves trainees and beneficiaries alongside trainers and leadership to judge worth and outcomes[cite: 429]."
+  },
+
+  // Page 428
+  {
+    tag: "M&E Hierarchy: Outputs",
+    q: "In the Results-Based M&E framework, tangible activities, services, or products directly delivered by a project are:",
+    opts: ["Outputs", "Inputs", "Outcomes", "Impacts"],
+    ans: 0,
+    exp: "Outputs are the immediate physical services or goods generated directly through project activities[cite: 430]."
+  },
+  {
+    tag: "M&E Hierarchy: Outcomes",
+    q: "Measurable changes in behaviors, adoptions, knowledge, or skills resulting from project activities represent Outcomes, which typically materialize within:",
+    opts: [
+      "2 to 3 years (short to medium term)",
+      "10 to 15 years",
+      "24 hours",
+      "Continuous daily intervals"
+    ],
+    ans: 0,
+    exp: "Outcomes represent behavioral changes and adoption gains occurring over a 2 to 3-year horizon[cite: 430]."
+  },
+  {
+    tag: "M&E Hierarchy: Impacts Timeline",
+    q: "Long-term, sustainable socio-economic and environmental changes attributable to an intervention are Impacts, which are measured after:",
+    opts: [
+      "3 to 5 years (long term)",
+      "1 month",
+      "Quarterly intervals",
+      "Before the first input is distributed"
+    ],
+    ans: 0,
+    exp: "Impact assessment measures lasting, macro-level changes after an intervention has matured (3 to 5 years)[cite: 430]."
+  },
+  {
+    tag: "Stage Question: Before Programme",
+    q: "Before an agricultural extension programme begins, Input evaluation and Need Assessment address which core question?",
+    opts: [
+      "To what extent is the need being met and what can be done to address it?",
+      "Is the project operating as planned?",
+      "Has poverty been eliminated completely?",
+      "Why did farmers reject the technology?"
+    ],
+    ans: 0,
+    exp: "Pre-project appraisals examine baseline deficits: 'To what extent is the need being met, and what can address it?'[cite: 430]."
+  },
+  {
+    tag: "Stage Question: Mature Programme",
+    q: "When an extension programme has reached maturity, Outcome and Impact evaluations primarily investigate:",
+    opts: [
+      "What predicted and unpredicted impacts has the programme had?",
+      "How many pencils were bought in week one?",
+      "Is the trainer speaking loudly enough?",
+      "What is the date of the next meeting?"
+    ],
+    ans: 0,
+    exp: "Mature program evaluations assess net outcomes, including intended and unintended consequences[cite: 430]."
+  },
+  {
+    tag: "Formative vs Summative: Nature",
+    q: "While Formative evaluation is Prospective (focusing on programme development and improvement), Summative evaluation is:",
+    opts: [
+      "Retrospective (producing descriptions of final outcomes, results, and accountability)",
+      "Speculative without data",
+      "Purely exploratory and informal",
+      "Conducted before planning begins"
+    ],
+    ans: 0,
+    exp: "Summative evaluation looks back retrospectively to verify results, accomplishments, and institutional accountability[cite: 430]."
+  },
+  {
+    tag: "Formative vs Summative: Reflection",
+    q: "While formative evaluation reflects upon feedback to guide immediate modifications, summative evaluation reflects upon:",
+    opts: [
+      "Evidence of regular achievements to document the goodness of implementation",
+      "Daily personal diaries of field workers",
+      "Unverified rumors",
+      "Draft syllabus sketches"
+    ],
+    ans: 0,
+    exp: "Summative evaluation documents verified achievements to demonstrate overall program worth and return[cite: 430]."
+  },
+
+  // Page 429
+  {
+    tag: "Formative Scope",
+    q: "Which evaluation activities are formally categorized under Formative Evaluation?",
+    opts: [
+      "Need assessment, Process/activities evaluation, and Implementation fidelity evaluation",
+      "Terminal impact analysis and secondary data archiving",
+      "Macroeconomic econometric regression",
+      "Post-project audits after 10 years"
+    ],
+    ans: 0,
+    exp: "Formative evaluation encompasses Need Assessment, Process evaluation, and Implementation fidelity checks[cite: 431]."
+  },
+  {
+    tag: "Process Evaluation Scope",
+    q: "An evaluation designed to measure effort, reach, participant exposure, and direct operational output during execution is a:",
+    opts: [
+      "Process or Activities Evaluation",
+      "Meta-analysis",
+      "Cost-Benefit Analysis",
+      "Ex-post Impact Study"
+    ],
+    ans: 0,
+    exp: "Process evaluation assesses how effectively activities are implemented and delivered to target clienteles[cite: 431]."
+  },
+  {
+    tag: "Implementation Evaluation",
+    q: "The primary purpose of Implementation Evaluation is to monitor:",
+    opts: [
+      "The fidelity of the programme, project, and technology delivery",
+      "Changes in national GDP",
+      "Global currency fluctuations",
+      "Retirement gratuities"
+    ],
+    ans: 0,
+    exp: "Implementation evaluation determines whether interventions are delivered as designed (treatment fidelity)[cite: 431]."
+  },
+  {
+    tag: "Summative Scope: Meta-Analysis",
+    q: "Under summative evaluation typologies, statistically integrating the quantitative outcome estimates from multiple independent studies to reach a summary conclusion is:",
+    opts: ["Meta-analysis", "Secondary analysis", "Formative review", "Process check"],
+    ans: 0,
+    exp: "Meta-analysis pools statistical effect sizes from distinct evaluation studies into an overarching synthesis[cite: 431]."
+  },
+  {
+    tag: "Four Steps in Evaluation Process",
+    q: "What is the correct sequential order of the four fundamental steps in the Evaluation Process?",
+    opts: [
+      "Defining the purpose -> Defining the issue -> Defining the model -> Defining the method",
+      "Defining the method -> Defining the model -> Defining the purpose -> Defining the issue",
+      "Defining the issue -> Defining the method -> Defining the purpose -> Defining the model",
+      "Defining the model -> Defining the issue -> Defining the method -> Defining the purpose"
+    ],
+    ans: 0,
+    exp: "The four steps are: 1. Purpose, 2. Issue, 3. Model, and 4. Method[cite: 431]."
+  },
+  {
+    tag: "Goal-Free Evaluation Model",
+    q: "Which effectiveness model measures the consequences of an intervention exclusively in terms of actual observed effects, completely ignoring stated goals?",
+    opts: [
+      "Goal-Free Evaluation (Michael Scriven)",
+      "Goal-Based Evaluation",
+      "Tylerian Objective Model",
+      "CIPP Model"
+    ],
+    ans: 0,
+    exp: "Scriven's Goal-Free model examines all actual effects without being constrained by stated objectives[cite: 431, 432]."
+  },
+  {
+    tag: "Goal-Based Evaluation Model",
+    q: "An evaluation model that measures whether the predetermined, stated goals or objectives of an extension programme were achieved is a:",
+    opts: ["Goal-Based / Goal-Bound Model", "Goal-Free Model", "Actor Model", "Unstructured Model"],
+    ans: 0,
+    exp: "Goal-based evaluation directly benchmarks observed results against stated targets[cite: 431]."
+  },
+  {
+    tag: "Cost Allocation Concept",
+    q: "In economic evaluation models, structuring budgeting and accounting records to determine the unit cost per unit of service delivered is:",
+    opts: ["Cost Allocation", "Cost-Benefit Analysis", "Cost-Effectiveness Analysis", "Meta-analysis"],
+    ans: 0,
+    exp: "Cost allocation determines the financial unit cost of delivering specific project outputs[cite: 431]."
+  },
+
+  // Page 430
+  {
+    tag: "Cost-Benefit vs Cost-Effectiveness",
+    q: "Which statement accurately distinguishes Cost-Benefit Analysis (CBA) from Cost-Effectiveness Analysis (CEA)?",
+    opts: [
+      "CBA considers only one programme at a time using monetary units; CEA compares different programmes using non-monetary outcome units",
+      "CBA compares ten programmes; CEA considers only one",
+      "CBA evaluates qualitative feelings; CEA calculates monetary profit",
+      "They are identical terms with no technical distinction"
+    ],
+    ans: 0,
+    exp: "CBA quantifies costs and benefits in money for a single project; CEA compares multiple programs using standardized non-monetary outcomes[cite: 432]."
+  },
+  {
+    tag: "Professional / Actor Model",
+    q: "An evaluation model grounded in the participants' or clients' own criteria and values is termed the:",
+    opts: [
+      "Professional / Actor Model (Client-oriented / Stakeholder-oriented)",
+      "Authoritarian Model",
+      "Bureaucratic Model",
+      "Strict Econometric Model"
+    ],
+    ans: 0,
+    exp: "Actor models evaluate programs from the subjective perspectives and priorities of the participants themselves[cite: 432]."
+  },
+  {
+    tag: "CIPP Model Components",
+    q: "Daniel Stufflebeam's comprehensive CIPP Evaluation Model stands for which four evaluation dimensions?",
+    opts: [
+      "Context, Input, Process, Product",
+      "Content, Instruction, Practice, Performance",
+      "Control, Inspection, Planning, Progress",
+      "Cost, Implementation, People, Policy"
+    ],
+    ans: 0,
+    exp: "CIPP represents Context, Input, Process, and Product evaluation[cite: 432]."
+  },
+  {
+    tag: "CIPP: Context Evaluation",
+    q: "In the CIPP model, assessing the baseline environment, diagnosing problems, identifying unmet needs, and recognizing opportunities is the role of:",
+    opts: ["Context Evaluation", "Input Evaluation", "Process Evaluation", "Product Evaluation"],
+    ans: 0,
+    exp: "Context evaluation diagnoses institutional needs, operational problems, and goal clarity[cite: 432]."
+  },
+  {
+    tag: "CIPP: Input Evaluation",
+    q: "In the CIPP model, assessing competing strategies, working plans, staffing capabilities, and resource budgets falls under:",
+    opts: ["Input Evaluation", "Context Evaluation", "Process Evaluation", "Product Evaluation"],
+    ans: 0,
+    exp: "Input evaluation assesses procedural designs, resources, and alternative strategies for implementation[cite: 432]."
+  },
+  {
+    tag: "CIPP: Process Evaluation",
+    q: "In the CIPP model, monitoring ongoing activities, documenting operational events, and providing continuous feedback to guide execution is:",
+    opts: ["Process Evaluation", "Product Evaluation", "Context Evaluation", "Input Evaluation"],
+    ans: 0,
+    exp: "Process evaluation tracks day-to-day operations and provides feedback on procedural execution[cite: 432]."
+  },
+  {
+    tag: "CIPP: Product Evaluation",
+    q: "In the CIPP model, measuring both short-term outcomes and long-term intended and unintended impacts is the task of:",
+    opts: ["Product Evaluation", "Input Evaluation", "Process Evaluation", "Context Evaluation"],
+    ans: 0,
+    exp: "Product evaluation assesses the extent to which goals were met, capturing intended and unintended results[cite: 432]."
+  },
+  {
+    tag: "CIPP Concentric Structure",
+    q: "In the structural diagram of Stufflebeam's CIPP model, what is placed in the center of the three concentric circles?",
+    opts: ["Core Values", "Four Evaluation Foci", "Statistical Methods", "Budget Accounts"],
+    ans: 0,
+    exp: "The CIPP model places Core Values at the center, surrounded by the evaluation foci and evaluation types[cite: 432]."
+  },
+  {
+    tag: "Kirkpatrick/Phillips Model Tiers",
+    q: "The Kirkpatrick training evaluation model was extended by Jack Phillips to include how many total levels?",
+    opts: ["5 levels (RLBR + ROI)", "4 levels", "7 levels", "3 levels"],
+    ans: 0,
+    exp: "Phillips added a fifth level—Return on Investment (ROI)—to Kirkpatrick's four-level model[cite: 432]."
+  },
+
+  // Page 431
+  {
+    tag: "Phillips Level 5: ROI Formula",
+    q: "In Jack Phillips' evaluation model, what is the mathematical formula used to calculate Return on Investment (ROI)?",
+    opts: [
+      "ROI = [(Total Programme Benefits - Total Programme Costs) / Total Programme Costs] x 100",
+      "ROI = (Total Programme Costs / Total Programme Benefits) x 100",
+      "ROI = Total Benefits - Total Costs",
+      "ROI = (Gross Revenue / Trainee Count) x 100"
+    ],
+    ans: 0,
+    exp: "ROI (%) is calculated as net financial benefits divided by total costs, multiplied by 100[cite: 433]."
+  },
+  {
+    tag: "Logic Model Pioneer",
+    q: "The Logic Model approach, using graphical systems to depict the path linking inputs to long-term outcomes, was articulated by:",
+    opts: ["P. F. McCawley", "Donald Kirkpatrick", "Daniel Stufflebeam", "Claude Bennett"],
+    ans: 0,
+    exp: "P. F. McCawley popularized logic modeling for extension program planning and evaluation[cite: 433]."
+  },
+  {
+    tag: "Logic Model Sequence",
+    q: "What is the standard continuum of components in an extension Logic Model?",
+    opts: [
+      "Inputs -> Activities -> Outputs -> Short-term -> Intermediate -> Long-term Outcomes",
+      "Outputs -> Inputs -> Outcomes -> Activities",
+      "Impact -> Output -> Input -> Activity",
+      "Activities -> Resources -> Impact -> Inputs"
+    ],
+    ans: 0,
+    exp: "Logic models follow the linear chain: Inputs, Activities, Outputs, and sequential Outcomes[cite: 433]."
+  },
+  {
+    tag: "Bennett's Hierarchy Level Count",
+    q: "Claude Bennett's Hierarchy of Evaluation for agricultural extension links program means to ends through how many levels?",
+    opts: ["7 categories", "4 categories", "5 categories", "10 categories"],
+    ans: 0,
+    exp: "Bennett's framework organizes extension evaluation into seven hierarchical levels[cite: 433, 441]."
+  },
+  {
+    tag: "Bennett's Critical Middle Step",
+    q: "In Bennett's 7-tier evaluation hierarchy, which level represents the pivotal educational outcome 'Change in KASA'?",
+    opts: ["Level 5", "Level 1", "Level 3", "Level 7"],
+    ans: 0,
+    exp: "Level 5 in Bennett's hierarchy captures changes in Knowledge, Attitudes, Skills, and Aspirations[cite: 433, 441]."
+  },
+  {
+    tag: "Bennett Level 6 vs Level 7",
+    q: "In Bennett's hierarchy, while Level 6 measures 'Changes in Practices' (behavioral adoption), Level 7 measures:",
+    opts: [
+      "End Results (improved social, economic, and environmental conditions)",
+      "Reactions of farmers",
+      "Number of leaflets distributed",
+      "Classroom attendance"
+    ],
+    ans: 0,
+    exp: "Level 7 represents the ultimate End Results (broad socio-economic and environmental impacts)[cite: 433, 441]."
+  },
+  {
+    tag: "Qualitative Data Gathering Triad",
+    q: "Qualitative evaluation methodologies rely fundamentally on which three primary data collection techniques?",
+    opts: [
+      "Participant observation, personal in-depth interviews, and document/artifact analysis",
+      "Random telephone surveys, postal mailers, and multiple-choice forms",
+      "Chemical titration, blood sampling, and soil tests",
+      "Satellite GPS tracking exclusively"
+    ],
+    ans: 0,
+    exp: "Qualitative inquiry relies on participant observation, in-depth interviews, and document/artifact review[cite: 433, 434]."
+  },
+
+  // Page 432
+  {
+    tag: "Unstructured Interview Nature",
+    q: "An interview where neither the specific questions nor the response categories are predetermined in advance is an:",
+    opts: [
+      "Unstructured / Informal conversational interview",
+      "Structured survey",
+      "Postal questionnaire",
+      "Closed-option poll"
+    ],
+    ans: 0,
+    exp: "Unstructured interviews proceed conversationally without fixed questions or pre-coded answer categories[cite: 434]."
+  },
+  {
+    tag: "Semi-Structured Interview",
+    q: "An evaluation interview where the evaluator uses a set of open-ended questions but retains freedom to probe emergent themes is a:",
+    opts: [
+      "Semi-structured interview",
+      "Strict census schedule",
+      "Binary questionnaire",
+      "Psychometric test"
+    ],
+    ans: 0,
+    exp: "Semi-structured interviews use open-ended prompts while allowing the interviewer to probe deeper[cite: 434]."
+  },
+  {
+    tag: "Analytic Induction",
+    q: "The qualitative research strategy of systematically searching for similarities across multiple social occurrences to develop abstract concepts is:",
+    opts: ["Analytic Induction", "Deductive Proof", "Hypothetico-Deduction", "Factor Loading"],
+    ans: 0,
+    exp: "Analytic induction iteratively analyzes cases to formulate and refine qualitative concepts[cite: 434]."
+  },
+  {
+    tag: "Participant Observation",
+    q: "Gaining intimate familiarity with an agricultural community and its cultural practices through prolonged immersion in their natural setting is:",
+    opts: ["Participant Observation", "Controlled Lab Experiment", "Desk Survey", "Exit Poll"],
+    ans: 0,
+    exp: "Participant observation involves immersive, first-hand participation in the community's daily life[cite: 434]."
+  },
+  {
+    tag: "Ethnography Defined",
+    q: "A research approach emphasizing on-the-scene learning, longitudinal immersion, genealogy tracing, and in-depth contextual observation is:",
+    opts: ["Ethnography", "Econometric modeling", "Laboratory trial", "Content analysis"],
+    ans: 0,
+    exp: "Ethnography provides deep, holistic descriptions of a community's culture and practices[cite: 434]."
+  },
+  {
+    tag: "Focus Group Questions",
+    q: "In an evaluative Focus Group Discussion (FGD), questions are methodologically structured across which three categories?",
+    opts: [
+      "Introductory questions, Engagement questions, and Exit questions",
+      "Multiple-choice, True/False, and Fill-in-the-blanks",
+      "Cost questions, Wage questions, and Tax questions",
+      "Pre-test, Mid-test, and Final exam"
+    ],
+    ans: 0,
+    exp: "Focus groups progress from Introductory to Engagement and concluding Exit questions[cite: 434]."
+  },
+  {
+    tag: "Quantitative Evaluation Methods",
+    q: "Which of the following methods is classified as a Quantitative evaluation method?",
+    opts: [
+      "Statistical survey using structured interview schedules or questionnaires",
+      "Unstructured participant immersion",
+      "Ethnographic storytelling",
+      "Open conversational dialogue"
+    ],
+    ans: 0,
+    exp: "Statistical surveys with standardized instruments are quantitative evaluation tools[cite: 434]."
+  },
+  {
+    tag: "LFA Planning Matrix",
+    q: "The Logical Framework Approach (LFA) summarizes a project's logic into a matrix layout that is typically:",
+    opts: ["4 x 4 or 4 x 5 matrix", "2 x 2 matrix", "10 x 10 matrix", "Single row table"],
+    ans: 0,
+    exp: "A standard Logical Framework matrix is structured as a $4\times4$ or $4\times5$ grid[cite: 435]."
+  },
+
+  // Page 433
+  {
+    tag: "LFA Matrix Columns",
+    q: "In a standard LFA matrix, what is displayed across the four sequential columns from left to right?",
+    opts: [
+      "1. Hierarchy of Objectives, 2. Indicators, 3. Means of Verification, 4. Assumptions",
+      "1. Budget, 2. Staff, 3. Vehicles, 4. Buildings",
+      "1. Problem, 2. Solution, 3. Cause, 4. Effect",
+      "1. Title, 2. Date, 3. Author, 4. Publisher"
+    ],
+    ans: 0,
+    exp: "Columns specify the Objectives hierarchy, Objectively Verifiable Indicators, Means of Verification, and Assumptions[cite: 435]."
+  },
+  {
+    tag: "LFA Column 4: Assumptions",
+    q: "In the Logical Framework matrix, the fourth (final) column is reserved for specifying:",
+    opts: [
+      "External risks and assumptions that must hold true for success",
+      "The salaries of foreign consultants",
+      "The exact purchase price of tractors",
+      "The bank account numbers"
+    ],
+    ans: 0,
+    exp: "The fourth column outlines external assumptions and risks outside direct project control[cite: 435]."
+  },
+  {
+    tag: "7 Steps of LFA",
+    q: "What is the correct sequential order of the 7 analytical steps in the Logical Framework Approach?",
+    opts: [
+      "Stakeholder Analysis -> Problem Analysis -> Solution Analysis -> Strategy Analysis -> Logframe Matrix -> Activity Scheduling -> Resource Scheduling",
+      "Activity Scheduling -> Resource Scheduling -> Problem Analysis -> Solution Analysis -> Logframe",
+      "Logframe Matrix -> Strategy Analysis -> Problem Analysis -> Stakeholder Analysis",
+      "Problem Analysis -> Budget -> Logframe -> Stakeholder Analysis -> Report"
+    ],
+    ans: 0,
+    exp: "LFA analytical stages move from Stakeholder and Problem analysis through Strategy selection, Matrix drafting, and Scheduling[cite: 435]."
+  },
+  {
+    tag: "Impact Evaluation Definition",
+    q: "An evaluation conducted to establish whether observed changes in beneficiary welfare can be causally attributed to a specific project is an:",
+    opts: ["Impact Evaluation", "Process Tracking Check", "Financial Audit", "Input Inspection"],
+    ans: 0,
+    exp: "Impact evaluation determines causal attribution linking interventions directly to welfare changes[cite: 435]."
+  },
+  {
+    tag: "Deshler's Impact Approaches (1997)",
+    q: "According to Deshler (1997), which impact evaluation model relies heavily on qualitative expert judgment from interviews and records?",
+    opts: ["Expert Model", "Experimental Model", "Econometric Model", "Bio-economic Model"],
+    ans: 0,
+    exp: "The Expert Model relies on professional review and subjective qualitative appraisal[cite: 435]."
+  },
+  {
+    tag: "Deshler: Management Decision Model",
+    q: "The impact evaluation model designed to supply practical decision-making information across project phases is the:",
+    opts: ["Management Decision Model", "Goal-Free Model", "Experimental Model", "Participant Model"],
+    ans: 0,
+    exp: "Management Decision models tailor evaluation outputs to support administrative and operational choices[cite: 435]."
+  },
+  {
+    tag: "Deshler: Experimental Model",
+    q: "In Deshler's typology, the model that isolates intervention effects from external life events using control groups is the:",
+    opts: ["Experimental Model", "Expert Model", "Goal-Free Model", "Participatory Model"],
+    ans: 0,
+    exp: "Experimental impact models isolate program effects from external influences using comparison groups[cite: 435]."
+  },
+
+  // Page 434
+  {
+    tag: "Bennett's Three Levels of Impact",
+    q: "Mapping Bennett's hierarchy to impact evaluation, what represents the First, Second, and Third levels of impact respectively?",
+    opts: [
+      "1st: Change in KASA; 2nd: Change in practices; 3rd: End results (improved social, economic, environmental conditions)",
+      "1st: Buying seeds; 2nd: Plowing fields; 3rd: Harvesting grains",
+      "1st: Cash expenditure; 2nd: Attending meetings; 3rd: Reading leaflets",
+      "1st: Inputs; 2nd: Activities; 3rd: Reactions"
+    ],
+    ans: 0,
+    exp: "Bennett's impact tiers progress from short-term KASA gains to mid-term practice adoption and long-term socio-economic conditions[cite: 436]."
+  },
+  {
+    tag: "Research Designs (Campbell & Stanley)",
+    q: "Donald Campbell and Julian Stanley classified research designs for evaluation into which four categories?",
+    opts: [
+      "Pre-experimental, Experimental, Quasi-experimental, and Ex-post facto",
+      "Qualitative, Quantitative, Mixed, and Historical",
+      "Basic, Applied, Strategic, and Adaptive",
+      "Micro, Meso, Macro, and Global"
+    ],
+    ans: 0,
+    exp: "Campbell and Stanley outlined Pre-experimental, True Experimental, Quasi-experimental, and Ex-post facto designs[cite: 436]."
+  },
+  {
+    tag: "Pre-Experimental Designs",
+    q: "Which of the following designs is classified as a 'Pre-Experimental Design' lacking true experimental control?",
+    opts: [
+      "One-shot case study, One-group pretest-posttest, and Static group comparison",
+      "Pretest-posttest control group design with randomization",
+      "Solomon four-group design",
+      "Difference-in-differences design"
+    ],
+    ans: 0,
+    exp: "One-shot case studies, single-group pre/post tests, and static comparisons lack randomized controls and are pre-experimental[cite: 436]."
+  },
+  {
+    tag: "True Experimental Designs",
+    q: "True experimental designs are uniquely characterized by which methodological feature?",
+    opts: [
+      "Random assignment of subjects to treatment and control groups",
+      "Total absence of control groups",
+      "Relying solely on informal interviews",
+      "Excluding baseline pre-tests entirely"
+    ],
+    ans: 0,
+    exp: "True experiments require randomized allocation to isolate treatment effects from selection bias[cite: 436, 438]."
+  },
+  {
+    tag: "Impact Assessment Budget Rule",
+    q: "In international extension practice, the total expenditure incurred on Impact Assessment should NOT exceed what share of the project budget?",
+    opts: ["5% of the total project cost", "25%", "50%", "0.01%"],
+    ans: 0,
+    exp: "Impact assessment costs should remain below 5% of overall project expenditure[cite: 436]."
+  },
+  {
+    tag: "Impact Assessment Core Inquiries",
+    q: "Impact Assessment answers key questions regarding: What has changed, For whom, How vital the change was, and:",
+    opts: [
+      "How long the change will last and in what ways project actions contributed to it",
+      "Who purchased the company cars",
+      "What is the salary of the funding agency director",
+      "Which newspaper printed the tender notice"
+    ],
+    ans: 0,
+    exp: "Impact evaluations examine sustainability, attribution, and benefit distribution across groups[cite: 436]."
+  },
+
+  // Page 435
+  {
+    tag: "Causal Relationship in IA",
+    q: "Impact assessment differs from simple reporting because it attempts to empirically establish a:",
+    opts: [
+      "Causal relationship between inputs/interventions and observed changes in magnitude or scale",
+      "Subjective friendship with farmers",
+      "Political alliance with local leaders",
+      "Financial loan recovery plan"
+    ],
+    ans: 0,
+    exp: "Impact assessments isolate project contributions from confounding variables to demonstrate causality[cite: 436]."
+  },
+  {
+    tag: "Impact Types",
+    q: "In impact evaluations, interventions can produce impacts that are:",
+    opts: [
+      "Positive or negative, direct or indirect, intended or unintended",
+      "Exclusively positive without any negative effects",
+      "Always short-term and never lasting",
+      "Confined solely to chemical soil changes"
+    ],
+    ans: 0,
+    exp: "Interventions yield multifaceted impacts across positive/negative, direct/indirect, and intended/unintended dimensions[cite: 437]."
+  },
+  {
+    tag: "Tangible vs Intangible Indicators",
+    q: "While changes in yield, cultivated area, and farm income are Tangible indicators, Intangible impact indicators include:",
+    opts: [
+      "Changes in knowledge, skills, attitude, and empowerment",
+      "Number of bags of wheat harvested",
+      "Kilograms of milk weighed",
+      "Cash deposited in bank accounts"
+    ],
+    ans: 0,
+    exp: "Cognitive, attitudinal, and capacity gains represent intangible social impact indicators[cite: 437]."
+  },
+  {
+    tag: "Core Focus Comparison",
+    q: "While Monitoring focuses on ongoing inputs and outputs, and Evaluation examines performance against objectives, Impact Evaluation focuses on:",
+    opts: [
+      "Changes in the affected population: What has changed, for whom, and how significant is it?",
+      "Daily staff attendance records",
+      "Weekly vehicle logbooks",
+      "Stationery purchase receipts"
+    ],
+    ans: 0,
+    exp: "Impact evaluation centers on real-world changes experienced by beneficiary populations[cite: 437]."
+  },
+  {
+    tag: "Comparison Methods for IA",
+    q: "What is considered the most comprehensive counterfactual comparison method in agricultural impact evaluation?",
+    opts: [
+      "Comparison of 'With and Without' combined with 'Before and After' (Double Difference)",
+      "Before and after alone without a control group",
+      "With and without alone at a single point in time",
+      "Informal roadside observations"
+    ],
+    ans: 0,
+    exp: "Combining before/after and with/without comparisons controls for both baseline differences and concurrent trends[cite: 437]."
+  },
+
+  // Page 436
+  {
+    tag: "Ex-Ante Impact Assessment",
+    q: "An impact assessment conducted BEFORE the approval or implementation of an intervention to forecast potential impacts and prioritize research options is:",
+    opts: [
+      "Ex-ante Impact Assessment",
+      "Ex-post Assessment",
+      "Concurrent Evaluation",
+      "Terminal Evaluation"
+    ],
+    ans: 0,
+    exp: "Ex-ante assessments model prospective benefits to guide project approval and resource allocation[cite: 438]."
+  },
+  {
+    tag: "Ex-Ante Example",
+    q: "Forecasting the economic adoption rates and environmental impacts of introducing a Genetically Modified crop prior to its commercial release is an example of:",
+    opts: ["Ex-ante assessment", "Ex-post evaluation", "Summative review", "Retrospective audit"],
+    ans: 0,
+    exp: "Predicting future adoption and welfare gains prior to commercialization is an ex-ante evaluation[cite: 438]."
+  },
+  {
+    tag: "Ex-Post Assessment Role",
+    q: "An Ex-post Impact Assessment is conducted after project completion primarily to:",
+    opts: [
+      "Identify actual realized impacts, validate past funding investments, and extract lessons for future interventions",
+      "Halt the project before spending begins",
+      "Draft initial project objectives",
+      "Design baseline survey questions"
+    ],
+    ans: 0,
+    exp: "Ex-post assessments evaluate realized impacts to validate investments and inform future design[cite: 438]."
+  },
+  {
+    tag: "Mixed-Methods Approach",
+    q: "Which impact assessment approach combines quantitative statistical data with qualitative contextual narratives to provide a comprehensive analysis?",
+    opts: ["Mixed-Methods Approach", "Pure Econometric Approach", "Informal Conversational Approach", "Desk Literature Review"],
+    ans: 0,
+    exp: "Mixed-methods evaluations integrate quantitative indicators with qualitative socio-cultural insights[cite: 438]."
+  },
+  {
+    tag: "Propensity Score Matching (PSM)",
+    q: "Propensity Score Matching (PSM) is a quasi-experimental impact evaluation technique that constructs an artificial control group by:",
+    opts: [
+      "Matching treated units with non-treated units possessing similar observed characteristics based on predicted probability of participation",
+      "Flipping a coin in the field to assign treatments",
+      "Selecting only the wealthiest households in the village",
+      "Comparing treated farmers with farmers living in another country"
+    ],
+    ans: 0,
+    exp: "PSM pairs participants with comparable non-participants using propensity scores based on observable baseline traits[cite: 438]."
+  },
+  {
+    tag: "Difference-in-Differences (DID) Method",
+    q: "The Difference-in-Differences (DID or Double Difference) quasi-experimental method estimates net project impact by:",
+    opts: [
+      "Comparing the change in outcome over time in the treatment group against the change in outcome over time in the control group",
+      "Subtracting costs from revenues in year one",
+      "Dividing output by input",
+      "Taking an average of two questionnaires"
+    ],
+    ans: 0,
+    exp: "DID models project impact by subtracting the baseline-to-endline change in the control group from that of the treated group[cite: 438]."
+  },
+  {
+    tag: "DID Baseline Survey Requirement",
+    q: "To successfully operationalize a Difference-in-Differences (DID) evaluation, the evaluator must administer:",
+    opts: [
+      "A baseline survey prior to intervention across both beneficiary (treatment) and non-beneficiary (control) cohorts",
+      "A post-test survey only to beneficiaries",
+      "An informal questionnaire after three years to friends",
+      "Zero surveys"
+    ],
+    ans: 0,
+    exp: "DID requires baseline and endline data across both treated and control cohorts[cite: 439]."
+  },
+
+  // Page 437
+  {
+    tag: "Regression Discontinuity Design (RDD)",
+    q: "The Regression Discontinuity Design (RDD) is a quasi-experimental evaluation technique applied when program eligibility is determined by a:",
+    opts: [
+      "Discrete numerical cutoff threshold on a continuous assignment variable",
+      "Completely randomized lottery",
+      "Random selection of village names",
+      "First-come, first-served registration"
+    ],
+    ans: 0,
+    exp: "RDD exploits sharp or fuzzy eligibility cutoffs (e.g., landholding limits, poverty scores) to evaluate treatment effects[cite: 439]."
+  },
+  {
+    tag: "RDD: Sharp vs Fuzzy",
+    q: "While the Sharp RDD assigns treatment deterministically based on the cutoff, the Fuzzy RDD is applied when:",
+    opts: [
+      "Eligibility cutoff changes participation probability non-deterministically due to imperfect compliance",
+      "Data is collected on cloudy days",
+      "All eligible farmers reject the program",
+      "There are no numbers available"
+    ],
+    ans: 0,
+    exp: "Fuzzy RDD accounts for imperfect compliance where crossing a cutoff increases treatment probability rather than guaranteeing it[cite: 439]."
+  },
+  {
+    tag: "Pre-Test/Post-Test without Control",
+    q: "What is the primary methodological limitation of a single-group Pre-test/Post-test evaluation design that lacks a comparison group?",
+    opts: [
+      "Observed changes cannot be causally attributed to the intervention alone due to confounding secular trends",
+      "It requires too many computer algorithms",
+      "It is too expensive to administer",
+      "It requires thousands of investigators"
+    ],
+    ans: 0,
+    exp: "Without a counterfactual control group, single-group designs cannot isolate project effects from external historical trends[cite: 439]."
+  },
+  {
+    tag: "Time-Series Designs",
+    q: "A non-experimental evaluation design that collects multiple observations over time before and after an intervention to assess underlying trends is a:",
+    opts: ["Time-Series Design", "One-Shot Case Study", "Cross-Sectional Poll", "Static Group Comparison"],
+    ans: 0,
+    exp: "Time-series designs track multiple data points before and after an intervention to evaluate trend shifts[cite: 439]."
+  },
+  {
+    tag: "Panel Longitudinal Design",
+    q: "A special type of longitudinal evaluation design where evaluators track and collect repeated measures from the EXACT same individuals over time is a:",
+    opts: ["Panel Design", "Cross-sectional survey", "Static comparison", "Post-test only design"],
+    ans: 0,
+    exp: "Panel studies follow the same cohort of respondents across multiple survey rounds over time[cite: 439]."
+  },
+  {
+    tag: "WK Kellogg Logic Model Illustration",
+    q: "In the WK Kellogg Foundation Logic Model framework, what constitutes the 'Planned Work' segment?",
+    opts: [
+      "Inputs and Activities",
+      "Outputs and Impacts",
+      "Outcomes and End results",
+      "Annual Financial Ledgers"
+    ],
+    ans: 0,
+    exp: "The Kellogg Foundation groups Inputs and Activities under 'Planned Work', and Outputs, Outcomes, and Impacts under 'Intended Results'[cite: 439, 440]."
+  },
+  {
+    tag: "Kellogg Model: Intended Results",
+    q: "In the WK Kellogg Logic Model continuum, the 'Intended Results' sequence consists of:",
+    opts: [
+      "Outputs -> Outcomes -> Impacts",
+      "Inputs -> Budgets -> Equipment",
+      "Staff -> Vehicles -> Computers",
+      "Policies -> Directives -> Memos"
+    ],
+    ans: 0,
+    exp: "Outputs, Outcomes, and Impacts represent the Intended Results in the Kellogg logic model[cite: 439, 440]."
+  },
+
+  // Page 438
+  {
+    tag: "Input to Impact Continuum: Seed & Implements",
+    q: "In an agricultural extension project, providing high-yielding seed varieties, nursery packages, and farm machinery represents:",
+    opts: ["Inputs", "Outcomes", "Impacts", "End Results"],
+    ans: 0,
+    exp: "Seeds, cropping patterns, and farm implements are resources supplied as project Inputs[cite: 441]."
+  },
+  {
+    tag: "Input to Impact Continuum: Demonstrations",
+    q: "Conducting field method demonstrations, organizing farmer training camps, and holding field days represent:",
+    opts: ["Activities", "Inputs", "Outcomes", "Impacts"],
+    ans: 0,
+    exp: "Conducting demonstrations and training sessions represents project Activities[cite: 441]."
+  },
+  {
+    tag: "Input to Impact Continuum: Increased Yield",
+    q: "Measurable direct production gains, such as increased crop yield per hectare or disease resistance observed at harvest, represent:",
+    opts: ["Outputs", "Inputs", "Impacts", "Activities"],
+    ans: 0,
+    exp: "Immediate harvest gains and disease resistance represent project Outputs[cite: 441]."
+  },
+  {
+    tag: "Input to Impact Continuum: Reduced Migration",
+    q: "Measurable shifts in farmer behavior such as adoption of improved soil conservation, higher net income, and reduced rural out-migration represent:",
+    opts: ["Outcomes", "Inputs", "Activities", "Outputs"],
+    ans: 0,
+    exp: "Improved farm management and reduced out-migration are medium-term Outcomes[cite: 441]."
+  },
+  {
+    tag: "Input to Impact Continuum: Poverty Reduction",
+    q: "Long-term societal changes such as sustainable rural livelihoods, nutritional security, and macro-level poverty reduction represent:",
+    opts: ["Impacts", "Outputs", "Activities", "Inputs"],
+    ans: 0,
+    exp: "Poverty reduction and sustainable livelihoods represent high-level project Impacts[cite: 441]."
+  },
+  {
+    tag: "Bennett's Hierarchy: Level 1",
+    q: "At the foundation of Claude Bennett's 7-tier evaluation pyramid, Level 1 measures:",
+    opts: [
+      "Inputs (resources dedicated to the programme, such as staff, time, and budget)",
+      "Reactions of participants",
+      "KASA change",
+      "End Results"
+    ],
+    ans: 0,
+    exp: "Level 1 in Bennett's hierarchy tracks allocated Inputs (time, funds, personnel)[cite: 441]."
+  },
+  {
+    tag: "Bennett's Hierarchy: Level 2",
+    q: "In Bennett's hierarchy of extension evaluation, Level 2 measures:",
+    opts: [
+      "Activities (specific activities undertaken, such as meetings, field days, and demos)",
+      "Changes in farm practice",
+      "Macroeconomic impact",
+      "Staff salaries"
+    ],
+    ans: 0,
+    exp: "Level 2 documents program Activities conducted by the extension agency[cite: 441]."
+  },
+  {
+    tag: "Bennett's Hierarchy: Level 3",
+    q: "In Bennett's framework, documenting who participated, attendance demographics, and total farmer numbers represents:",
+    opts: ["Level 3: Participation", "Level 1: Inputs", "Level 5: KASA", "Level 6: Practice Change"],
+    ans: 0,
+    exp: "Level 3 analyzes Participation (reach, demographics, and clientele numbers)[cite: 441]."
+  },
+  {
+    tag: "Bennett's Hierarchy: Level 4",
+    q: "Evaluating whether participants were satisfied, interested, and engaged by an extension training course falls under Bennett's:",
+    opts: ["Level 4: Reactions", "Level 2: Activities", "Level 6: Practice Change", "Level 7: End Results"],
+    ans: 0,
+    exp: "Level 4 assesses participant interest and immediate Reactions to the intervention[cite: 441]."
+  },
+  {
+    tag: "Bennett's Hierarchy: Level 6",
+    q: "In Bennett's hierarchy, actual behavioral adoption, such as a farmer switching from broadcasting to line sowing, represents:",
+    opts: [
+      "Level 6: Practice Change",
+      "Level 5: KASA",
+      "Level 4: Reactions",
+      "Level 1: Inputs"
+    ],
+    ans: 0,
+    exp: "Level 6 captures behavioral change in workplace or farm practices[cite: 441]."
+  },
+  {
+    tag: "Kirkpatrick Level 1: Reaction",
+    q: "In Donald Kirkpatrick's training evaluation model, Level 1 investigates which core question?",
+    opts: [
+      "How did participants react to the training, and what did they feel about it?",
+      "Did the business increase net profits by 50%?",
+      "What is the mathematical equation of the crop?",
+      "Did participants change their farm practices a year later?"
+    ],
+    ans: 0,
+    exp: "Kirkpatrick Level 1 captures trainee reactions, satisfaction, and engagement[cite: 441]."
+  },
+  {
+    tag: "Kirkpatrick Level 2: Learning",
+    q: "In Kirkpatrick's model, evaluating the increase in knowledge, skills, and understanding acquired by trainees during the course is:",
+    opts: ["Level 2: Learning", "Level 1: Reaction", "Level 3: Behavior", "Level 4: Results"],
+    ans: 0,
+    exp: "Level 2 assesses cognitive comprehension and skill acquisition during training[cite: 441]."
+  },
+  {
+    tag: "Kirkpatrick Level 3: Behavior",
+    q: "Evaluating whether trainees transferred learning and applied new skills back in their work environment represents Kirkpatrick's:",
+    opts: ["Level 3: Behavior (Transfer)", "Level 1: Reaction", "Level 2: Learning", "Level 4: Results"],
+    ans: 0,
+    exp: "Level 3 evaluates workplace behavior and on-the-job implementation of training[cite: 441]."
+  },
+  {
+    tag: "Kirkpatrick Level 4: Results",
+    q: "In Kirkpatrick's model, analyzing the organizational and environmental benefits resulting from trainee performance represents:",
+    opts: ["Level 4: Results", "Level 1: Reaction", "Level 2: Learning", "Level 3: Behavior"],
+    ans: 0,
+    exp: "Level 4 measures organizational impacts, productivity gains, and broader performance results[cite: 441]."
+  },
+
+  // Page 439
+  {
+    tag: "Kirkpatrick Evaluation Progression",
+    q: "Donald Kirkpatrick emphasized that training evaluation should always begin at:",
+    opts: [
+      "Level 1 (Reaction) and proceed sequentially to subsequent levels as budget and time permit",
+      "Level 4 directly, ignoring trainee reactions",
+      "Level 3 exclusively",
+      "Level 2 without evaluating reaction"
+    ],
+    ans: 0,
+    exp: "Kirkpatrick recommended starting at Level 1 and expanding into higher tiers as resources allow[cite: 442]."
+  },
+  {
+    tag: "Analytical Approaches: Economic Surplus",
+    q: "Which analytical approach estimates the economic returns to agricultural research by calculating changes in consumer and producer surplus?",
+    opts: [
+      "Economic Surplus Approach",
+      "Bio-economic Modeling",
+      "Focus Group Appraisal",
+      "Analytical Induction"
+    ],
+    ans: 0,
+    exp: "The Economic Surplus approach models welfare gains by estimating shifts in consumer and producer surplus curves[cite: 442]."
+  },
+  {
+    tag: "Bio-Economic Modeling",
+    q: "An impact assessment methodology integrating biological crop growth simulations with microeconomic farm household optimization models is a:",
+    opts: [
+      "Bio-Economic Model",
+      "Meta-analysis",
+      "Econometric Surplus Model",
+      "Pure Experimental Design"
+    ],
+    ans: 0,
+    exp: "Bio-economic models combine biophysical crop simulations with economic household decision models[cite: 442]."
+  },
+  {
+    tag: "Mathematical Programming Methods",
+    q: "Mathematical programming techniques (e.g., Linear Programming) are utilized in impact assessment primarily to evaluate:",
+    opts: [
+      "Optimal farm resource allocation, cropping pattern choices, and constraint trade-offs",
+      "Trainee handwriting quality",
+      "Newspaper headline font size",
+      "Classroom seating capacity"
+    ],
+    ans: 0,
+    exp: "Linear programming models evaluate resource optimization and constraint trade-offs across farming systems[cite: 442]."
+  },
+  {
+    tag: "Econometric Approach to Impact",
+    q: "The Econometric approach to agricultural impact assessment relies on statistical regressions to estimate:",
+    opts: [
+      "Production functions, total factor productivity, and marginal returns to research investments",
+      "Qualitative village stories",
+      "Unrecorded community meetings",
+      "Casual roadside chats"
+    ],
+    ans: 0,
+    exp: "Econometric approaches use regression modeling to estimate production functions and research returns[cite: 442]."
+  },
+
+  // Synthesis & Mastery Items (Pages 427-439 Review)
+  {
+    tag: "Monitoring vs Evaluation: Act Nature",
+    q: "While Monitoring is corrective and managing in nature (supporting mid-course operation), Evaluation is essentially a:",
+    opts: [
+      "Learning process used for future planning",
+      "Disciplinary investigation",
+      "Financial penalty procedure",
+      "Routine clerical task"
+    ],
+    ans: 0,
+    exp: "Evaluation is a diagnostic learning process designed to guide future policy and project planning[cite: 429]."
+  },
+  {
+    tag: "CIPP Outer Circle Foci",
+    q: "In the CIPP model, which evaluation type is paired with 'Strategies, Working Plans, and Budgets'?",
+    opts: ["Input Evaluation", "Context Evaluation", "Process Evaluation", "Product Evaluation"],
+    ans: 0,
+    exp: "Input evaluation focuses on operational plans, strategies, and allocated budgets[cite: 432]."
+  },
+  {
+    tag: "CIPP Product Foci",
+    q: "In Stufflebeam's CIPP framework, Product Evaluation corresponds to assessing:",
+    opts: [
+      "Outcomes, effectiveness, transportability, and sustainability",
+      "Baseline needs and problems",
+      "Daily procedural documentation",
+      "Classroom construction costs"
+    ],
+    ans: 0,
+    exp: "Product evaluation assesses outcomes, efficacy, transportability, and long-term sustainability[cite: 442]."
+  },
+  {
+    tag: "LFA Column 2 vs Column 3",
+    q: "In an LFA matrix, while Column 2 provides Objectively Verifiable Indicators (OVIs), Column 3 provides the:",
+    opts: [
+      "Means of Verification (Data sources to verify the indicator)",
+      "Important Assumptions",
+      "Project Title",
+      "Staff Designation"
+    ],
+    ans: 0,
+    exp: "Column 3 specifies the Means of Verification used to audit and confirm indicator performance[cite: 435]."
+  },
+  {
+    tag: "Static Group Comparison Design",
+    q: "In Campbell and Stanley's design taxonomy, a pre-experimental setup comparing an unrandomized group exposed to an intervention against an unexposed group without a pretest is a:",
+    opts: [
+      "Static Group Comparison",
+      "One-Shot Case Study",
+      "Post-test Only Control Group Design",
+      "Randomized Controlled Trial"
+    ],
+    ans: 0,
+    exp: "Static group comparisons evaluate post-intervention differences across unrandomized cohorts without baseline pre-tests[cite: 436]."
+  },
+  {
+    tag: "Quasi-Experimental Design Feature",
+    q: "Quasi-experimental impact designs (e.g., PSM, DID, RDD) are primarily deployed when:",
+    opts: [
+      "Random assignment to treatment and control groups is ethically, politically, or practically impossible",
+      "Complete randomized double-blind control is effortless",
+      "There are no beneficiaries in the project",
+      "The project lasts only 10 minutes"
+    ],
+    ans: 0,
+    exp: "Quasi-experiments construct comparison groups when randomized assignment is infeasible[cite: 436, 438]."
+  },
+  {
+    tag: "With-and-Without Method",
+    q: "The 'With-and-Without' comparison approach in impact evaluation compares outcomes between:",
+    opts: [
+      "A group that received the intervention and an equivalent group that did not",
+      "The same group measured twice before the project began",
+      "Different government ministries",
+      "Two failed projects"
+    ],
+    ans: 0,
+    exp: "The with-and-without framework compares project beneficiaries directly against non-participating cohorts[cite: 437]."
+  },
+  {
+    tag: "Secondary Analysis",
+    q: "Under summative evaluation methods, re-examining existing datasets to address new research questions or apply advanced methodologies is:",
+    opts: ["Secondary Analysis", "Formative Assessment", "Process Auditing", "Contextual Diagnosis"],
+    ans: 0,
+    exp: "Secondary analysis re-evaluates compiled datasets to investigate new empirical hypotheses[cite: 431]."
+  },
+  {
+    tag: "Logic Model: W.K. Kellogg Framework",
+    q: "In the W.K. Kellogg Foundation Logic Model, 'Work undertaken using inputs' is categorized under:",
+    opts: ["Activities", "Inputs", "Outputs", "Impacts"],
+    ans: 0,
+    exp: "The Kellogg framework classifies processes and tasks executed using inputs as Activities[cite: 439, 440]."
+  },
+  {
+    tag: "Final Mastery Review: M&E in Extension",
+    q: "The ultimate objective of conducting systematic Monitoring, Evaluation, and Impact Assessment in agricultural extension is to:",
+    opts: [
+      "Establish evidence-based accountability, foster continuous learning, and maximize societal and farming welfare",
+      "Punish extension field agents for minor mistakes",
+      "Generate complex mathematical reports that remain unread",
+      "Eliminate all future extension funding"
+    ],
+    ans: 0,
+    exp: "M&E ensures transparency, guides continuous institutional learning, and maximizes welfare returns to farming communities[cite: 429, 436]."
+  }
+];
+
+let curIndex = 0;
+let userAnswers = new Array(quizData.length).fill(null);
+let rightCount = 0;
+let wrongCount = 0;
+
+function renderQ() {
+  const qObj = quizData[curIndex];
+  document.getElementById("q-counter").innerText = `Question ${curIndex + 1}/${quizData.length}`;
+  document.getElementById("p-bar").style.width = `${((curIndex + 1) / quizData.length) * 100}%`;
+  document.getElementById("q-tag").innerText = qObj.tag;
+  document.getElementById("q-text").innerText = qObj.q;
+
+  const optBox = document.getElementById("opt-container");
+  optBox.innerHTML = "";
+  const fBox = document.getElementById("feedback-box");
+  fBox.className = "feedback";
+  fBox.innerHTML = "";
+
+  const labels = ["A", "B", "C", "D"];
+  const answered = userAnswers[curIndex] !== null;
+
+  qObj.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-label">${labels[i]}.</span> <span>${opt}</span>`;
+    
+    if (answered) {
+      btn.disabled = true;
+      if (i === qObj.ans) btn.classList.add("correct");
+      if (userAnswers[curIndex] === i && i !== qObj.ans) btn.classList.add("wrong");
+    } else {
+      btn.onclick = () => selectOption(i);
+    }
+    optBox.appendChild(btn);
+  });
+
+  if (answered) {
+    showExplanation();
+  }
+
+  document.getElementById("btn-prev").disabled = curIndex === 0;
+  document.getElementById("btn-next").innerText = (curIndex === quizData.length - 1) ? "Submit Test" : "Next";
+}
+
+function selectOption(idx) {
+  userAnswers[curIndex] = idx;
+  const qObj = quizData[curIndex];
+  if (idx === qObj.ans) {
+    rightCount++;
+  } else {
+    wrongCount++;
+  }
+  updateBadges();
+  renderQ();
+}
+
+function showExplanation() {
+  const qObj = quizData[curIndex];
+  const uAns = userAnswers[curIndex];
+  const fBox = document.getElementById("feedback-box");
+  const isRight = uAns === qObj.ans;
+
+  fBox.classList.add("show", isRight ? "correct" : "wrong");
+  fBox.innerHTML = `<strong>${isRight ? "&#10003; Correct Answer" : "&#10005; Incorrect Answer"}</strong><br>${qObj.exp}`;
+}
+
+function updateBadges() {
+  document.getElementById("right-badge").innerText = `✓ ${rightCount}`;
+  document.getElementById("wrong-badge").innerText = `✕ ${wrongCount}`;
+}
+
+function nextQ() {
+  if (curIndex < quizData.length - 1) {
+    curIndex++;
+    renderQ();
+  } else {
+    showResults();
+  }
+}
+
+function prevQ() {
+  if (curIndex > 0) {
+    curIndex--;
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById("quiz-ui").style.display = "none";
+  document.getElementById("result-ui").style.display = "block";
+  document.getElementById("final-score").innerText = `${rightCount} / ${quizData.length}`;
+  const pct = Math.round((rightCount / quizData.length) * 100);
+  let assessment = "";
+  if (pct >= 85) assessment = "Outstanding! You demonstrate complete mastery over Monitoring, Evaluation, and Impact Assessment Techniques.";
+  else if (pct >= 70) assessment = "Good effort! Revise the evaluation models (CIPP, Kirkpatrick, Bennett) and econometric impact designs to consolidate your score.";
+  else assessment = "Requires thorough revision of Chapter 14. Re-read the M&E distinctions, LFA framework, and quasi-experimental methods before retaking.";
+  document.getElementById("score-msg").innerText = `Score: ${pct}%\n${assessment}`;
+}
+
+renderQ();
+</script>
+</body>
+</html>
