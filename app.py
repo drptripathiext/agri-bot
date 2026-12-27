@@ -1329,7 +1329,7 @@ Ask in <b>English, Hindi, or Hinglish</b> — I will reply in the same language!
   or a PDF. In a group, add caption <code>/solve</code> or reply <code>/solve</code>.
 
 <b>Commands</b>
-/ask <question> — get an answer
+/ask [question] — get an answer
 /syllabus [unit] — official ASRB NET/ARS syllabus
 /mocktest — interactive chapter-wise mock tests (18 chapters)
 /quiz [n] [topic] — live poll MCQ practice, e.g. <code>/quiz 5 communication</code>
