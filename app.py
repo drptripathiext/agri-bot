@@ -20,6 +20,7 @@ import interview
 import special
 import mcq
 import vision
+import quiz_feature
 from kb_search import KnowledgeBase
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -1469,7 +1470,15 @@ RULES
 
 
 def make_quiz(topic, n=5):
-    """Quiz banao. Pehle asli PYQ bank se (instant, sahi), na mile to AI se."""
+    """Quiz banao: pehle aapki 18 HTML files (quiz_feature.py) se,
+    phir mcq.py PYQ bank se, na mile to AI se."""
+    slug = quiz_feature.find_quiz_slug(topic)
+    if slug:
+        html_qs = quiz_feature.get_random_questions(slug, n)
+        if html_qs:
+            return [{"q": i["q"], "o": i["opts"], "a": i["ans"], "e": i["exp"]}
+                    for i in html_qs]
+
     real = mcq.pick(topic, n)
     if len(real) >= min(n, 3):
         return [{"q": i["q"], "o": i["o"], "a": i["a"],
@@ -2258,6 +2267,21 @@ def handle(msg):
                 tg("sendMessage", chat_id=chat,
                    text="Usage: /lang auto | en | hi | hinglish")
             return
+            if cmd in ("mocktest", "mocktests", "quizzes", "chapterquiz"):
+            base_url = (os.environ.get("SELF_URL")
+                        or os.environ.get("RENDER_EXTERNAL_URL")
+                        or "https://agri-bot-j3bw.onrender.com").strip().rstrip("/")
+            rows = []
+            for slug, (title, _kw) in quiz_feature.QUIZ_CATALOG.items():
+                url = quiz_feature.get_quiz_url(slug, base_url)
+                rows.append([{"text": f"📝 {title}", "url": url}])
+            tg("sendMessage", chat_id=chat, parse_mode="HTML",
+               reply_to_message_id=msg["message_id"],
+               text=("🎯 <b>Chapter-wise Interactive Mock Tests</b>\n\n"
+                     "Kisi bhi chapter par click karke seedha full mock test attempt karein 👇\n"
+                     "<i>(Group ke andar 5 live poll questions ke liye: <code>/quiz communication</code>)</i>"),
+               reply_markup={"inline_keyboard": rows})
+            return
         if cmd in ("quiz", "practice", "test"):
             if not rate_ok(uid):
                 send(chat, "⏳ Hourly limit reached. Please try again in a while.",
@@ -2276,6 +2300,18 @@ def handle(msg):
                          + (f" · {html.escape(topic[:60])}" if topic else "")
                          + "\nTap your answer — you will see the result instantly."))
                 ok = send_quiz(chat, items)
+                slug = quiz_feature.find_quiz_slug(topic)
+                if slug:
+                    base_url = (os.environ.get("SELF_URL")
+                                or os.environ.get("RENDER_EXTERNAL_URL")
+                                or "https://agri-bot-j3bw.onrender.com").strip().rstrip("/")
+                    title = quiz_feature.QUIZ_CATALOG[slug][0]
+                    tg("sendMessage", chat_id=chat, parse_mode="HTML",
+                       text=f"✨ <b>{html.escape(title)}</b> ka poora mock test attempt karna hai?",
+                       reply_markup={"inline_keyboard": [[{
+                           "text": f"📝 Open Full {title} Mock Test",
+                           "url": quiz_feature.get_quiz_url(slug, base_url)
+                       }]]})
                 if not ok:
                     raise RuntimeError("polls not delivered")
                 bump("answered"); bump("quiz")
@@ -2423,6 +2459,39 @@ def keep_awake():
 
 
 def health_server():
+    def do_GET(self):
+            path = self.path.split("?", 1)[0].strip("/")
+            # Serve interactive HTML quizzes: /quiz/quiz1 ... /quiz/quiz18
+            if path.startswith("quiz/"):
+                slug = path.split("/", 1)[1].replace(".html", "")
+                if slug in quiz_feature.QUIZ_CATALOG:
+                    qfile = os.path.join(quiz_feature.QUIZ_DIR, f"{slug}.html")
+                    if os.path.exists(qfile):
+                        with open(qfile, "rb") as f:
+                            body = f.read()
+                        self.send_response(200)
+                        self.send_header("Content-Type", "text/html; charset=utf-8")
+                        self.send_header("Content-Length", str(len(body)))
+                        self.end_headers()
+                        self.wfile.write(body)
+                        return
+                self.send_response(404)
+                self.end_headers()
+                self.wfile.write(b"Quiz not found")
+                return
+
+            if KB is None:
+                body = f"<h2>{BOT_NAME} starting…</h2>".encode()
+            else:
+                body = (f"<h2>{BOT_NAME} is running ✅</h2>"
+                        f"<p>{KB.meta.get('chunks',0)} passages from "
+                        f"{len(KB.meta.get('sources',[]))} sources</p>"
+                        f"<p>Answered: {get_stat('answered')}</p>").encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
     from http.server import BaseHTTPRequestHandler, HTTPServer
 
     class H(BaseHTTPRequestHandler):
