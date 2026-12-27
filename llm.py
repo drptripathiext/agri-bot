@@ -5,7 +5,7 @@ Env vars (comma-separate multiple keys for more free quota):
     GEMINI_API_KEY      -> https://aistudio.google.com/apikey        (recommended)
     GROQ_API_KEY        -> https://console.groq.com/keys             (fallback)
     OPENROUTER_API_KEY  -> https://openrouter.ai/keys                (fallback)
-    GEMINI_MODEL        -> optional override, e.g. gemini-2.5-flash
+    GEMINI_MODEL        -> optional override, e.g. gemini-3.5-flash-lite
 """
 import os, json, time, base64, threading
 import requests
@@ -109,7 +109,7 @@ def gemini_model():
             _gemini_model = cands[0]
             break
     else:
-        _gemini_model = (stable or names or ["gemini-2.5-flash"])[0]
+        _gemini_model = (stable or names or ["gemini-3.5-flash-lite"])[0]
     print(f"[llm] using gemini model: {_gemini_model}  "
           f"(available: {len(names)})", flush=True)
     return _gemini_model
@@ -333,7 +333,7 @@ def _openai_style(base, key, model, system, user, temperature, extra_headers=Non
 
 GROQ_MODELS = [m.strip() for m in os.environ.get(
     "GROQ_MODEL",
-    "llama-3.3-70b-versatile,llama-3.1-8b-instant,llama3-70b-8192").split(",") if m.strip()]
+    "llama-3.3-70b-versatile,llama-3.1-8b-instant").split(",") if m.strip()]
 _groq_model = [None]                       # jo chala use yaad rakho
 
 
