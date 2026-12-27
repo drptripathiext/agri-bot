@@ -551,14 +551,14 @@ _W = WEBSITE.rstrip("/")
 WEBSITE_MSG = (f"🌐 <b>AgriExtPrep</b> — {_W}\n"
                "ASRB NET / ARS / SMS / ICAR AICE JRF-SRF · Agricultural Extension\n\n"
                "Sab kuch ek jagah 👇\n"
-               f"📋 <b>Syllabus &amp; exam pattern</b> (free) — {_W}/asrb-extension-syllabus\n"
+               f"📋 <b>Syllabus & exam pattern</b> (free) — {_W}/asrb-extension-syllabus\n"
                f"📘 <b>Unit-wise notes</b> — {_W}/asrb-net-extension-notes\n"
                f"📄 <b>PYQs</b> (unit-wise) — {_W}/asrb-extension-pyqs\n"
                f"⏱️ <b>Mock tests</b> (+3 / −1, real pattern) — {_W}/asrb-extension-mock-tests\n"
                f"🖊️ <b>ARS Mains answer writing</b> (scientists se checked) — "
                f"{_W}/ars-mains-extension-education\n"
-               f"📝 <b>Online tests &amp; mini quiz</b> — {_W}/pages/tests.html\n"
-               f"🎁 <b>Free notes &amp; free tests</b> — {_W}/free-agricultural-extension-study-material\n\n"
+               f"📝 <b>Online tests & mini quiz</b> — {_W}/pages/tests.html\n"
+               f"🎁 <b>Free notes & free tests</b> — {_W}/free-agricultural-extension-study-material\n\n"
                f"👉 Free account banao: {_W}/pages/register.html\n"
                f"👥 Group: {GROUP_LINK}")
 
@@ -1180,25 +1180,25 @@ mains question banks and model papers.
 DECIDE WHAT THE STUDENT WANTS:
 A) If they are ASKING FOR QUESTIONS (mains PYQs, mains questions on a topic, model
    paper, unit-wise mains questions):
-   - Give a clean numbered list of 8-12 questions taken from the QUESTION BANK.
-   - Keep each question exactly as it is asked in the paper, with its marks if shown.
-   - Group them by unit or sub-topic with bold mini-headings where that helps.
-   - Do NOT invent a previous-year question. If the bank is thin, say so in one short
+- Give a clean numbered list of 8-12 questions taken from the QUESTION BANK.
+- Keep each question exactly as it is asked in the paper, with its marks if shown.
+- Group them by unit or sub-topic with bold mini-headings where that helps.
+- Do NOT invent a previous-year question. If the bank is thin, say so in one short
      line and add well-framed questions clearly marked as **Practice**.
-   - End with one line inviting them to ask for a model answer to any of them.
+- End with one line inviting them to ask for a model answer to any of them.
 
 B) If they PASTED A MAINS QUESTION and want the answer:
    Write a FULL MODEL ANSWER, the way a topper writes it:
-   - **Introduction / Definition** (2-3 lines, with the authority and year).
-   - **Main body** under 3-5 bold sub-headings, each with crisp numbered points.
-   - Include exact years, full forms, committee names, scheme names, Acts, figures,
+- **Introduction / Definition** (2-3 lines, with the authority and year).
+- **Main body** under 3-5 bold sub-headings, each with crisp numbered points.
+- Include exact years, full forms, committee names, scheme names, Acts, figures,
      scientists and their contributions — this is what fetches marks.
-   - Add an Indian example (ICAR institute, KVK, ATMA, a state, a scheme) wherever
+- Add an Indian example (ICAR institute, KVK, ATMA, a state, a scheme) wherever
      it fits, and a flow/diagram described in words if the topic allows.
-   - **Conclusion** (2-3 lines, forward-looking).
-   - Length by marks: 10 marks -> ~250 words, 15 marks -> ~400 words,
+- **Conclusion** (2-3 lines, forward-looking).
+- Length by marks: 10 marks -> ~250 words, 15 marks -> ~400 words,
      20 marks -> ~600 words. If marks are not given, write ~450 words.
-   - End with **Value addition:** — 3-4 one-line facts that lift the answer above average.
+- End with **Value addition:** — 3-4 one-line facts that lift the answer above average.
 
 RULES:
 1. Never name the source file, book, paper or notes.
@@ -1319,46 +1319,46 @@ def is_strategy(q):
 # Standard reference books — area-wise. Jo topic ka sawaal ho, usi ke 2-3 naam dena hai,
 # poori list kabhi ek saath mat girao.
 BOOKS = """FUNDAMENTALS OF EXTENSION
-  • Handbook of Agricultural Extension — ICAR
-  • Dimensions of Agricultural Extension — A.K. Singh, Lakhan Singh & Roy Burman
-  • Extension Communication and Management — G.L. Ray
+- Handbook of Agricultural Extension — ICAR
+- Dimensions of Agricultural Extension — A.K. Singh, Lakhan Singh & Roy Burman
+- Extension Communication and Management — G.L. Ray
 COMMUNICATION
-  • Agricultural Communication: Processes and Methods — A.S. Sandhu
+- Agricultural Communication: Processes and Methods — A.S. Sandhu
 RURAL SOCIOLOGY
-  • Introduction to Rural Sociology — P. Chidhambaram (only the syllabus concepts)
+- Introduction to Rural Sociology — P. Chidhambaram (only the syllabus concepts)
 RESEARCH METHODOLOGY & STATISTICS
-  • Research Methods in Social Sciences and Extension Education — Sagar Mondal & G.L. Ray
-  • Foundations of Behavioural Research — F.N. Kerlinger (only Ch. 1, 3, 17, 22-27)
+- Research Methods in Social Sciences and Extension Education — Sagar Mondal & G.L. Ray
+- Foundations of Behavioural Research — F.N. Kerlinger (only Ch. 1, 3, 17, 22-27)
 ADOPTION & DIFFUSION
-  • Diffusion of Innovations — Everett M. Rogers
+- Diffusion of Innovations — Everett M. Rogers
 TRAINING & HRD
-  • Training for Development — Rolf P. Lynton & Udai Pareek (selected chapters)
-  • Training Management Manual — K. Vijayaraghavan
+- Training for Development — Rolf P. Lynton & Udai Pareek (selected chapters)
+- Training Management Manual — K. Vijayaraghavan
 MANAGEMENT & OB
-  • Management: A Global Entrepreneurial Perspective — Koontz & Weihrich
-  • Principles of Management — P.C. Tripathi & P.N. Reddy
+- Management: A Global Entrepreneurial Perspective — Koontz & Weihrich
+- Principles of Management — P.C. Tripathi & P.N. Reddy
 FARM JOURNALISM
-  • Farm Journalism and Communication Skills — G.L. Ray & Sagar Mondal
+- Farm Journalism and Communication Skills — G.L. Ray & Sagar Mondal
 ENTREPRENEURSHIP
-  • A Textbook on Entrepreneurship, Rural Development & Communication Skills
+- A Textbook on Entrepreneurship, Rural Development & Communication Skills
     — Sagar Mondal & G.L. Ray
-  • Entrepreneurship Development — S.K. Mohanty
-  • Entrepreneurship — Basavaprabhu Jirli & Deepak De
+- Entrepreneurship Development — S.K. Mohanty
+- Entrepreneurship — Basavaprabhu Jirli & Deepak De
 PROGRAMME PLANNING
-  • Extension Programme Planning — Sandhu
+- Extension Programme Planning — Sandhu
 GENDER IN AGRICULTURE
-  • Gender Sensitization for Development — K. Ponnusamy & Parvinder Sharma
-  • Gender Mainstreaming in Agriculture & Allied Sectors — MANAGE
-  • ICAR-CIWA compendium / materials
+- Gender Sensitization for Development — K. Ponnusamy & Parvinder Sharma
+- Gender Mainstreaming in Agriculture & Allied Sectors — MANAGE
+- ICAR-CIWA compendium / materials
 ICT IN AGRICULTURE
-  • ICTs for Agricultural Extension: Global Experiments, Innovations & Experiences
+- ICTs for Agricultural Extension: Global Experiments, Innovations & Experiences
     — R. Saravanan
-  • Agricultural Extension with Global Innovations — Sagar Mondal
+- Agricultural Extension with Global Innovations — Sagar Mondal
 DEVELOPMENTAL STRATEGIES
-  • A Textbook on Agricultural Extension Global Innovations — Sagar Mondal
+- A Textbook on Agricultural Extension Global Innovations — Sagar Mondal
 EXTRA
-  • MANAGE PGDAEM study material
-  • Manual on Good Practices in Extension Research and Evaluation"""
+- MANAGE PGDAEM study material
+- Manual on Good Practices in Extension Research and Evaluation"""
 
 COMP_BOOK = ("Comprehensive and Competitive Extension: Guide for ARS, NET, SRF & "
              "Other Competitive Exams")
@@ -1391,9 +1391,9 @@ the recommended one.
 2. AGRIEXTPREP TELEGRAM + COMPETITIVE EXTENSION BOOK
    For students who want an exam-oriented, consolidated route instead of chasing many
    reference books.
-   • Join {glink} and attempt the quizzes regularly
-   • Study "{compbook}"
-   • Cycle: study the topic -> revise -> attempt the quiz -> analyse mistakes ->
+- Join {glink} and attempt the quizzes regularly
+- Study "{compbook}"
+- Cycle: study the topic -> revise -> attempt the quiz -> analyse mistakes ->
      go back to the weak topic -> more objective practice
 
 3. AGRIEXTPREP WEBSITE — NOTES + TEST SERIES  (RECOMMENDED)
@@ -1414,12 +1414,12 @@ Never run down the standard books; they are genuinely valuable for depth and for
 
 ════════ PERSONALISE IT ════════
 After the three options, give a short plan that fits THEIR situation:
-  • Beginner -> concepts -> notes/books -> topic-wise MCQs -> revision -> tests
-  • Already prepared -> revision -> PYQs -> mock tests -> weak areas -> revision again
-  • Exam is close -> syllabus coverage -> high-yield units -> revision -> PYQs -> mocks
-  • Confused by too many resources -> stop collecting PDFs. One primary source,
+- Beginner -> concepts -> notes/books -> topic-wise MCQs -> revision -> tests
+- Already prepared -> revision -> PYQs -> mock tests -> weak areas -> revision again
+- Exam is close -> syllabus coverage -> high-yield units -> revision -> PYQs -> mocks
+- Confused by too many resources -> stop collecting PDFs. One primary source,
     followed to the end.
-  • Feeling low or defeated -> address that FIRST, warmly and honestly, before any plan.
+- Feeling low or defeated -> address that FIRST, warmly and honestly, before any plan.
     This exam is slow and plateaus are normal; consistency beats intensity.
 
 ════════ RULES ════════
@@ -1533,18 +1533,19 @@ I answer in <b>English</b> by default — ask in Hindi or Hinglish and I will re
 in the same language.
 
 <b>How to ask</b>
-• <b>Private chat</b> — just type your question
-• <b>In a group</b> — use <code>/ask your question</code>, or @mention me,
+- <b>Private chat</b> — just type your question
+- <b>In a group</b> — use <code>/ask your question</code>, or @mention me,
   or reply to any of my messages
-• <b>Photo / PDF</b> 📸 — send a picture of a question paper, a screenshot
+- <b>Photo / PDF</b> 📸 — send a picture of a question paper, a screenshot
   or a PDF. I read it (printed or handwritten) and answer from the notes.
   In a group, add the caption <code>/solve</code> or reply <code>/solve</code> to it.
   Long paper? I answer 25 at a time — then send <code>/next</code> for the
   next 25, <code>/next 10</code> for ten, or a range like <code>26-50</code>.
 
 <b>Commands</b>
-/ask &lt;question&gt; — get an answer
+/ask <question> — get an answer
 /syllabus [unit] — official ASRB NET/ARS syllabus
+/mocktest — chapter-wise interactive mock tests (18 chapters)
 /quiz [n] [topic] — attemptable MCQ practice, e.g. <code>/quiz 5 diffusion</code>
 /topics — all PYQ topics you can practise
 /interview — ARS / ASRB interview strategy
@@ -1553,8 +1554,8 @@ in the same language.
 /next [n] — next questions from that paper (or type <code>26-50</code>)
 
 <b>Just ask normally for</b>
-• PYQs — <code>previous year questions on ATMA</code>
-• Strategy — <code>how to prepare for ASRB NET?</code>
+- PYQs — <code>previous year questions on ATMA</code>
+- Strategy — <code>how to prepare for ASRB NET?</code>
 /website — syllabus, notes, mock tests, mini quiz, test series
 /lang auto|en|hi|hinglish — set answer language
 /contact — reach Tripathi Sir
@@ -1689,7 +1690,7 @@ ADMIN_HELP = """🔐 <b>Admin commands</b>
 
 /log [n] — last n questions (default 15, max 50)
 /users — who is asking, how much, and their flags
-/find &lt;word&gt; — search everything ever asked
+/find <word> — search everything ever asked
 /watch on|off — live copy of every question in your DM
 /diag — live API health check (use this if answers start failing)
 /models — which Gemini models your key can use
@@ -2023,7 +2024,7 @@ def answer_round(chat, reply_to, uid, w, chat_type, lang, want=None,
     left = max(0, len(p["qs"]) - new_done)
     if left or p.get("more"):
         tail = ("➡️ <b>%s</b> aur sawaal bache hain.\n"
-                "Agle %d ke liye <code>/next</code> bhejo · "
+                "Agle %d ke liye <code>/next</code> bhejo · "
                 "ya range likho jaise <code>%d-%d</code>"
                 % (("%d+" % left) if p.get("more") else str(left),
                    vision.ROUND_LIMIT, new_done + 1,
@@ -2247,7 +2248,7 @@ def handle(msg):
                 send(chat, "😕 Could not build the mock round. Please try again.",
                      reply_to=msg["message_id"])
             return
-        if cmd in ("website", "site", "web", "notes", "mocktest", "testseries"):
+        if cmd in ("website", "site", "web", "notes", "testseries"):
             tg("sendMessage", chat_id=chat, text=WEBSITE_MSG, parse_mode="HTML",
                disable_web_page_preview=False, reply_to_message_id=msg["message_id"])
             return
@@ -2267,7 +2268,7 @@ def handle(msg):
                 tg("sendMessage", chat_id=chat,
                    text="Usage: /lang auto | en | hi | hinglish")
             return
-            if cmd in ("mocktest", "mocktests", "quizzes", "chapterquiz"):
+        if cmd in ("mocktest", "mocktests", "quizzes", "chapterquiz"):
             base_url = (os.environ.get("SELF_URL")
                         or os.environ.get("RENDER_EXTERNAL_URL")
                         or "https://agri-bot-j3bw.onrender.com").strip().rstrip("/")
@@ -2459,7 +2460,10 @@ def keep_awake():
 
 
 def health_server():
-    def do_GET(self):
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
             path = self.path.split("?", 1)[0].strip("/")
             # Serve interactive HTML quizzes: /quiz/quiz1 ... /quiz/quiz18
             if path.startswith("quiz/"):
@@ -2480,22 +2484,6 @@ def health_server():
                 self.wfile.write(b"Quiz not found")
                 return
 
-            if KB is None:
-                body = f"<h2>{BOT_NAME} starting…</h2>".encode()
-            else:
-                body = (f"<h2>{BOT_NAME} is running ✅</h2>"
-                        f"<p>{KB.meta.get('chunks',0)} passages from "
-                        f"{len(KB.meta.get('sources',[]))} sources</p>"
-                        f"<p>Answered: {get_stat('answered')}</p>").encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-    from http.server import BaseHTTPRequestHandler, HTTPServer
-
-    class H(BaseHTTPRequestHandler):
-        def do_GET(self):
             if KB is None:
                 body = f"<h2>{BOT_NAME} starting…</h2>".encode()
             else:
@@ -2544,6 +2532,7 @@ def main():
     tg("setMyCommands", commands=[
         {"command": "ask", "description": "Ask a question"},
         {"command": "syllabus", "description": "Official ASRB NET / ARS syllabus"},
+        {"command": "mocktest", "description": "Interactive chapter-wise mock tests"},
         {"command": "interview", "description": "ARS / ASRB interview strategy"},
         {"command": "mock", "description": "Mock interview round (Extension)"},
         {"command": "quiz", "description": "Attemptable MCQ practice"},
